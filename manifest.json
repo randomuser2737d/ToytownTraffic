@@ -1,0 +1,19 @@
+{
+  "name": "Toytown Traffic",
+  "short_name": "Toytown Traffic",
+  "id": "./",
+  "description": "A cozy toy-town traffic game. Build roads, deliver to your residents and keep your town happy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2ef",
+  "theme_color": "#eef2ef",
+  "lang": "en",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
