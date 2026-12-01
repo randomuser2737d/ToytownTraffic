@@ -1,7 +1,7 @@
 {
   "name": "Toytown Traffic",
   "short_name": "Toytown Traffic",
-  "id": "./",
+  "id": "/ToytownTraffic/",
   "description": "A cozy toy-town traffic game. Build roads, deliver to your residents and keep your town happy.",
   "start_url": "./",
   "scope": "./",
