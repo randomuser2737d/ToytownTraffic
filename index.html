@@ -14,7 +14,7 @@
 <title>Toytown Traffic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600&family=Fredoka:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one full-screen canvas map; thin floating HUD strips top and bottom; modal sheets for menus. */
 :root{
@@ -385,6 +385,167 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 @media (min-width:900px){ .t-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden} .tcard{align-items:flex-start} }
 @media (max-width:420px){ .tr-cards{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))} .t-main{font-size:16px} }
 @media (prefers-reduced-motion: reduce){ #tray.in{animation:none} }
+/* ===== Toytown lobby look: wooden table, paper cards, toy-block buttons (menus, home, results, upgrade tray only) ===== */
+:root{
+  --tt-wood:#b9783f; --tt-wood-d:#8f5428; --tt-grain:rgba(70,36,12,.16); --tt-seam:rgba(45,22,6,.32);
+  --tt-panel:#fff6e2; --tt-land:#f8e8c6; --tt-line:rgba(130,80,35,.30); --tt-stitch:rgba(160,100,48,.55);
+  --tt-ink:#4b2e17; --tt-muted:#8a694a; --tt-accent:#ef8a2a; --tt-accent-d:#b9560f; --tt-edge:#dcc08e; --tt-btn:#fffaf0;
+  --tt-leaf:#63b252; --tt-leaf-d:#3d8a34; --tt-sky:#8ccdf0; --tt-sky2:#d9f0fb; --tt-sky-d:#4b9fd2; --tt-shadow:rgba(60,28,6,.35);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --tt-wood:#4a2f1e; --tt-wood-d:#2e1b10; --tt-grain:rgba(0,0,0,.22); --tt-seam:rgba(0,0,0,.45);
+  --tt-panel:#3b2b1f; --tt-land:#2e2118; --tt-line:rgba(255,220,170,.22); --tt-stitch:rgba(255,215,160,.38);
+  --tt-ink:#fbe9cc; --tt-muted:#c5a684; --tt-accent:#f29a3f; --tt-accent-d:#a8530f; --tt-edge:#1a110a; --tt-btn:#4a372a;
+  --tt-leaf:#6fbc5c; --tt-leaf-d:#2e6b28; --tt-sky:#2b4a63; --tt-sky2:#46667f; --tt-sky-d:#1d3446; --tt-shadow:rgba(0,0,0,.55)}}
+:root[data-theme="dark"]{
+  --tt-wood:#4a2f1e; --tt-wood-d:#2e1b10; --tt-grain:rgba(0,0,0,.22); --tt-seam:rgba(0,0,0,.45);
+  --tt-panel:#3b2b1f; --tt-land:#2e2118; --tt-line:rgba(255,220,170,.22); --tt-stitch:rgba(255,215,160,.38);
+  --tt-ink:#fbe9cc; --tt-muted:#c5a684; --tt-accent:#f29a3f; --tt-accent-d:#a8530f; --tt-edge:#1a110a; --tt-btn:#4a372a;
+  --tt-leaf:#6fbc5c; --tt-leaf-d:#2e6b28; --tt-sky:#2b4a63; --tt-sky2:#46667f; --tt-sky-d:#1d3446; --tt-shadow:rgba(0,0,0,.55)}
+.sheet,#tray{--display:"Fredoka","Baloo 2","Nunito","Avenir Next","Segoe UI",system-ui,sans-serif;--body:var(--display);
+  --panel:var(--tt-panel);--land:var(--tt-land);--panel-line:var(--tt-line);--ink:var(--tt-ink);--muted:var(--tt-muted);
+  --accent:var(--tt-accent);--accent-ink:#fff;font-family:var(--display);color:var(--tt-ink)}
+:root[data-theme="dark"] .sheet,:root[data-theme="dark"] #tray{--accent-ink:#2a1604}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sheet,:root:not([data-theme="light"]) #tray{--accent-ink:#2a1604}}
+/* wooden table */
+.sheet:not(.over){background:
+  radial-gradient(ellipse 80% 55% at 50% 22%,rgba(255,226,170,.38),transparent 70%),
+  repeating-linear-gradient(180deg,transparent 0 126px,var(--tt-seam) 126px 128px,rgba(255,225,180,.14) 128px 130px),
+  repeating-linear-gradient(180deg,transparent 0 5px,var(--tt-grain) 5px 6px,transparent 6px 13px,rgba(255,230,190,.07) 13px 15px,transparent 15px 31px,var(--tt-grain) 31px 32px),
+  linear-gradient(180deg,var(--tt-wood),var(--tt-wood-d));padding:18px 14px 30px}
+.sheet .card{background:var(--panel);border:0;border-radius:28px;padding:22px;position:relative;
+  box-shadow:0 7px 0 rgba(0,0,0,.20),0 26px 40px var(--tt-shadow);outline:2.5px dashed var(--tt-stitch);outline-offset:-10px}
+.sheet:not(.over) .card{max-width:640px}
+.sheet:not(.over) .card:has(.home){max-width:860px}
+.sheet h1,.sheet h2,.sheet h3{color:var(--tt-ink);letter-spacing:0}
+.sheet h2{font-weight:700;font-size:28px}
+.sheet h3{font-weight:600}
+.sheet p{color:var(--muted);line-height:1.45}
+.sheet .small{font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--tt-accent-d)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sheet .small{color:var(--tt-accent)}}
+:root[data-theme="dark"] .sheet .small{color:var(--tt-accent)}
+/* toy-block buttons */
+.sheet .btn,#tray .btn{font-family:var(--display);font-weight:600;font-size:15px;min-height:44px;padding:9px 16px;border-radius:16px;color:var(--tt-ink);
+  border:2.5px solid var(--tt-line);background:var(--tt-btn);box-shadow:0 5px 0 var(--tt-edge),0 7px 10px rgba(60,28,6,.12);transition:transform .08s,box-shadow .08s;position:relative}
+.sheet .btn:hover:not(:disabled){filter:brightness(1.04)}
+.sheet .btn:active:not(:disabled),.sheet .btn.press{transform:translateY(4px);box-shadow:0 1px 0 var(--tt-edge)}
+.sheet .btn.primary{background:var(--tt-accent);color:#fff;border-color:var(--tt-accent-d);box-shadow:0 5px 0 var(--tt-accent-d),0 7px 10px rgba(120,50,0,.25);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.sheet .btn.primary:active:not(:disabled){box-shadow:0 1px 0 var(--tt-accent-d)}
+.sheet .btn.on{background:var(--tt-leaf);color:#fff;border-color:var(--tt-leaf-d);box-shadow:0 5px 0 var(--tt-leaf-d);text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.sheet .btn.on:active{box-shadow:0 1px 0 var(--tt-leaf-d)}
+.sheet .seg{gap:8px;flex-wrap:wrap}
+.sheet .seg .btn,.sheet .seg .btn:first-child,.sheet .seg .btn:last-child{border-radius:16px;margin:0}
+.sheet.over .btnrow .btn{box-shadow:0 5px 0 var(--tt-edge);border-radius:16px;min-height:48px}
+.sheet.over .btnrow .btn.primary{box-shadow:0 5px 0 var(--tt-accent-d);font-size:17px}
+.sheet.over .btnrow .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tt-edge)}
+.sheet.over .btnrow .btn.primary:active{box-shadow:0 1px 0 var(--tt-accent-d)}
+.sheet .btnrow{gap:12px}
+.sheet .btn:disabled{opacity:.55;box-shadow:0 3px 0 var(--tt-edge)}
+.sheet input:not([type=range]):not([type=checkbox]),.sheet select,.sheet textarea{font-family:var(--display)!important;background:var(--tt-btn)!important;color:var(--tt-ink)!important;border:2.5px solid var(--tt-line)!important;border-radius:14px!important;box-shadow:inset 0 3px 0 rgba(120,70,20,.10)}
+.sheet input:focus-visible,.sheet select:focus-visible{outline:2.5px solid var(--tt-accent)!important;outline-offset:1px}
+.sheet input[type=range]{accent-color:var(--tt-accent)}
+.sheet a{color:var(--tt-sky-d)}
+/* paper options, drops, tags */
+.sheet .opt{border:2.5px solid var(--tt-line);border-radius:18px;background:var(--tt-land);box-shadow:0 4px 0 var(--tt-edge);transition:transform .12s,box-shadow .12s}
+.sheet .opt:hover:not(:disabled){border-color:var(--tt-accent)}
+.sheet .opt:active:not(:disabled){transform:translateY(3px)!important;box-shadow:0 1px 0 var(--tt-edge)}
+.sheet .drop{border:2.5px dashed var(--tt-stitch);border-radius:18px;background:color-mix(in srgb,var(--tt-land) 70%,transparent)}
+.sheet .drop>summary{font-weight:600;font-size:17px}
+.sheet .drop>summary::after{content:'';width:12px;height:12px;border-right:3.5px solid var(--tt-accent);border-bottom:3.5px solid var(--tt-accent);transform:rotate(45deg) translate(-3px,-3px);border-radius:2px;transition:transform .15s}
+.sheet .drop[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.sheet .tag{font-weight:600;font-size:12px;border-radius:8px;padding:2px 9px;background:var(--tt-sky);color:#16405a;border:1.5px dashed rgba(22,64,90,.45)}
+:root[data-theme="dark"] .sheet .tag{color:#d9f0fb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sheet .tag{color:#d9f0fb}}
+.sheet .codebox{border:2px dashed var(--tt-stitch);background:var(--tt-btn)}
+.sheet .menu-head{gap:14px}
+.sheet .menu-head h2{line-height:1}
+.sheet .menu-head::after{content:"";margin-left:auto;width:54px;height:36px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 80'%3E%3Crect x='8' y='36' width='104' height='30' rx='13' fill='%23ef8a2a'/%3E%3Cpath d='M26 42Q26 8 60 8T94 42Z' fill='%238ccdf0'/%3E%3Ccircle cx='46' cy='26' r='10' fill='%23fff'/%3E%3Ccircle cx='74' cy='26' r='10' fill='%23fff'/%3E%3Ccircle cx='48' cy='28' r='5' fill='%232b1a0e'/%3E%3Ccircle cx='76' cy='28' r='5' fill='%232b1a0e'/%3E%3Cpath d='M48 54Q60 62 72 54' stroke='%232b1a0e' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='68' r='11' fill='%232b1a0e'/%3E%3Ccircle cx='88' cy='68' r='11' fill='%232b1a0e'/%3E%3Ccircle cx='32' cy='68' r='4' fill='%23f8e8c6'/%3E%3Ccircle cx='88' cy='68' r='4' fill='%23f8e8c6'/%3E%3C/svg%3E") center/contain no-repeat}
+/* board theme tiles */
+.sheet .bcard{border:2.5px solid var(--tt-line);border-radius:16px;background:var(--tt-btn);box-shadow:0 4px 0 var(--tt-edge);padding:6px;font-family:var(--display);font-weight:600;transition:transform .08s,box-shadow .08s}
+.sheet .bcard canvas{border-radius:10px}
+.sheet .bcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tt-edge)}
+.sheet .bcard.on{border-color:var(--tt-leaf-d);background:color-mix(in srgb,var(--tt-leaf) 22%,var(--tt-btn));box-shadow:0 4px 0 var(--tt-leaf-d)}
+.sheet .medal{border-radius:50%;border:2px dashed var(--tt-stitch)}
+/* hero, mascot, diorama */
+.tt-top{display:grid;gap:12px;align-items:center}
+@media (min-width:720px){.tt-top{grid-template-columns:1fr 1.15fr;gap:20px}}
+.tt-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+@media (min-width:720px){.tt-hero{align-items:flex-start;text-align:left}}
+.tt-mascot{width:96px;height:auto;display:block;transform-origin:50% 90%;animation:ttWobble 3.2s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(60,28,6,.25))}
+@keyframes ttWobble{0%,100%{transform:rotate(-2.5deg) translateY(0)}50%{transform:rotate(2.5deg) translateY(-3px)}}
+.sheet .tt-title{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.04;color:var(--tt-accent);
+  text-shadow:0 2px 0 var(--tt-accent-d),0 4px 0 var(--tt-accent-d),0 6px 0 var(--tt-accent-d),0 9px 6px rgba(60,28,6,.3)}
+.sheet .tt-title span{display:block;color:var(--tt-leaf);text-shadow:0 2px 0 var(--tt-leaf-d),0 4px 0 var(--tt-leaf-d),0 6px 0 var(--tt-leaf-d),0 9px 6px rgba(60,28,6,.3)}
+.tt-sub{max-width:34ch;font-size:15px}
+.tt-dio{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,var(--tt-sky) 0%,var(--tt-sky2) 100%);border:3px solid var(--tt-line);box-shadow:inset 0 -10px 0 rgba(255,255,255,.18),0 5px 0 var(--tt-edge);aspect-ratio:360/205}
+.tt-dio svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tt-cloud{animation:ttCloud 40s linear infinite}
+.tt-cloud.b{animation-duration:58s;animation-delay:-22s}
+@keyframes ttCloud{from{transform:translateX(-90px)}to{transform:translateX(460px)}}
+.tt-car{animation:ttDrive 15s linear infinite}
+@keyframes ttDrive{from{offset-distance:0%}to{offset-distance:100%}}
+@supports not (offset-path:path('M0 0')){.tt-car{display:none}}
+/* postcard modes and cities */
+.sheet .modes{gap:18px}
+.sheet .mode{border:0;border-radius:6px;padding:10px 10px 12px;background:#fffdf6;color:#4b2e17;box-shadow:0 5px 0 rgba(0,0,0,.14),0 14px 22px var(--tt-shadow);outline:2px dashed rgba(160,100,48,.45);outline-offset:-6px;transform:rotate(-1.4deg);transition:transform .15s,box-shadow .15s;position:relative}
+.sheet .mode:nth-child(even){transform:rotate(1.2deg)}
+.sheet .mode:hover,.sheet .mode:focus-visible{transform:rotate(0) translateY(-4px) scale(1.01);border:0}
+.sheet .mode:active{transform:rotate(0) translateY(1px)}
+.sheet .mode .mode-art{height:112px;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.sheet .mode-body{padding:12px 10px 4px}
+.sheet .mode-title{font-weight:700;font-size:28px;letter-spacing:0;color:#4b2e17}
+.sheet .mode-desc,.sheet .mode-list{color:#8a694a}
+.sheet .mode .tag{position:absolute;top:18px;right:18px;transform:rotate(4deg);background:#fffdf6;color:#b9560f;border:2px dashed #d9803a;border-radius:3px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.sheet .mode-list span::before{background:var(--tt-leaf)}
+.sheet .modes + .mode,.sheet .home>.mode{flex-direction:row;align-items:center;gap:6px}
+.sheet .grid2:has(>[data-city]){grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px 14px;padding:4px 2px 8px}
+.sheet .grid2 > .opt[data-city]{position:relative;background:#fffdf6;color:#4b2e17;border:0;border-radius:5px;padding:8px 8px 10px;gap:5px;box-shadow:0 4px 0 rgba(0,0,0,.14),0 10px 16px rgba(60,28,6,.25);outline:2px dashed rgba(160,100,48,.4);outline-offset:-5px;transform:rotate(-1.6deg)}
+.sheet .grid2 > .opt[data-city]:nth-child(4n+2){transform:rotate(1.2deg)}
+.sheet .grid2 > .opt[data-city]:nth-child(4n+3){transform:rotate(-.7deg)}
+.sheet .grid2 > .opt[data-city]:nth-child(4n){transform:rotate(1.7deg)}
+.sheet .grid2 > .opt[data-city]:hover,.sheet .grid2 > .opt[data-city]:focus-visible{transform:rotate(0) translateY(-4px) scale(1.03);z-index:2;box-shadow:0 8px 0 rgba(0,0,0,.14),0 18px 24px rgba(60,28,6,.3)}
+.sheet .grid2 > .opt[data-city]::after{content:"";position:absolute;top:12px;right:12px;width:20px;height:25px;border:2px dashed #d9803a;border-radius:2px;background:rgba(239,138,42,.18);pointer-events:none}
+.sheet .grid2 > .opt[data-city] h3,.sheet .grid2 > .opt[data-city] .hint{color:#4b2e17}
+.sheet .grid2 > .opt[data-city] .hint{color:#8a694a}
+.sheet .grid2 > .opt[data-city] .thumb{border-radius:3px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+.sheet .grid2 > .opt[data-city] h3{font-size:16px}
+.sheet .grid2 > .opt[data-city].dim{background:#efe5cf}
+.sheet .grid2 > .opt[data-city].dim .thumb{filter:grayscale(.85) sepia(.25)}
+.sheet .thumb{border-radius:12px}
+/* results, upgrades */
+.sheet .result{border-radius:20px;background:color-mix(in srgb,var(--tt-accent) 14%,var(--tt-land));border:2.5px dashed var(--tt-stitch)}
+.sheet .result .big{color:var(--tt-accent);text-shadow:0 3px 0 var(--tt-accent-d),0 6px 8px rgba(60,28,6,.25);letter-spacing:0}
+.sheet .result p{letter-spacing:.08em;font-weight:600}
+.sheet .big{font-weight:700}
+.sheet .upg{border:2.5px solid var(--tt-line);border-radius:22px;background:var(--tt-land);box-shadow:0 6px 0 var(--tt-edge)}
+.sheet .upg:hover,.sheet .upg:focus-visible{border-color:var(--tt-accent);box-shadow:0 8px 0 var(--tt-accent-d)}
+.sheet .upg:active,.sheet .upg.chosen{box-shadow:0 1px 0 var(--tt-accent-d);transform:translateY(5px)}
+.sheet .upg-ico,.sheet .reveal-ico{box-shadow:0 4px 0 var(--tt-accent-d);border-radius:18px}
+.sheet .upg-n,.sheet .upg-name{font-weight:700}
+#tray{background:linear-gradient(180deg,var(--tt-wood),var(--tt-wood-d));border:3px solid var(--tt-wood-d);border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.28),0 16px 30px rgba(0,0,0,.35);outline:2px dashed rgba(255,225,180,.45);outline-offset:-8px;padding:12px 14px 14px}
+#tray .tr-head b{color:#fff4dc;font-weight:600;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#tray .tr-timer{color:#fff4dc}
+#tray .tr-timer .bg{stroke:rgba(255,235,200,.3)}
+#tray .tr-timer .fg{stroke:#ffd27a}
+#tray .t-foot{color:rgba(255,240,210,.85)}
+#tray .tcard{background:var(--tt-panel);border:2.5px solid var(--tt-line);border-radius:18px;box-shadow:0 5px 0 var(--tt-edge);transition:transform .08s,box-shadow .08s;font-family:var(--display)}
+#tray .tcard:hover,#tray .tcard:focus-visible{border-color:var(--tt-accent)}
+#tray .tcard:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tt-edge)}
+#tray .tcard.chosen{background:color-mix(in srgb,var(--tt-leaf) 25%,var(--tt-panel));border-color:var(--tt-leaf-d)}
+#tray .t-ico{border-radius:13px;box-shadow:0 3px 0 var(--tt-accent-d)}
+#tray .t-main{font-weight:700;color:var(--tt-ink)}
+#tray .t-sub{color:var(--tt-accent-d);font-weight:600}
+:root[data-theme="dark"] #tray .t-sub{color:var(--tt-accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #tray .t-sub{color:var(--tt-accent)}}
+#tray .t-new{border-radius:8px;font-weight:700;box-shadow:0 2px 0 var(--tt-accent-d)}
+.sheet .mode .tag,:root[data-theme="dark"] .sheet .mode .tag,:root:not([data-theme="light"]) .sheet .mode .tag{color:#b9560f}
+@media (max-width:560px){.sheet:not(.over){padding:12px 10px 26px}.sheet .card{padding:18px 16px;border-radius:24px}.sheet .mode .mode-art{height:96px}.tt-mascot{width:84px}}
+@media (prefers-reduced-motion: reduce){
+  .tt-mascot,.tt-cloud,.tt-car{animation:none}
+  .tt-car{offset-distance:12%}.tt-car.c2{offset-distance:62%}
+  .sheet .btn,.sheet .opt,.sheet .mode,.sheet .bcard,#tray .tcard,.sheet .upg{transition:none}
+  .sheet .mode:hover,.sheet .grid2>.opt[data-city]:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -457,7 +618,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.1.0';
+var APP_VERSION = 'v0.2.0';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -4500,6 +4661,44 @@ function showOnline(){
   sheetCard.querySelectorAll('details.drop').forEach(d => d.addEventListener('toggle', () => { if (d.open) OPEN.add(d.dataset.drop); else OPEN.delete(d.dataset.drop); }));
   for (const sec of secs) { try { sec.wire && sec.wire(sheetCard); } catch (e) { console.error(e); } }
 }
+// ---- lobby art: mascot car + a tiny animated isometric town (inline SVG, no external art) ----
+function ttMascot(){
+  return `<svg class="tt-mascot" viewBox="0 0 120 84" role="img" aria-label="Toytown Traffic mascot, a little toy car with eyes"><title>Toytown Traffic mascot</title>
+    <rect x="8" y="38" width="104" height="30" rx="14" fill="#ef8a2a"/><rect x="8" y="38" width="104" height="9" rx="4.5" fill="#f7ab52"/>
+    <path d="M24 44Q24 8 60 8T96 44Z" fill="#8ccdf0"/><path d="M24 44Q24 8 60 8T96 44Z" fill="none" stroke="#e9751b" stroke-width="3"/>
+    <circle cx="45" cy="26" r="11" fill="#fff" stroke="#4b2e17" stroke-width="2"/><circle cx="75" cy="26" r="11" fill="#fff" stroke="#4b2e17" stroke-width="2"/>
+    <circle cx="47.5" cy="28" r="5.2" fill="#2b1a0e"/><circle cx="77.5" cy="28" r="5.2" fill="#2b1a0e"/><circle cx="49.5" cy="25.8" r="1.7" fill="#fff"/><circle cx="79.5" cy="25.8" r="1.7" fill="#fff"/>
+    <path d="M47 56Q60 66 73 56" stroke="#4b2e17" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="22" cy="55" r="5" fill="#f5c14a"/><circle cx="98" cy="55" r="5" fill="#f5c14a"/><circle cx="33" cy="52" r="4" fill="#ff9aa2" opacity=".6"/><circle cx="87" cy="52" r="4" fill="#ff9aa2" opacity=".6"/>
+    <circle cx="32" cy="70" r="12" fill="#2b1a0e"/><circle cx="88" cy="70" r="12" fill="#2b1a0e"/><circle cx="32" cy="70" r="4.5" fill="#f8e8c6"/><circle cx="88" cy="70" r="4.5" fill="#f8e8c6"/></svg>`;
+}
+function ttTown(){
+  const P = (x, y, z = 0) => [180 + (x - y) * 30, 26 + (x + y) * 15 - z], pt = a => a.map(v => v[0].toFixed(1) + ',' + v[1].toFixed(1)).join(' ');
+  const poly = (a, f, x = '') => `<polygon points="${pt(a)}" fill="${f}" ${x}/>`;
+  const box = (x, y, w, d, h, top, A, B) => poly([P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)], top) + poly([P(x,y+d),P(x+w,y+d),P(x+w,y+d,h),P(x,y+d,h)], A) + poly([P(x+w,y),P(x+w,y+d),P(x+w,y+d,h),P(x+w,y,h)], B);
+  const house = (x, y, w, d, h, wall, roof, roofD) => { const c = P(x+w/2, y+d/2, h+15);
+    return box(x, y, w, d, h, wall, wall, '#e5cfa0') + poly([c,P(x,y+d,h),P(x+w,y+d,h)], roof) + poly([c,P(x+w,y+d,h),P(x+w,y,h)], roofD)
+      + `<rect x="${(P(x+w*.5,y+d)[0]-3).toFixed(1)}" y="${(P(x+w*.5,y+d)[1]-9).toFixed(1)}" width="6" height="9" rx="2" fill="#8a5a2b"/>`; };
+  const tree = (x, y, s = 1) => { const [a, b] = P(x, y); return `<rect x="${a-2}" y="${b-10*s}" width="4" height="10" fill="#8a5a2b"/><circle cx="${a}" cy="${b-17*s}" r="${9*s}" fill="#3f8a35"/><circle cx="${a-3*s}" cy="${b-20*s}" r="${6*s}" fill="#63b252"/>`; };
+  const ring = (a, b) => `M${pt([P(a,a)])}L${pt([P(b,a)])}L${pt([P(b,b)])}L${pt([P(a,b)])}Z`;
+  const loop = `M${pt([P(1,1)])}L${pt([P(4,1)])}L${pt([P(4,4)])}L${pt([P(1,4)])}Z`.replace(/ /g, ' ');
+  const car = (col, cls, delay) => `<g class="tt-car ${cls}" style="offset-path:path('${loop}');animation-delay:${delay}s"><ellipse cx="0" cy="1" rx="11" ry="4" fill="rgba(0,0,0,.2)"/><rect x="-10" y="-9" width="20" height="9" rx="4" fill="${col}"/><path d="M-6 -9Q-6 -17 0 -17T6 -9Z" fill="#8ccdf0"/><circle cx="-2.6" cy="-12" r="2.3" fill="#fff"/><circle cx="2.6" cy="-12" r="2.3" fill="#fff"/><circle cx="-2.2" cy="-11.8" r="1.1" fill="#2b1a0e"/><circle cx="3" cy="-11.8" r="1.1" fill="#2b1a0e"/><circle cx="-6" cy="0" r="2.6" fill="#2b1a0e"/><circle cx="6" cy="0" r="2.6" fill="#2b1a0e"/></g>`;
+  return `<div class="tt-dio" aria-hidden="true"><svg viewBox="0 0 360 205" preserveAspectRatio="xMidYMid meet">
+    <g class="tt-cloud" opacity=".9"><ellipse cx="40" cy="34" rx="22" ry="8" fill="#fff"/><ellipse cx="54" cy="29" rx="14" ry="8" fill="#fff"/></g>
+    <g class="tt-cloud b" opacity=".75"><ellipse cx="-20" cy="60" rx="18" ry="6" fill="#fff"/><ellipse cx="-8" cy="56" rx="11" ry="6" fill="#fff"/></g>
+    <ellipse cx="180" cy="184" rx="120" ry="9" fill="rgba(60,28,6,.18)"/>
+    ${poly([P(0,5),P(5,5),P(5,5,-15),P(0,5,-15)], '#a8672f')}${poly([P(5,0),P(5,5),P(5,5,-15),P(5,0,-15)], '#8a5222')}
+    ${poly([P(0,0),P(5,0),P(5,5),P(0,5)], '#7cc66a')}
+    <path d="${ring(.6,4.4)}${ring(1.4,3.6)}" fill="#6a5a50" fill-rule="evenodd"/>
+    <path d="${ring(.6,4.4)}" fill="none" stroke="#f3e3c0" stroke-width="2"/>
+    <path d="${loop}" fill="none" stroke="#f6d56a" stroke-width="1.8" stroke-dasharray="7 6"/>
+    ${poly([P(1.4,1.4),P(3.6,1.4),P(3.6,3.6),P(1.4,3.6)], '#93d27f')}
+    ${tree(.3,.3,.9)}${tree(4.7,.3,.8)}${tree(.3,4.7,.9)}${tree(4.7,4.7,1)}${tree(.3,2.5,.8)}
+    ${house(1.7,1.7,.9,.9,16,'#fff1d0','#e5484d','#b83338')}${house(2.8,1.8,.65,.7,14,'#fff1d0','#3e7bfa','#2b5cc4')}
+    ${box(1.8,2.8,.7,.7,12,'#f5c14a','#ffd978','#d9a22d')}${house(2.7,2.7,.7,.75,18,'#fff1d0','#8e5cd9','#6a3fb0')}
+    ${car('#e5484d','c1',0)}${car('#3e7bfa','c2',-7.5)}
+  </svg></div>`;
+}
 function showHome(){
   if (/[#&]pair=/.test(location.hash || '') && !showHome.paired) { showHome.paired = true; OPEN.add('Sign-in and devices'); setTimeout(() => showOnline(), 0); }
   menuOpen = null;
@@ -4510,15 +4709,15 @@ function showHome(){
       <span class="mode-body"><span class="mode-row"><span class="mode-title">${title}</span>${tag}</span><span class="mode-desc">${desc}</span>
       <span class="mode-list">${bullets.map(b => `<span>${b}</span>`).join('')}</span></span></button>`;
   showSheet(`<div class="stack home">
-    <div class="stack" style="gap:6px"><h1>Toytown Traffic</h1><p>Draw roads so every car gets to a building of its own color. Keep the city moving as it grows.</p></div>
+    <div class="tt-top"><div class="tt-hero">${ttMascot()}<h1 class="tt-title">Toytown <span>Traffic</span></h1><p class="tt-sub">Build roads for a tiny toy town. Deliver pizza, post and groceries, and keep every resident smiling.</p></div>${ttTown()}</div>
     <div class="modes">
-      ${card('classic', 'Classic', '<span class="tag">Simple</span>', 'The pure road puzzle. Roads, bridges, tunnels, roundabouts, lights, and motorways.', ['18 real cities', 'Daily and weekly challenges', 'Replays and photo mode'])}
-      ${card('plus', 'Plus', '<span class="tag">Free for now</span>', 'Everything in Classic, plus weather, events, ferries and metros.', ['Map maker and sandbox', 'World tour and achievements', 'Ferries, metros and weather'])}
+      ${card('classic', 'Classic', '<span class="tag">Simple</span>', 'Cozy town building: roads, deliveries, happy residents, bridges, tunnels and smart traffic lights.', ['18 real cities', 'Daily and weekly challenges', 'Replays and photo mode'])}
+      ${card('plus', 'Plus', '<span class="tag">Free for now</span>', 'Everything in Classic, plus weather, town events, ferries and metros.', ['Map maker and sandbox', 'World tour and achievements', 'Ferries, metros and weather'])}
     </div>
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
   </div>`);
   sheetCard.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setEdition(b.dataset.mode); SET.lastMode = b.dataset.mode; saveSet(); showMenu(); });
@@ -4678,6 +4877,7 @@ requestAnimationFrame(frame);
 </script>
 
 <script>window.LL_SUPA = {url: 'https://wchdqawlpsmqnfyweetn.supabase.co', key: 'sb_publishable_77JxfAQMemnsK8lhCrN06A_Z24SCvF0'};</script>
+<script>window.LL_OTHER = {name: 'Little Lanes', key: 'll'};</script>
 <script src="vendor/supabase.js"></script>
 <script src="online.js"></script>
 <script src="duel.js"></script>
