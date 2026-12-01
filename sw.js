@@ -1,5 +1,5 @@
 // Toytown Traffic service worker: lets the installed app open offline and pick up new versions.
-const VERSION = 'toytown-traffic-0.2.0';
+const VERSION = 'toytown-traffic-0.3.1';
 const CORE = ['./', 'index.html', 'manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).catch(() => {}));
