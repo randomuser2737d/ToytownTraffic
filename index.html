@@ -624,6 +624,9 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .lv-sm{animation:lvSm 3.2s ease-out infinite}
 @keyframes lvSm{0%{transform:translate(0,0) scale(.5);opacity:.8}100%{transform:translate(18px,-70px) scale(1.8);opacity:0}}
 .lv-tw{animation:lvTw 2.4s ease-in-out infinite alternate}@keyframes lvTw{from{opacity:.2}to{opacity:1}}
+.lv-line{transition:opacity .2s}.lv-opt{display:flex;gap:8px;align-items:center;margin-top:6px;cursor:pointer}.lv-end.soon .lv-stars{display:none}.lv-cs{margin:0;max-width:340px;font-size:16px;opacity:.9}
+.lv-rain path{animation:lvRain .7s linear infinite}@keyframes lvRain{from{transform:translate(0,-30px)}to{transform:translate(-26px,60px)}}
+.lv-bal{animation:lvBal 3.4s ease-in-out infinite alternate}@keyframes lvBal{from{transform:translateY(0)}to{transform:translateY(-12px)}}
 .lv-env{animation:lvEnv 3.2s ease-in-out infinite alternate}@keyframes lvEnv{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-16px) rotate(8deg)}}
 .lv-bar{position:absolute;left:0;right:0;height:var(--bh);background:#0b0a10;z-index:3;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
 .lv-bar.t{top:0;transform:translateY(-100%)}.lv-bar.b{bottom:0;transform:translateY(100%)}.lv-cut.on .lv-bar{transform:none}
@@ -732,7 +735,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.3.5';
+var APP_VERSION = 'v0.3.7';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -1372,6 +1375,33 @@ function sfx(name, p){
 }
 // raw fallback (kept so any leftover/foreign callers still work)
 function tone(f, d=0.12, v=0.05, type='sine'){ if (!AC || SET.mute) return; try { audInit(); const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type === 'square' ? 'triangle' : type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.006 + d); o.connect(g).connect(AUD.fx || AC.destination); o.start(t); o.stop(t + d + 0.02); } catch(e){} }
+// --- character voices: soft babble syllables for story text (music bus, low volume) ---
+const VX_PRE = {rosa:{f:176,w:'triangle',lp:900,g:[1.04,.96],d:.11,v:.55}, pip:{f:470,w:'sine',lp:3200,g:[.94,1.1],d:.07,v:.45}, benny:{f:330,w:'triangle',lp:2200,g:[.8,1.25],d:.08,v:.5},
+  ada:{f:262,w:'sine',lp:1500,g:[1.02,.98],d:.1,v:.55}, mo:{f:128,w:'sawtooth',lp:620,g:[1.05,.9],d:.12,v:.35}, lila:{f:392,w:'sine',lp:2600,g:[.97,1.06],d:.09,v:.5}};
+const vxHash = x => { let h = 2166136261; for (const c of String(x)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+function vxVoice(who){
+  if (VX_PRE[who]) return VX_PRE[who];
+  const h = vxHash(who); return {f:150 + (h % 330), w:['sine','triangle','triangle'][h % 3], lp:900 + (h >> 4) % 2200, g:[.95, 1.05], d:.08 + (h % 5) * .01, v:.5};
+}
+function vxOut(){ return (SET.vmus > 0.01 && AUD.mus) ? [AUD.mus, 1] : [AUD.fx, 0.25]; }
+function vxBlip(f0, f1, d, wave, lp, vol){
+  if (!AC || SET.mute) return; if (!AUD.master && !audInit()) return; if (AC.state !== 'running') return;
+  try { const [bus, k] = vxOut(); if (!bus) return; const t = AC.currentTime + 0.003, o = AC.createOscillator(), g = AC.createGain(), fl = AC.createBiquadFilter();
+    o.type = wave; fl.type = 'lowpass'; fl.frequency.value = lp; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol * k, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.02);
+    o.connect(fl); fl.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.05); } catch (e) {}
+}
+function vxBabble(who, letter){
+  const v = vxVoice(who), h = vxHash(who + letter.toLowerCase()), semi = (h % 9 - 4) * 0.9, f = v.f * Math.pow(2, semi / 12), vow = /[aeiouy]/i.test(letter);
+  vxBlip(f * v.g[0], f * v.g[1], v.d, v.w, v.lp * (vow ? 1.35 : 0.8), v.v * (vow ? 1 : .8));
+}
+const vxPop = () => vxBlip(520, 900, .07, 'sine', 3000, .5);
+const vxTick = () => vxBlip(1300, 1000, .035, 'triangle', 4000, .35);
+// returns a stepper: call with (who, letter, index); plays one syllable every 2-3 letters
+// accessibility: "Read story aloud" uses the device's own speech voice (off by default; babble is skipped while it is on)
+function vxSpeak(text){ try { if (!SET.readAloud || SET.mute || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '')); u.rate = 0.95; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) {} }
+function vxHush(){ try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+function vxTyper(){ let nextAt = 0; return (who, text, k) => { if (k === 1) vxSpeak(text); if (SET.readAloud) return; const c = text[k - 1]; if (!c || !/[a-z0-9]/i.test(c) || k < nextAt) return; nextAt = k + 2 + (vxHash(c) & 1); vxBabble(who, c); }; }
 // --- generative music: gentle lo-fi acoustic loop, 80 bpm, C major ------------
 // Four chords (C, Am, F, G), two bars each: soft pad + plucked arpeggio. Notes are
 // scheduled ahead on the WebAudio clock; a 400 ms timer only tops up the lookahead.
@@ -4854,6 +4884,7 @@ function settingsRow(){
     <div class="seg" role="group" aria-label="Theme">${['auto','light','dark'].map(t => `<button class="btn${th===t?' on':''}" data-themeset="${t}">${t==='auto'?'Auto':t==='light'?'Light':'Dark'}</button>`).join('')}</div>
     <button class="btn${SET.cb?' on':''}" id="cbBtn" aria-pressed="${!!SET.cb}">Colorblind shapes</button>
     <button class="btn${SET.hard?' on':''}" id="hardBtn" aria-pressed="${!!SET.hard}" title="A shop that overflows ends the game, as in classic Little Lanes">Hardcore (classic game over)</button>
+    <button class="btn${SET.readAloud?' on':''}" id="readBtn" aria-pressed="${!!SET.readAloud}" title="The device reads story lines out loud">${SET.readAloud ? 'Read story aloud: on' : 'Read story aloud: off'}</button>
     <button class="btn${SET.mute?' on':''}" id="muteBtn" aria-pressed="${!!SET.mute}">${SET.mute ? 'Sound off' : 'Sound on'}</button>
     <button class="btn${SET.vib!==false?' on':''}" id="vibBtn" aria-pressed="${SET.vib!==false}">${SET.vib!==false ? 'Vibration on' : 'Vibration off'}</button>
     <label class="vol">Effects <input type="range" id="fxVol" min="0" max="100" step="5" value="${Math.round(SET.vfx*100)}" aria-label="Effects volume"></label>
@@ -4864,6 +4895,7 @@ function wireSettings(again){
   sheetCard.querySelectorAll('.bcard').forEach(b => { const c = b.querySelector('canvas'); if (c) drawBoardPreview(c, b.dataset.board); b.onclick = () => { SET.board = b.dataset.board; saveSet(); THUMBS_CLEAR(); HSPR.clear(); HBLK.clear(); again(); }; });
   sheetCard.querySelectorAll('[data-themeset]').forEach(b => b.onclick = () => { SET.theme = b.dataset.themeset; saveSet(); applyTheme(); THUMBS_CLEAR(); again(); });
   const cb = sheetCard.querySelector('#cbBtn'); if (cb) cb.onclick = () => { SET.cb = !SET.cb; saveSet(); again(); };
+  const ra = sheetCard.querySelector('#readBtn'); if (ra) ra.onclick = () => { SET.readAloud = !SET.readAloud; if (!SET.readAloud) vxHush(); saveSet(); again(); };
   const hd = sheetCard.querySelector('#hardBtn'); if (hd) hd.onclick = () => { SET.hard = !SET.hard; saveSet(); again(); };
   const vb = sheetCard.querySelector('#vibBtn'); if (vb) vb.onclick = () => { SET.vib = SET.vib === false; saveSet(); buzz('tile'); again(); };
   const mb = sheetCard.querySelector('#muteBtn'); if (mb) mb.onclick = () => { SET.mute = !SET.mute; saveSet(); audApply(); again(); };
@@ -4972,7 +5004,7 @@ function showHome(){
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
   </div>`);
   sheetCard.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setEdition(b.dataset.mode); SET.lastMode = b.dataset.mode; saveSet(); showMenu(); });
@@ -5114,15 +5146,20 @@ const H_ = (c, pts) => pts.map(([x, y]) => [c, x, y]);
 const LV_CH = [
   {n:1, name:'Welcome to Toytown', icon:'\u{1F3E1}', plus:false, blurb:'Grandma Rosa and Mayor Pip show you around.', sky:['#bfe6ff','#fff0c8'],
    intro:[['pip','Welcome to Toytown! I am Mayor Pip, and this little town has no roads at all.'],['rosa','And I am Rosa. Everybody here is hungry, and nobody can get to the pizza shop!'],['pip','Draw some roads, and let us keep every resident smiling.']],
-   outro:[['rosa','Oh, what a lovely town! Warm pizza, happy neighbours and roads everywhere.'],['pip','You are the best road builder we have ever had. There is more to see on Busy Streets!']]},
+   outro:[['rosa','Oh, what a lovely town! Warm pizza, happy neighbours and roads everywhere.'],['pip','You are the best road builder we have ever had. There is more to see on Busy Streets!']],
+   mid:[['pip','Two levels in, and I have already stopped checking the map. That never happens.'],['rosa','That is because the roads finally make sense, dear. Even the hill is on speaking terms with us now.'],['pip','The lunch rush is next. I told the town to chew slowly. Nobody listened.']]},
   {n:2, name:'Busy Streets', icon:'\u{1F4EC}', plus:false, blurb:'Benny and Ada keep the post and bread moving.', sky:['#ffd9b0','#fff4dc'],
    intro:[['benny','Morning! Benny the postman here. The letters are piling up!'],['ada','And my bread is getting cold. Ada the baker, pleased to meet you.'],['benny','More shops means more cars. Time for roundabouts and traffic lights!']],
-   outro:[['ada','Fresh bread for all! The whole street smells wonderful.'],['benny','Not one lost letter today. The town is growing fast, so look out for new islands!']]},
+   outro:[['ada','Fresh bread for all! The whole street smells wonderful.'],['benny','Not one lost letter today. The town is growing fast, so look out for new islands!']],
+   mid:[['benny','Ada, I delivered a letter to your shop, and you were standing right there.'],['ada','I like to receive things properly, Benny. With a stamp.'],['benny','Fair enough. Roundabouts are next, where everybody drives in circles and calls it progress.']]},
   {n:3, name:'Growing Up', icon:'\u{1F338}', plus:true, blurb:'Captain Mo and Lila take the town across the water.', sky:['#b8ecf0','#fdf3d8'],
    intro:[['mo','Ahoy! Captain Mo. The town has grown right across the bay.'],['lila','I am Lila. I would love flowers on every doorstep, but the bridges are not built yet.'],['mo','Bridges, tunnels and a big party. Let us get to work!']],
-   outro:[['lila','Flowers on every doorstep! You did it.'],['mo','From a tiny town to a bustling little city. Well sailed!']]},
-  {n:4, name:'Festival Season', icon:'\u{1F386}', plus:true, soon:true, blurb:'Parades, snow and sports days.', sky:['#e8d4ff','#fff4dc'], intro:[], outro:[]},
-  {n:5, name:'The Big City', icon:'\u{1F306}', plus:true, soon:true, blurb:'Metros, ferries and a skyline.', sky:['#c8d8f0','#ffe9d0'], intro:[], outro:[]}
+   outro:[['lila','Flowers on every doorstep! You did it.'],['mo','From a tiny town to a bustling little city. Well sailed!'],['lila','Captain, there is a glittery envelope pinned to the dock. It says FESTIVAL SEASON.'],['mo','Parades, sports days, maybe even snow. Cold toes and loud trumpets, my favourite.'],['lila','And a second page says the Big City is next: metros, ferries and a real skyline.'],['mo','Then we shall need a bigger map. And a thermos.']],
+   mid:[['lila','Captain, the bridge wobbled. My petunias are not sure they trust it.'],['mo','That was the bridge waving hello. It is a friendly bridge.'],['lila','And what is next?'],['mo','Tunnels. Dark, a bit damp, and excellent for echoes.']]},
+  {n:4, name:'Festival Season', icon:'\u{1F386}', plus:true, soon:true, blurb:'Parades, snow and sports days.', sky:['#e8d4ff','#fff4dc'], mid:[], outro:[],
+   intro:[['pip','Festival Season! The whole town is hanging bunting, including places bunting was never meant to go.'],['benny','I found some on my mailbox. It was holding a letter hostage.'],['pip','Parades will block the roads, sports days will fill them, and snow will make everybody a little slower.'],['benny','So it is the same traffic, but with trumpets.'],['pip','Exactly. Keep everyone moving, and keep the confetti off the crossings.']]},
+  {n:5, name:'The Big City', icon:'\u{1F306}', plus:true, soon:true, blurb:'Metros, ferries and a skyline.', sky:['#c8d8f0','#ffe9d0'], mid:[], outro:[],
+   intro:[['ada','Look at that skyline! Last week this was one bakery and a very confident goose.'],['mo','Ferries in the harbour, metros underneath. The town is getting a basement.'],['ada','Tall buildings mean tall appetites. I had better bake bigger.'],['mo','Then let us build it right. Stairs optional, lifts mandatory.']]}
 ];
 const LV_STORY = [
   {id:'1-1', ch:1, name:'Pizza for Everyone', who:'rosa', cols:[0], roads:24, goal:{n:10, color:0}, grow:2, bonus:[{t:'roads', v:6, l:'Finish with 6 road tiles left'},{t:'minhap', v:60, l:'Keep happiness above 60 the whole time'}],
@@ -5172,9 +5209,25 @@ const LV_PUZ = [
   {id:'p10', name:'Grand Finale', who:'lila', cols:[0], roads:8, bridges:1, tunnels:1, rounds:1, limit:16, fail:30, goal:{n:5}, hint:'A river, then a hill. Use every piece wisely.', bonus:[{t:'hap', v:65, l:'Finish with happiness 65 or more'},{t:'fast', v:12, l:'Finish within 12 days'}],
    map:LM(16,9,[['~',5,0,2,9],['^',10,0,2,9],['A',1,1],['#',1,4,4,1],['#',13,3,1,3],...H_('a',[[12,3],[14,4],[12,5]])]), sol:[{t:'s', p:[[4,4],[13,4]]}]}
 ];
+// ----- short intro scene for every story level (scene kind + 2 to 4 lines) -----
+const LV_SCN = {
+  '1-1':{k:'town', b:[['rosa','Pip, dear, the pizza oven has been hot since sunrise. Nobody has come.'],['pip','That is because nobody can reach it. Also because I told them to wait for a signal.'],['rosa','Then give the signal, Mayor!']]},
+  '1-2':{k:'street', b:[['pip','Rosa, do not look now, but a hill has appeared where the road used to be.'],['rosa','It has always been there. It is just feeling important today.'],['pip','Then we shall go straight through it and show it who is boss.']]},
+  '1-3':{k:'town', b:[['rosa','The creek is lovely for ducks and terrible for deliveries.'],['pip','The ducks have asked for a bridge, to be fair.'],['rosa','Ducks do not vote, Pip. But pizza eaters do.']]},
+  '1-4':{k:'street', b:[['pip','The clock says noon. The stomachs say now.'],['rosa','I have put out extra napkins and my second-best oven mitts.'],['pip','Everyone, take a breath. A big, hungry breath.']]},
+  '2-1':{k:'post', b:[['benny','Twelve letters, one sack, and a bicycle bell that only works when it feels like it.'],['ada','Take a pastry for the road, Benny.'],['benny','I never say no to a pastry. Or to a road.']]},
+  '2-2':{k:'bakery', b:[['ada','Up at four, flour on my nose, and the sun has not even found its slippers.'],['benny','Your shop is smaller than my mail bag.'],['ada','Cosy, Benny. The word is cosy. Now, fifteen deliveries before breakfast!']]},
+  '2-3':{k:'rain', b:[['benny','It is raining, my mailbag is soggy, and my hat has opinions.'],['ada','Two shops, one street, and everybody out in the wet.'],['benny','Roundabouts and lights, then. Rain is much nicer when nobody is honking.']]},
+  '2-4':{k:'festival', b:[['ada','Market day! I have baked three hundred rolls and named none of them.'],['benny','I have mail for every stall and a hat full of confetti.'],['ada','Then let us make it a market day nobody forgets.']]},
+  '3-1':{k:'town', b:[['mo','Look at that water, Lila. Blue as a blueberry and twice as wet.'],['lila','My petunias are on one side and my customers are on all the others.'],['mo','Two bridges. I measured twice and sneezed once.']]},
+  '3-2':{k:'night', b:[['lila','The party starts at sunrise, and I am still arranging flowers by moonlight.'],['mo','The owls offered to help. Mostly they watch.'],['lila','Then watch closely, friends. Every house needs a bouquet by morning.']]},
+  '3-3':{k:'street', b:[['mo','First a creek, now a hill. This town does love a challenge.'],['lila','Could we not just go around?'],['mo','We could. But a tunnel has echoes, and I have been practising my sea shanty.']]},
+  '3-4':{k:'festival', b:[['pip','Ribbon, scissors, speech. I have all three, except I lost the speech.'],['lila','It is in your hat, Mayor. Right behind the other speech.'],['pip','Marvellous! Then let the Grand Opening begin!']]}
+};
+const lvSceneObj = l => { const ch = LV_CH[l.ch - 1], k = LV_SCN[l.id].k; return {n:l.ch, name:l.name, icon:ch.icon, sky:ch.sky, notitle:true, shots:[[k,-1,1.06],[k,1,1.1],[k,0,1.03],[k,-1,1.08]], intro:LV_SCN[l.id].b}; };
 // ----- saved progress (own key, try/catch everywhere) -----
 let LVS = null;
-function lvLoad(){ if (LVS) return LVS; LVS = {lv:{}, seen:{}}; try { const s = JSON.parse(localStorage.getItem(LV_KEY)); if (s && typeof s === 'object') { if (s.lv && typeof s.lv === 'object') LVS.lv = s.lv; if (s.seen && typeof s.seen === 'object') LVS.seen = s.seen; } } catch (e) {} return LVS; }
+function lvLoad(){ if (LVS) return LVS; LVS = {lv:{}, seen:{}, opt:{}}; try { const s = JSON.parse(localStorage.getItem(LV_KEY)); if (s && typeof s === 'object') { if (s.lv && typeof s.lv === 'object') LVS.lv = s.lv; if (s.seen && typeof s.seen === 'object') LVS.seen = s.seen; if (s.opt && typeof s.opt === 'object') LVS.opt = s.opt; } } catch (e) {} return LVS; }
 function lvSave(){ try { localStorage.setItem(LV_KEY, JSON.stringify(LVS)); } catch (e) {} }
 const lvStars = id => ((lvLoad().lv[id] || {}).stars | 0);
 const lvAll = () => [...LV_STORY, ...LV_PUZ];
@@ -5253,17 +5306,30 @@ function lvWin(){
     <ul class="lv-bonus"><li class="met">Reach the goal</li>${l.bonus.map((b, i) => `<li class="${met[i] ? 'met' : ''}">${b.l}</li>`).join('')}</ul>
     <div class="btnrow">${nxt ? '<button class="btn primary" id="lvNext">Next level</button>' : chEnd ? '<button class="btn primary" id="lvNext">Finish chapter</button>' : ''}<button class="btn" id="lvAgain">Play again</button><button class="btn" id="lvMap">${l.puz ? 'All puzzles' : 'Chapter map'}</button></div></div>`, true);
   const go = (id, f) => { const b = sheetCard.querySelector(id); if (b) b.onclick = f; };
-  go('#lvNext', () => { if (nxt) { lvPlay(nxt); return; } const ch = LV_CH[l.ch-1]; lvCutscene(ch, 'outro', () => showStory(l.ch)); });
-  go('#lvAgain', () => lvStart(l)); go('#lvMap', () => l.puz ? showPuzzles() : showStory(l.ch));
+  go('#lvNext', () => { if (nxt) { const S2 = lvLoad(), c2 = LV_CH[l.ch-1]; if (!l.puz && lvChLevels(l.ch).indexOf(l) === 1 && c2.mid && c2.mid.length && !S2.seen['mid' + l.ch]) { S2.seen['mid' + l.ch] = 1; lvSave(); lvCutscene(c2, 'mid', () => lvPlay(nxt)); return; } lvPlay(nxt); return; } const ch = LV_CH[l.ch-1]; lvCutscene(ch, 'outro', () => showStory(l.ch)); });
+  go('#lvAgain', () => lvStart(l)); go('#lvMap', () => l.puz ? showPuzzles() : showStory(l.ch)); lvTalk(sheetCard);
 }
 function lvFail(why){
   const L = G.lvl, l = L.def; if (G.over && L.failed) return; G.over = true; L.failed = true; G.modal = true; sfx('thud');
   showSheet(`<div class="stack lv-wrap"><div class="small">Not quite</div><h2>${l.name}</h2>${lvSpeech([[l.who, why + ' Shall we try again?']])}
     <div class="btnrow"><button class="btn primary" id="lvAgain">Try again</button><button class="btn" id="lvMap">${l.puz ? 'All puzzles' : 'Chapter map'}</button></div></div>`, true);
-  sheetCard.querySelector('#lvAgain').onclick = () => lvStart(l, true); sheetCard.querySelector('#lvMap').onclick = () => l.puz ? showPuzzles() : showStory(l.ch);
+  lvTalk(sheetCard); sheetCard.querySelector('#lvAgain').onclick = () => lvStart(l, true); sheetCard.querySelector('#lvMap').onclick = () => l.puz ? showPuzzles() : showStory(l.ch);
 }
 // ----- speech bubbles -----
-const lvSpeech = lines => `<div class="lv-talk">${lines.map(([who, t], i) => { const c = LV_CAST[who]; return `<div class="lv-line ${i % 2 ? 'r' : ''}"><span class="lv-av" style="--c:${c.c}" aria-hidden="true">${c.e}</span><div class="lv-bub"><b>${c.n}</b>${t}</div></div>`; }).join('')}</div>`;
+const lvSpeech = lines => `<div class="lv-talk">${lines.map(([who, t], i) => { const c = LV_CAST[who]; return `<div class="lv-line ${i % 2 ? 'r' : ''}" data-w="${who}"><span class="lv-av" style="--c:${c.c}" aria-hidden="true">${c.e}</span><div class="lv-bub"><b>${c.n}</b><span class="lv-tx">${t}</span></div></div>`; }).join('')}</div>`;
+// types out speech bubbles one after another with voice babble; a tap skips ahead
+function lvTalk(root){
+  const lines = [...root.querySelectorAll('.lv-line')]; if (!lines.length || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  const data = lines.map(ln => { const sp = ln.querySelector('.lv-tx'), full = sp.textContent; sp.textContent = ''; ln.style.opacity = 0; return {ln, sp, full, who:ln.dataset.w}; });
+  let bi = -1, k = 0, tm = 0, typer = vxTyper(), wait = 0, off = false;
+  const paint = d => { d.sp.textContent = ''; const a = document.createElement('span'), b = document.createElement('span'); a.textContent = d.full.slice(0, k); b.textContent = d.full.slice(k); b.style.opacity = 0; d.sp.append(a, b); };
+  const finish = () => { clearInterval(tm); tm = 0; const d = data[bi]; if (d) { k = d.full.length; paint(d); } };
+  const stop = () => { off = true; clearInterval(tm); clearTimeout(wait); root.removeEventListener('click', tap, true); };
+  const open = () => { if (off || !root.isConnected) { stop(); return; } bi++; if (bi >= data.length) { stop(); return; } const d = data[bi]; d.ln.style.opacity = 1; k = 0; paint(d); vxPop();
+    tm = setInterval(() => { if (!root.isConnected) { stop(); return; } k++; paint(d); typer(d.who, d.full, k); if (k >= d.full.length) { clearInterval(tm); tm = 0; wait = setTimeout(open, 380); } }, 28); };
+  function tap(){ if (off) return; if (tm) { vxTick(); finish(); wait = setTimeout(open, 260); } else if (bi < data.length - 1) { vxTick(); clearTimeout(wait); open(); } }
+  root.addEventListener('click', tap, true); wait = setTimeout(open, 200);
+}
 function lvIntro(l){
   G.modal = true;
   showSheet(`<div class="stack lv-wrap"><div class="small">${l.puz ? 'Puzzle ' + (LV_PUZ.indexOf(l) + 1) + ' of ' + LV_PUZ.length : 'Level ' + l.id}</div><h2>${l.name}</h2>
@@ -5272,16 +5338,17 @@ function lvIntro(l){
     <div><b>${l.puz ? 'Your pieces' : 'Your budget'}</b><span class="lv-pieces">${lvBudget(l).map(([k, v]) => `<i>${LV_ICON[k]} ${v} ${LV_PNAME[k]}${v > 1 && k !== 'roads' ? 's' : ''}</i>`).join('')}</span></div>
     <div><b>Bonus stars</b><span>${l.bonus.map(b => b.l).join(' · ')}</span></div></div>
     <div class="btnrow"><button class="btn primary" id="lvGo">Let's go</button><button class="btn" id="lvBack">Back</button></div></div>`, true);
-  sheetCard.querySelector('#lvGo').onclick = () => { closeSheet(); G.modal = false; sfx('pick'); };
+  sheetCard.querySelector('#lvGo').onclick = () => { closeSheet(); G.modal = false; sfx('pick'); }; lvTalk(sheetCard);
   sheetCard.querySelector('#lvBack').onclick = () => l.puz ? showPuzzles() : showStory(l.ch);
 }
 function lvPlay(l){
-  const ls = l.puz ? [] : lvChLevels(l.ch), ch = LV_CH[l.ch - 1];
-  if (!l.puz && ls[0] === l && !lvLoad().seen['in' + l.ch]) { lvLoad().seen['in' + l.ch] = 1; lvSave(); lvCutscene(ch, 'intro', () => lvStart(l)); return; }
-  lvStart(l);
+  const ls = l.puz ? [] : lvChLevels(l.ch), ch = LV_CH[l.ch - 1], S = lvLoad();
+  const lvScn = () => { if (l.puz || (S.opt && S.opt.noIntro) || S.seen['lv' + l.id] || !LV_SCN[l.id]) { lvStart(l); return; } S.seen['lv' + l.id] = 1; lvSave(); lvCutscene(lvSceneObj(l), 'intro', () => lvStart(l)); };
+  if (!l.puz && ls[0] === l && !S.seen['in' + l.ch]) { S.seen['in' + l.ch] = 1; lvSave(); lvCutscene(ch, 'intro', lvScn); return; }
+  lvScn();
 }
 // ----- cutscenes: letterboxed SVG toy-town shots, parallax camera, toy figures, typewriter text -----
-const LV_SHOTS = {1:[['town',-1,1.05],['street',1,1.12],['town',1,1],['street',-1,1.08]], 2:[['post',-1,1.06],['bakery',1,1.1],['street',0,1.02],['post',1,1.06]], 3:[['town',1,1.05],['night',-1,1.1],['night',1,1.02],['town',-1,1.06]]};
+const LV_SHOTS = {1:[['town',-1,1.05],['street',1,1.12],['town',1,1],['street',-1,1.08]], 2:[['post',-1,1.06],['bakery',1,1.1],['street',0,1.02],['post',1,1.06]], 3:[['town',1,1.05],['night',-1,1.1],['night',1,1.02],['town',-1,1.06]], 4:[['festival',-1,1.05],['town',1,1.1],['festival',1,1.02],['rain',-1,1.08]], 5:[['street',-1,1.05],['night',1,1.1],['street',1,1.02],['night',-1,1.06]]};
 const LV_HAT = {
   pip:'<rect x="30" y="-10" width="40" height="26" rx="4" fill="#3b3b58"/><rect x="30" y="4" width="40" height="6" fill="#e8645a"/><ellipse cx="50" cy="16" rx="30" ry="6" fill="#3b3b58"/>',
   benny:'<path d="M22 22 Q50 -14 78 22Z" fill="#e8645a"/><rect x="18" y="18" width="64" height="8" rx="4" fill="#b8392f"/><circle cx="50" cy="0" r="4" fill="#fff6e2"/>',
@@ -5308,8 +5375,8 @@ const lvCar = (y, s, col, dur, n) => `<g class="lv-car" style="animation-duratio
 function lvScene(k){
   const n = k === 'night', id = 'lvSk' + k, W = ['#f2b48a','#9fd0a4','#f2d37a','#9ec3ec'], R = ['#c8553d','#b25f8c','#5d8bd6'];
   const stars = n ? [...Array(18)].map((_, j) => `<circle class="lv-tw" style="animation-delay:-${(j*.37).toFixed(2)}s" cx="${(j*131)%900-40}" cy="${(j*53)%210+10}" r="${1+j%2}" fill="#fff"/>`).join('') : '';
-  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${n ? '#1a2150' : 'var(--s1)'}"/><stop offset="1" style="stop-color:${n ? '#4a4f93' : 'var(--s2)'}"/></linearGradient></defs>`;
-  s += lvPx(0, `<rect x="-300" y="-40" width="1500" height="540" fill="url(#${id})"/>` + (n ? `<circle cx="660" cy="84" r="52" fill="#fff6d6" opacity=".15"/><circle cx="660" cy="84" r="32" fill="#fff6d6"/>` + stars : `<circle cx="690" cy="84" r="44" fill="#ffe08a"/>`));
+  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${n ? '#1a2150' : k === 'rain' ? '#8ea2b8' : 'var(--s1)'}"/><stop offset="1" style="stop-color:${n ? '#4a4f93' : k === 'rain' ? '#cfd9e2' : 'var(--s2)'}"/></linearGradient></defs>`;
+  s += lvPx(0, `<rect x="-300" y="-40" width="1500" height="540" fill="url(#${id})"/>` + (n ? `<circle cx="660" cy="84" r="52" fill="#fff6d6" opacity=".15"/><circle cx="660" cy="84" r="32" fill="#fff6d6"/>` + stars : (k === 'rain' ? '' : `<circle cx="690" cy="84" r="44" fill="#ffe08a"/>`)));
   if (!n) s += lvPx(.12, `<g class="lv-cl"><ellipse cx="160" cy="90" rx="70" ry="22" fill="#fff"/><ellipse cx="210" cy="78" rx="40" ry="20" fill="#fff"/></g><g class="lv-cl b"><ellipse cx="520" cy="130" rx="80" ry="24" fill="#fff"/><ellipse cx="570" cy="118" rx="44" ry="20" fill="#fff"/></g>`);
   s += lvPx(.22, `<ellipse cx="120" cy="330" rx="400" ry="120" fill="${n ? '#2b3a6b' : '#b6dc9c'}"/><ellipse cx="660" cy="340" rx="440" ry="110" fill="${n ? '#243060' : '#a8d68c'}"/>`);
   const row = (xs, g, w, h) => xs.map((x, i) => lvHs(x, g, w, h + (i % 2) * 14, n ? '#4a4a7a' : W[i % 4], n ? '#2e2e58' : R[i % 3], n ? '#ffd46a' : '')).join('');
@@ -5319,6 +5386,8 @@ function lvScene(k){
   else if (k === 'bakery') s += lvPx(.35, row([-70,70,610,740], 340, 70, 60) + lvTree(190,340,1,'#7cc07a') + lvTree(600,340,1,'#6fb36e'))
     + lvPx(.7, `<rect x="250" y="160" width="300" height="200" rx="8" fill="#f6d7a8"/><rect x="470" y="70" width="26" height="70" fill="#a8452f"/>${[0,1.1,2.2].map(d => `<circle class="lv-sm" style="animation-delay:${d}s" cx="483" cy="62" r="12" fill="#fffdf6"/>`).join('')}<path d="M236 172 L400 70 L564 172Z" fill="#c8553d"/><rect x="340" y="120" width="120" height="28" rx="6" fill="#fffdf6"/><text x="400" y="141" text-anchor="middle" font-size="19" font-weight="800" fill="#b9560f">BAKERY</text>${[0,1,2,3,4,5].map(i => `<rect x="${268+i*44}" y="214" width="44" height="30" rx="6" fill="${i%2 ? '#fffdf6' : '#e5484d'}"/>`).join('')}<rect x="372" y="256" width="56" height="104" rx="6" fill="#8a5a36"/><rect x="274" y="258" width="76" height="62" rx="6" fill="#fff6e2"/><rect x="450" y="258" width="76" height="62" rx="6" fill="#fff6e2"/><ellipse cx="300" cy="300" rx="16" ry="9" fill="#d99a4a"/><ellipse cx="330" cy="304" rx="14" ry="8" fill="#e8b36b"/><ellipse cx="480" cy="300" rx="16" ry="9" fill="#d99a4a"/><ellipse cx="508" cy="304" rx="14" ry="8" fill="#e8b36b"/>`)
     + lvPx(.95, lvGround(n,366,46) + lvCar(406,1.1,'#e5484d',13));
+  else if (k === 'rain') s += lvPx(.45, row([-60,110,300,500,690], 342, 110, 130) + lvLamp(240,350,0)) + lvPx(.9, lvGround(false,352,76) + lvCar(414,1.7,'#3d9be9',9)) + `<g class="lv-rain">${[...Array(46)].map((_, j) => `<path d="M${(j*37)%1000-60} ${(j*71)%400-20} l-8 26" stroke="#dfeeff" stroke-width="2.4" stroke-linecap="round" opacity=".7" style="animation-delay:-${((j%9)*.11).toFixed(2)}s"/>`).join('')}</g>`;
+  else if (k === 'festival') s += lvPx(.5, row([-30,110,260,420,560,700], 338, 64, 56) + [['#e5484d',140],['#f2c94c',330],['#5d8bd6',520],['#6cbf6a',700]].map(([c,x],j) => `<g class="lv-bal" style="animation-delay:-${j*.7}s"><line x1="${x}" y1="250" x2="${x}" y2="318" stroke="#fffdf6" stroke-width="2"/><ellipse cx="${x}" cy="228" rx="19" ry="23" fill="${c}"/></g>`).join('')) + lvPx(.9, `<path d="M-60 120 Q100 190 260 120 T580 120 T900 120" fill="none" stroke="#fffdf6" stroke-width="3"/>${[0,1,2,3,4,5,6,7].map(i => `<path d="M${-30+i*120} ${i%2?156:138} l16 0 l-8 24Z" fill="${['#e5484d','#f2c94c','#5d8bd6','#6cbf6a'][i%4]}"/>`).join('')}` + lvGround(false,356,44) + lvCar(388,1,'#e5484d',11) + lvTree(60,360,1.3,'#68b06a') + lvTree(730,360,1.2,'#68b06a'));
   else s += lvPx(.35, row([-70,70,610,740], 340, 70, 60) + lvTree(190,340,1,'#7cc07a'))
     + lvPx(.7, `<rect x="260" y="170" width="280" height="190" rx="8" fill="#dfeaf8"/><path d="M244 176 L400 92 L556 176Z" fill="#4f7fd0"/><rect x="350" y="128" width="100" height="26" rx="6" fill="#fffdf6"/><text x="400" y="147" text-anchor="middle" font-size="17" font-weight="800" fill="#2f5aa8">POST</text><rect x="372" y="256" width="56" height="104" rx="6" fill="#2f5aa8"/><rect x="280" y="226" width="64" height="56" rx="6" fill="#fff6e2"/><rect x="456" y="226" width="64" height="56" rx="6" fill="#fff6e2"/><rect x="598" y="212" width="4" height="150" fill="#555"/><path d="M602 214 L652 228 L602 244Z" fill="#e5484d"/><rect x="572" y="318" width="40" height="44" rx="14" fill="#e5484d"/><rect x="582" y="332" width="20" height="5" rx="2" fill="#222"/>${[[130,200,'-1s'],[650,150,'-2s'],[210,120,'-.4s']].map(([x,y,d]) => `<g transform="translate(${x} ${y})"><g class="lv-env" style="animation-delay:${d}"><rect width="26" height="18" rx="2" fill="#fffdf6" stroke="#c9a56b" stroke-width="2"/><path d="M0 1 L13 10 L26 1" fill="none" stroke="#c9a56b" stroke-width="2"/></g></g>`).join('')}`)
     + lvPx(.95, lvGround(n,366,46) + lvCar(406,1.1,'#3d9be9',12));
@@ -5327,41 +5396,41 @@ function lvScene(k){
 function lvCutscene(ch, which, done){
   const beats = ch[which]; if (!beats || !beats.length) { done(); return; }
   const rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const shots = LV_SHOTS[ch.n] || LV_SHOTS[1], kinds = [...new Set(shots.map(s => s[0]))], whos = [...new Set(beats.map(b => b[0]))];
+  const shots = ch.shots || LV_SHOTS[ch.n] || LV_SHOTS[1], kinds = [...new Set(shots.map(s => s[0]))], whos = [...new Set(beats.map(b => b[0]))];
   const nextCh = LV_CH[ch.n], more = !nextCh || nextCh.soon || (nextCh.plus && !PLUS_ACCESS());
   const ov = document.createElement('div'); ov.className = 'lv-cut hide' + (rm ? ' rm' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', ch.name + ' cutscene'); ov.style.setProperty('--s1', ch.sky[0]); ov.style.setProperty('--s2', ch.sky[1]);
   ov.innerHTML = `<div class="lv-stage">${kinds.map(k => `<div class="lv-scene" data-k="${k}">${lvScene(k)}</div>`).join('')}</div>
     ${whos.slice(0, 2).map((w, j) => `<div class="lv-fig ${j ? 'r' : 'l'}" data-w="${w}">${lvFig(w)}</div>`).join('')}
     <div class="lv-title"><small>Chapter ${ch.n}</small><h2>${ch.name}</h2><div class="ic">${ch.icon}</div></div>
-    <div class="lv-end"><div class="lv-stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span></div><h2>${more ? 'To be continued...' : 'Chapter complete!'}</h2></div>
+    <div class="lv-end${ch.soon ? ' soon' : ''}"><div class="lv-stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span></div><h2>${ch.soon ? 'Coming soon' : more ? 'To be continued...' : 'Chapter complete!'}</h2>${ch.soon ? '<p class="lv-cs">This chapter is still being drawn. Check back after the next update.</p>' : ''}</div>
     <div class="lv-bar t"></div><div class="lv-bar b"></div><button class="btn lv-skip" type="button">Skip</button>
     <div class="lv-cut-bub"><b></b><p></p><span class="lv-tap">Tap to continue</span></div>`;
   document.body.appendChild(ov);
   const $ = s => ov.querySelector(s), nm = $('.lv-cut-bub b'), tx = $('.lv-cut-bub p'), tap = $('.lv-tap'), ttl = $('.lv-title'), endc = $('.lv-end');
   let i = -1, tm = 0, full = '', phase = 'title', fin = false, curK = '', fig = null; const timers = [];
   const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
-  const end = () => { if (fin) return; fin = true; clearInterval(tm); timers.forEach(clearTimeout); document.removeEventListener('keydown', key, true); ov.classList.remove('on'); ov.classList.add('out'); if (rm) { ov.remove(); done(); } else setTimeout(() => { ov.remove(); done(); }, 700); };
-  const shot = j => { const [k, cx, z] = shots[(j + (which === 'outro' ? 2 : 0)) % shots.length], sc = $(`.lv-scene[data-k="${k}"]`); if (!sc) return;
+  const end = () => { if (fin) return; fin = true; vxHush(); clearInterval(tm); timers.forEach(clearTimeout); document.removeEventListener('keydown', key, true); ov.classList.remove('on'); ov.classList.add('out'); if (rm) { ov.remove(); done(); } else setTimeout(() => { ov.remove(); done(); }, 700); };
+  const shot = j => { const [k, cx, z] = shots[(j + (which === 'outro' ? 2 : which === 'mid' ? 1 : 0)) % shots.length], sc = $(`.lv-scene[data-k="${k}"]`); if (!sc) return;
     if (rm) { if (k !== curK) { ov.querySelectorAll('.lv-scene.on').forEach(e => e.classList.remove('on')); sc.classList.add('on'); curK = k; } return; }
     if (k !== curK) { ov.querySelectorAll('.lv-scene.on').forEach(e => e.classList.remove('on')); sc.classList.add('nt'); sc.style.setProperty('--cx', -cx * 40); sc.style.setProperty('--z', 1); void sc.offsetWidth; sc.classList.remove('nt'); sc.classList.add('on'); curK = k; }
     sc.style.setProperty('--cx', cx * 40); sc.style.setProperty('--z', z); };
   const fx = (t, f) => { if (rm) return; const m = /pizza/i.test(t) ? 'pizza' : /letter|post|mail/i.test(t) ? 'mail' : /bread|baguette|bakery/i.test(t) ? 'bread' : /flower/i.test(t) ? 'flower' : ''; if (!m) return;
     const e = document.createElement('div'), r = f.getBoundingClientRect(); e.className = 'lv-fx'; e.innerHTML = LV_FXS[m]; e.style.left = (r.left + r.width / 2 - 32) + 'px'; e.style.top = (r.top - 40) + 'px'; ov.appendChild(e); later(() => e.remove(), 1300); };
   const typeDone = () => { clearInterval(tm); tm = 0; tx.textContent = full; tap.style.visibility = 'visible'; if (fig) fig.classList.remove('talk'); };
-  const showEnd = () => { phase = 'end'; ov.classList.add('hide'); endc.classList.add('show'); sfx && sfx('pick'); };
-  const next = () => { i++; if (i >= beats.length) { if (which === 'outro') showEnd(); else end(); return; }
+  const showEnd = () => { phase = 'end'; ov.classList.add('hide'); endc.classList.add('show'); sfx('pick'); };
+  const next = () => { i++; if (i >= beats.length) { if (which === 'outro' || ch.soon) showEnd(); else end(); return; }
     phase = 'talk'; ov.classList.remove('hide'); ttl.classList.remove('show'); const [who, text] = beats[i]; full = text; tap.style.visibility = 'hidden'; shot(i);
     ov.querySelectorAll('.lv-fig').forEach(f => f.classList.remove('act', 'talk')); fig = $(`.lv-fig[data-w="${who}"]`) || ov.querySelector('.lv-fig');
-    fig.classList.add('in', 'act'); fig.querySelector('svg').setAttribute('data-e', lvExpr(text)); nm.textContent = LV_CAST[who].n; tx.textContent = ''; fx(text, fig);
-    if (rm) { typeDone(); return; } fig.classList.add('talk'); const f0 = 300 + whos.indexOf(who) * 60; let k = 0;
-    tm = setInterval(() => { k++; tx.textContent = full.slice(0, k); if (k % 2 === 0 && full[k-1] !== ' ' && typeof tone === 'function') tone(f0 + (k % 5) * 22, .05, .012, 'sine'); if (k >= full.length) typeDone(); }, 28); };
+    vxPop(); fig.classList.add('in', 'act'); fig.querySelector('svg').setAttribute('data-e', lvExpr(text)); nm.textContent = LV_CAST[who].n; tx.textContent = ''; fx(text, fig);
+    if (rm) { typeDone(); return; } fig.classList.add('talk'); const typer = vxTyper(); let k = 0;
+    tm = setInterval(() => { k++; tx.textContent = full.slice(0, k); typer(who, full, k); if (k >= full.length) typeDone(); }, 28); };
   const startTalk = () => { phase = 'talk'; next(); };
-  const press = () => { if (phase === 'title') startTalk(); else if (phase === 'end') end(); else if (tm) typeDone(); else next(); };
+  const press = () => { vxTick(); if (phase === 'title') startTalk(); else if (phase === 'end') end(); else if (tm) typeDone(); else next(); };
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); press(); } };
   document.addEventListener('keydown', key, true);
   ov.addEventListener('click', e => { if (e.target.closest('.lv-skip')) end(); else press(); });
   shot(0);
-  const go = () => { ov.classList.add('on'); if (which === 'intro') { ttl.classList.add('show'); later(() => { if (phase === 'title') startTalk(); }, rm ? 1500 : 2800); } else startTalk(); };
+  const go = () => { ov.classList.add('on'); if (which === 'intro' && !ch.notitle) { ttl.classList.add('show'); later(() => { if (phase === 'title') startTalk(); }, rm ? 1500 : 2800); } else startTalk(); };
   if (rm) go(); else requestAnimationFrame(() => requestAnimationFrame(go));
 }
 // ----- chapter map and puzzle list -----
@@ -5389,12 +5458,16 @@ function showStory(n){
     <div class="lv-tabs">${tabs}</div>
     <div class="lv-paper-head"><h3>Chapter ${n}: ${ch.name}</h3><p>${ch.blurb}${ch.plus ? ' <span class="lv-badge s">Plus</span>' + (PLUS_ACCESS() ? ' <span class="hint">free for now</span>' : '') : ''}</p></div>
     <div class="lv-paper${ch.soon ? ' soon' : ''}">${paper}</div>
-    ${open ? '<div class="btnrow"><button class="btn" id="lvReplay">▶ Replay chapter intro</button></div>' : ''}</div>`);
+    ${(open || (ch.soon && chOpen(n))) ? `<div class="btnrow"><button class="btn" id="lvReplay">▶ ${ch.soon ? 'Watch the opening' : 'Replay chapter intro'}</button>${open && ch.mid && ch.mid.length && ls[1] && lvStars(ls[1].id) ? '<button class="btn" id="lvReplayMid">▶ Mid-chapter scene</button>' : ''}${open && ch.outro && ch.outro.length && ls.length && lvStars(ls[ls.length-1].id) ? '<button class="btn" id="lvReplayEnd">▶ Chapter ending</button>' : ''}</div>` : ''}
+    ${ch.soon ? '' : `<label class="hint lv-opt"><input type="checkbox" id="lvNoIntro"${(lvLoad().opt || {}).noIntro ? ' checked' : ''}> Don't show level intros</label>`}</div>`);
   sheetCard.querySelector('#lvHome').onclick = showHome;
   sheetCard.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const c = LV_CH[b.dataset.ch - 1]; if (c.plus && !PLUS_ACCESS()) lvUnlockCard(c.n); else showStory(c.n); });
   sheetCard.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { const l = lvById(b.dataset.lv); if (lvOpen(l)) lvPlay(l); else toast('Finish the level before this one first.'); });
   sheetCard.querySelectorAll('[data-unlock]').forEach(b => b.onclick = () => lvUnlockCard(+b.dataset.unlock));
   const rp = sheetCard.querySelector('#lvReplay'); if (rp) rp.onclick = () => lvCutscene(ch, 'intro', () => showStory(n));
+  const rm2 = sheetCard.querySelector('#lvReplayMid'); if (rm2) rm2.onclick = () => lvCutscene(ch, 'mid', () => showStory(n));
+  const re2 = sheetCard.querySelector('#lvReplayEnd'); if (re2) re2.onclick = () => lvCutscene(ch, 'outro', () => showStory(n));
+  const ni = sheetCard.querySelector('#lvNoIntro'); if (ni) ni.onchange = () => { const S = lvLoad(); S.opt = S.opt || {}; S.opt.noIntro = ni.checked; lvSave(); };
   sheet.scrollTop = 0;
 }
 function showPuzzles(){
