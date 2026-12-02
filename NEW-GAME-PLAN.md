@@ -67,6 +67,30 @@ Checklist for the final name: not used on Google Play, `.com` / `.app` free if w
 - **Story campaign:** help a small town grow into a city across chapters with characters.
 - **Puzzle levels:** hand-made "fix this jam using only 3 pieces" challenges.
 - **Events:** floods, parades, sports games, snowstorms.
+- **Events mode (disasters and repair):** a separate mode where nature strikes and you rebuild.
+  - **Disasters:** earthquakes crack roads and topple a few houses, a tsunami floods the coast and washes out shore roads and bridges, a storm knocks down trees onto roads, and a landslide blocks hill roads.
+  - **Warnings first:** a short warning (sirens, the ground shaking, the sea pulling back) so players can react. The screen shakes, with haptic rumble.
+  - **Damage:** broken road tiles block cars, damaged homes stop wanting deliveries, and residents get worried faces.
+  - **Coins:** you earn coins from every completed trip.
+  - **Repairs:** tap a broken tile or home to repair it, which costs coins and takes a short time. Some damage can't be repaired. Roads can be rebuilt with road tiles; homes are rebuilt with coins.
+  - **Goal:** survive N events and keep happiness up. The score is deliveries plus how fast the town recovers.
+  - **Kid-friendly:** gentle and toy-like, with no injuries shown. Residents wait safely in a "shelter" icon and return when repaired.
+  - **More disasters and events** (each with its own warning sign, effect and fix):
+    - **Flood / heavy rain:** low roads go under water for a while, and dirt roads turn to mud (slow). Fix it by building raised roads or waiting for the water to drain.
+    - **Blizzard:** snow covers roads. Snowplows clear the main roads; side roads stay slow until cleared with coins.
+    - **Heatwave:** shops get busier (ice cream!), and asphalt road works pop up and close tiles for a while.
+    - **Tornado:** a moving path across the map that knocks roads and trees aside. You can see where it's heading and re-route early.
+    - **Volcano (Plus):** ash slows cars, and a lava flow cuts one road for good. Build a bridge over it.
+    - **Wildfire:** trees burn near houses. Fire trucks need a clear road; boulevard trees can catch fire.
+    - **Sinkhole:** one tile suddenly collapses. Repair it or build a bridge over it.
+    - **Power outage:** traffic lights go dark and junctions become 4-way stops until fixed.
+    - **Meteor shower (fun, rare):** small craters on empty land that turn into ponds or parks after repair.
+    - **Kaiju parade (fun, Plus):** a giant toy dinosaur walks through town and steps on a few roads.
+    - **Happy events, not just disasters:** a town festival (big rush of outings), a marathon (roads closed along a route), a parade, a sports final (stadium traffic), and a holiday market.
+  - **Responders:** fire trucks, ambulances, repair crews and snowplows drive on your roads, so good road design speeds recovery.
+  - **Preparation tools:** sea walls, raised roads, backup generators for lights and shelters. They cost coins and must be built before the event.
+  - **Insurance meter:** keep happiness high before a disaster to get a small coin bonus for rebuilding.
+  - **Plus:** the free tier gets earthquake, storm, flood and the happy events; Plus adds tsunami, landslide, volcano, blizzard, tornado, wildfire and kaiju.
 - **Share your town:** share codes so friends can play your map.
 - Daily and weekly puzzles, monthly themes and streaks (reuse from Little Lanes).
 
