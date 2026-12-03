@@ -5913,7 +5913,7 @@ function lvThanks(ch, done){
     <div class="lv-lineup">${cast.map(w => `<div class="lv-fig lv-tf" data-w="${w}">${lvFig(w)}</div>`).join('')}</div>
     <div class="lv-bar t"></div><div class="lv-bar b"></div><button class="btn lv-skip" type="button">Skip</button>
     <div class="lv-cut-bub"><b></b><p></p><span class="lv-tap">Tap to continue</span></div>
-    ${fin ? `<div class="lv-cred"><div class="lv-cred-in"><h2>Thank you for building Toytown!</h2><p class="lv-cred-by">Made by Enoch &amp; Mark</p><h3>Starring</h3>${cast.map(w => `<p>${LV_CAST[w].e} ${LV_CAST[w].n}</p>`).join('')}<h3>Special thanks</h3><p>${esc(name)}, builder of every road</p><p>The geese. All of them.</p><h2 class="lv-cred-end">The End</h2></div></div>` : ''}`;
+    ${fin ? `<div class="lv-cred"><div class="lv-cred-in"><h2>Thank you for building Toytown!</h2><p class="lv-cred-by">Made by Enoch</p><h3>Starring</h3>${cast.map(w => `<p>${LV_CAST[w].e} ${LV_CAST[w].n}</p>`).join('')}<h3>Special thanks</h3><p>${esc(name)}, builder of every road</p><p>The geese. All of them.</p><h2 class="lv-cred-end">The End</h2></div></div>` : ''}`;
   document.body.appendChild(ov);
   const $ = s => ov.querySelector(s), nm = $('.lv-cut-bub b'), tx = $('.lv-cut-bub p'), tap = $('.lv-tap'), figs = [...ov.querySelectorAll('.lv-tf')], sc = $('.lv-scene');
   figs.forEach(f => f.querySelector('svg').setAttribute('data-e', 'happy'));
