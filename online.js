@@ -865,7 +865,7 @@
     const fl = f.friends.filter(p => !qf || p.nickname.toLowerCase().includes(qf)).slice().sort((a, b) => (S.on[b.id] ? 1 : 0) - (S.on[a.id] ? 1 : 0) || a.nickname.localeCompare(b.nickname));
     const nOn = fl.filter(p => S.on[p.id]).length;
     h += fl.length ? `<div class="small">Your friends (${f.friends.length}) · ${nOn} online</div><div class="stack" style="gap:6px">` + fl.map(p => { const x = prof(S.pf && S.pf[p.id]), d = statusDot(p.id);
-      return `<button class="btn" type="button" data-fp="${esc(p.id)}" style="display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;width:100%"><span style="position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:${x.color};flex:none">${x.avatar}<i style="position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:${d.c};border:2px solid var(--panel)"></i></span><span style="display:flex;flex-direction:column"><b>${esc(p.nickname)}</b><span class="hint" style="margin:0">${esc(d.t)}${S.on[p.id] && statusOf(S.pf && S.pf[p.id]) ? ' · ' + esc(statusOf(S.pf[p.id])) : ''}</span></span></button>` + (S.openF === p.id ? '<div class="llFp" style="padding:10px 12px;border:1px solid var(--panel-line);border-radius:14px"><p class="hint">Loading profile...</p></div>' : ''); }).join('') + '</div>' : '<p class="hint">No friends yet. Share your friend code.</p>';
+      return `<div style="display:flex;gap:6px;align-items:stretch"><button class="btn" type="button" data-fp="${esc(p.id)}" style="flex:1;display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;width:100%"><span style="position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:${x.color};flex:none">${x.avatar}<i style="position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:${d.c};border:2px solid var(--panel)"></i></span><span style="display:flex;flex-direction:column"><b>${esc(p.nickname)}</b><span class="hint" style="margin:0">${esc(d.t)}${S.on[p.id] && statusOf(S.pf && S.pf[p.id]) ? ' · ' + esc(statusOf(S.pf[p.id])) : ''}</span></span></button><button class="btn" type="button" data-chf="${esc(p.id)}" title="Challenge ${esc(p.nickname)}" aria-label="Challenge ${esc(p.nickname)}" style="flex:none;font-size:20px">🏁</button></div>` + (S.openF === p.id ? '<div class="llFp" style="padding:10px 12px;border:1px solid var(--panel-line);border-radius:14px"><p class="hint">Loading profile...</p></div>' : ''); }).join('') + '</div>' : '<p class="hint">No friends yet. Share your friend code.</p>';
     if (S.blocked && S.blocked.length) h += '<div class="small">Blocked players</div>' + S.blocked.map(p => `<div class="btnrow" style="align-items:center"><span class="tag">${esc(p.nickname)}</span><button class="btn" type="button" data-unblock="${esc(p.id)}">Unblock</button></div>`).join('');
     h += `<label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="llGhost"${ghost() ? ' checked' : ''}> Appear offline to others</label>`;
     box.innerHTML = h;
@@ -874,6 +874,7 @@
     const gh = box.querySelector('#llGhost'); if (gh) gh.onchange = () => { try { localStorage.setItem('tt.ghost', gh.checked ? '1' : '0'); } catch (e) {} pushPresence(); };
     box.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { S.openF = S.openF === b.dataset.fp ? null : b.dataset.fp; if (S.openF) { S.histLoaded = S.histLoaded || {}; S.histLoaded[S.openF] = false; S.rxOpen = null; } drawFriends(card); });
     if (S.openF) showFriend(box.querySelector('.llFp'), S.openF, card);
+    box.querySelectorAll('[data-chf]').forEach(b => guard(b, async () => { const c = challengeOpts()[0]; if (!c) { toast('Finish a classic game first, then challenge a friend'); return; } await sendMsg(b.dataset.chf, 34, c); }));
     box.querySelectorAll('[data-room]').forEach(b => b.onclick = () => copyRoom(b.dataset.room, b.dataset.k));
     box.querySelectorAll('[data-offer]').forEach(b => guard(b, async () => { const o = loadOffers()[+b.dataset.offer]; if (!o) return; S.lastOk = 0; await sendMsg(o.from, 35, {city: o.city, seed: o.seed, score: o.score}); if (S.lastOk) saveOffers(loadOffers().filter(x => !(x.from === o.from && x.city === o.city && x.seed === o.seed))); drawFriends(card); }));
     box.querySelectorAll('[data-offerx]').forEach(b => b.onclick = () => { const o = loadOffers()[+b.dataset.offerx]; if (o) saveOffers(loadOffers().filter(x => !(x.from === o.from && x.city === o.city && x.seed === o.seed))); drawFriends(card); });
@@ -1124,6 +1125,21 @@
     }
     return cachePut(key, {top, best});
   }
+  // Friend Cup: points = sum of each player's best daily-challenge score per day over the last 7 days, among accepted friends and me
+  async function friendCup() {
+    if (!S.user) return null;
+    if (!S.friends) { try { await loadFriends(); } catch (e) {} }
+    const ids = [S.user.id, ...((S.friends && S.friends.ids) || [])]; if (ids.length < 2) return null;
+    const ed = H.edition(), ck = ['cup', ed, S.user.id, ids.length].join('|'), hit = cacheGet(ck); if (hit) return hit;
+    const since = new Date(Date.now() - 7 * 86400000).toISOString();
+    const {data, error} = await sb.from('scores').select('user_id,key,score').eq('edition', ed).eq('kind', 'daily').gte('created_at', since).in('user_id', ids).limit(1000);
+    if (error) return null;
+    const best = {}; for (const r of data || []) { if (!r || !ids.includes(r.user_id) || !Number.isFinite(+r.score)) continue; const k = r.user_id + '|' + r.key; if (!(best[k] >= +r.score)) best[k] = +r.score; }
+    const pts = {}; for (const id of ids) pts[id] = 0; for (const k of Object.keys(best)) pts[k.split('|')[0]] += best[k];
+    const mine = pts[S.user.id], rank = 1 + ids.filter(id => pts[id] > mine).length;
+    return cachePut(ck, {rank, total: ids.length, pts: mine});
+  }
+  API.friendCup = () => friendCup().catch(() => null);
   function lbHtml() {
     if (!online()) return OFFMSG;
     const cities = (H.cities() || []).filter(c => c.unlocked);
@@ -1145,7 +1161,10 @@
       try {
         const r = await fetchBoard(S.lbCity, S.lbTab);
         if (my !== seq) return;
-        const rows = r.top.map((x, i) => `<div class="btnrow"><span class="small">${i + 1}.</span><span class="tag"${S.user && x.user_id === S.user.id ? ' style="font-weight:700"' : ''}>${esc(x.nickname)}</span><b>${esc(x.score)}</b></div>`).join('');
+        let top = r.top.slice();
+        if (S.lbTab === 'friends' && S.user && top.length && !top.some(x => x.user_id === S.user.id)) top.push({user_id: S.user.id, score: '-', nickname: (S.profile && S.profile.nickname) || 'You'});
+        const av = x => { const q = prof(S.user && x.user_id === S.user.id ? S.profile : (S.pf && S.pf[x.user_id])); return S.lbTab === 'friends' ? `<span aria-hidden="true" style="width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-size:15px;background:${q.color}">${q.avatar}</span>` : ''; };
+        const rows = top.map((x, i) => `<div class="btnrow" style="align-items:center"><span class="small">${x.score === '-' ? '' : (i + 1) + '.'}</span>${av(x)}<span class="tag"${S.user && x.user_id === S.user.id ? ' style="font-weight:700"' : ''}>${esc(x.nickname)}</span><b>${esc(x.score)}</b></div>`).join('');
         box.innerHTML = (rows || '<p class="hint">No scores yet. Be the first!</p>') + (S.user ? `<p class="small">Your best: <b>${r.best == null ? '-' : esc(r.best)}</b></p>` : '<p class="hint">Go online to post scores.</p>');
       } catch (e) { if (my === seq) box.innerHTML = '<p class="hint">Could not load the leaderboard.</p>'; toast('Leaderboard unavailable right now'); }
     };

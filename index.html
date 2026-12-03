@@ -654,6 +654,21 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .lv-cut-bub{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(var(--bh) + 12px);min-height:104px;max-width:640px;margin:0 auto;padding:12px 16px;border-radius:18px;background:#fffdf6;color:#4b2e17;border:3px solid #e3cfa5;box-shadow:0 6px 0 rgba(0,0,0,.15),0 14px 24px rgba(0,0,0,.25);font-size:17px;line-height:1.4;transition:opacity .4s}
 .lv-cut.hide .lv-cut-bub{opacity:0}
 .lv-cut-bub b{display:block;font-size:13px;color:#b9560f}.lv-cut-bub p{margin:3px 0 0;min-height:2.8em}.lv-tap{display:block;text-align:right;font-size:12px;color:#8a694a}
+.lv-th .lv-stamp{position:absolute;z-index:4;top:calc(var(--bh) + 10px);left:50%;margin-left:-70px;width:140px;text-align:center;color:#c8312b;border:4px double #c8312b;border-radius:14px;padding:4px 8px 6px;background:rgba(255,253,246,.94);font-weight:900;text-transform:uppercase;letter-spacing:.08em;transform:rotate(-5deg);animation:lvStamp .6s cubic-bezier(.2,1.4,.4,1) .4s both;line-height:1.1}
+.lv-th .lv-stamp small{display:block;font-size:11px;letter-spacing:.14em}.lv-th .lv-stamp b{display:block;font-size:20px}
+.lv-ths{display:flex;justify-content:center;gap:2px;font-size:24px;color:#d8c9a8}.lv-ths .on{color:#f2b01e;text-shadow:0 2px 0 #b9560f}
+@keyframes lvStamp{from{opacity:0;transform:rotate(-5deg) scale(2.6)}to{opacity:1;transform:rotate(-5deg) scale(1)}}
+.lv-tease{position:absolute;z-index:4;top:calc(var(--bh) + 104px);left:0;right:0;margin:0 auto;width:max-content;max-width:90%;padding:6px 14px;border-radius:99px;background:#7b4bd6;color:#fff;font-weight:800;font-size:14px;text-align:center;animation:lvRise .8s 1.2s both}
+.lv-lineup{position:absolute;z-index:3;left:0;right:0;bottom:calc(var(--bh) + 138px);display:flex;justify-content:center;align-items:flex-end;gap:2px;padding:0 6px}
+.lv-fig.lv-tf{position:relative;left:auto;right:auto;bottom:auto;height:auto;flex:1 1 0;min-width:0;max-width:84px;transform:translateY(34px);filter:none}
+.lv-fig.lv-tf.in{opacity:1;transform:none}.lv-fig.lv-tf.act{transform:translateY(-12px) scale(1.14);z-index:2}
+.lv-fig.lv-tf svg{width:100%;height:auto}
+.lv-th.pre .lv-cut-bub{opacity:0}
+.lv-cred{position:absolute;inset:0;z-index:7;background:rgba(18,14,38,.86);overflow:hidden;opacity:0;pointer-events:none;transition:opacity .8s}.lv-cred.show{opacity:1}
+.lv-cred-in{position:absolute;left:0;right:0;top:100%;text-align:center;color:#fffdf6;padding:0 20px;text-shadow:0 3px 0 rgba(0,0,0,.35);animation:lvCred 38s linear forwards}
+.lv-cred-in h2{font-size:clamp(28px,7vw,48px);margin:0 0 10px}.lv-cred-in h3{margin:44px 0 8px;font-size:15px;letter-spacing:.2em;text-transform:uppercase;opacity:.8}.lv-cred-in p{margin:6px 0;font-size:18px}.lv-cred-by{font-size:24px!important;font-weight:800;color:#ffd96a}.lv-cred-end{margin-top:70px!important}
+@keyframes lvCred{to{transform:translateY(calc(-100% - 100vh))}}
+.lv-cut.rm .lv-cred{overflow:auto}.lv-cut.rm .lv-cred-in{position:relative;top:0;padding-top:calc(var(--bh) + 30px);padding-bottom:60px}
 .lv-cut.rm *,.lv-cut.rm *::before{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.lv-stop.cur .lv-dot,.lv-stars span.on{animation:none}.lv-cut *{animation:none!important;transition:none!important}}
 @media (max-width:480px){.lv-stop{width:78px}.lv-dot{width:46px;height:46px;font-size:19px}.lv-sn{font-size:10px}.lv-paper{aspect-ratio:4/3}#lvBar{top:calc(env(safe-area-inset-top,0px) + 62px)}}
@@ -680,6 +695,36 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .poll .pb span{position:relative}.poll .pb.mine{outline:2px solid var(--tt-accent-d)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .poll{background:#3b2b1f;color:#fbeed7}}
 :root[data-theme="dark"] .poll{background:#3b2b1f;color:#fbeed7}
+</style>
+<style id="skStyle">
+#tray.sk{max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain}
+#tray.sk .sk-pts{margin-left:auto;font-weight:600;color:#fff4dc;background:rgba(0,0,0,.22);border-radius:14px;padding:3px 10px;font-size:15px}
+.sk-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sk-col{background:var(--tt-land,#f8e8c6);border:2px solid var(--tt-line,rgba(130,80,35,.3));border-radius:16px;padding:6px 4px 8px;min-width:0}
+.sk-h{text-align:center;font-weight:700;font-size:14px;color:var(--tt-ink,#4b2e17);margin-bottom:4px}
+.sk-r1{display:flex;justify-content:center}.sk-r2{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+.sk-t{position:relative;height:16px}
+.sk-t::before{content:"";position:absolute;left:50%;top:0;height:8px;border-left:3px solid var(--tt-line,#c9a56e);transform:translateX(-1.5px)}
+.sk-t::after{content:"";position:absolute;left:25%;right:25%;top:8px;height:8px;border:3px solid var(--tt-line,#c9a56e);border-bottom:0;box-sizing:border-box}
+.sk-t.on::before,.sk-t.on::after{border-color:var(--tt-leaf,#63b252)}
+.sk-s{display:grid;grid-template-columns:1fr 1fr;height:14px;justify-items:center}.sk-s i{display:block;width:0;height:100%;border-left:3px solid var(--tt-line,#c9a56e)}.sk-s i.on{border-color:var(--tt-leaf,#63b252)}
+.sk-n{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;min-width:0;font-family:var(--display);color:var(--tt-ink,#4b2e17);cursor:pointer}
+.sk-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;border:3px solid var(--tt-wood-d,#8f5428);background:var(--tt-panel,#fff6e2);box-shadow:0 4px 0 var(--tt-edge,#dcc08e);transition:transform .08s,box-shadow .08s}
+.sk-n:active .sk-i{transform:translateY(3px);box-shadow:0 1px 0 var(--tt-edge,#dcc08e)}
+.sk-n.avail .sk-i{background:var(--tt-accent,#ef8a2a);border-color:var(--tt-accent-d,#b9560f);box-shadow:0 4px 0 var(--tt-accent-d,#b9560f),0 0 0 4px rgba(239,138,42,.28)}
+.sk-n.own .sk-i{background:var(--tt-leaf,#63b252);border-color:var(--tt-leaf-d,#3d8a34);box-shadow:0 4px 0 var(--tt-leaf-d,#3d8a34)}
+.sk-n.lock .sk-i{background:#d9cdb8;border-color:#a89a82;box-shadow:0 4px 0 #bfb29a;filter:grayscale(.6);opacity:.8}
+.sk-n.sel .sk-i{outline:3px solid var(--tt-ink,#4b2e17);outline-offset:2px}
+.sk-ck{position:absolute;top:-4px;right:calc(50% - 28px);width:18px;height:18px;border-radius:50%;background:#fff;color:var(--tt-leaf-d,#3d8a34);font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--tt-leaf-d,#3d8a34)}
+.sk-nm{font-size:10.5px;line-height:1.1;text-align:center;max-width:76px;font-weight:600}
+.sk-info{margin-top:8px;background:var(--tt-panel,#fff6e2);border:2px solid var(--tt-line,rgba(130,80,35,.3));border-radius:16px;padding:8px 10px;color:var(--tt-ink,#4b2e17)}
+.sk-it{display:flex;gap:10px;align-items:flex-start}.sk-big{font-size:28px;line-height:1}
+.sk-tag{font-size:11px;font-weight:700;background:var(--tt-land,#f8e8c6);border-radius:8px;padding:1px 7px;color:var(--tt-accent-d,#b9560f)}
+.sk-d{font-size:13px;line-height:1.3;margin-top:2px}.sk-why{font-size:12px;font-weight:700;color:var(--tt-accent-d,#b9560f);margin-top:2px}
+.sk-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.sk-btns .btn{flex:1 1 140px}.sk-btns .btn[disabled]{opacity:.45}
+@media (max-width:420px){.sk-i{width:38px;height:38px;font-size:19px}.sk-nm{font-size:9.5px;max-width:60px}.sk-cols{gap:4px}}
+@media (prefers-reduced-motion:no-preference){.sk-n.avail .sk-i{animation:skPulse 1.8s ease-in-out infinite}}
+@keyframes skPulse{50%{box-shadow:0 4px 0 var(--tt-accent-d,#b9560f),0 0 0 7px rgba(239,138,42,.12)}}
 </style>
 </head>
 <body>
@@ -758,7 +803,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.5.1';
+var APP_VERSION = 'v0.7.0';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -1514,7 +1559,7 @@ function newGame(cfg, bare){ try { vxHush(); } catch (e) {}
     colors: 1, stage: 0, revealAt: new Float64Array(N).fill(1e9), drive: city.drive === 'left' ? -1 : 1,
     milestonesHit: new Set(), carId: 0, fx: [], pend: new Set(), pendE: new Set(), blocked: new Set(), lifts: new Map(), train: null, trainT: 0, liftT: 0, closed: new Map(), workT: 0, gameDay: null,
     stats: {built: 0, longest: 0, pass: new Map()}, weather: 'clear', flakes: [], ambT: 0, truckT: 0, wh: null, whHome: null, bonus: 0, roadWeek: new Int16Array(N), rtype: new Uint8Array(N), expert: cfg.kind === 'expert' };
-  G.hap = HAP_START; G.hapMax = HAP_START; G.hapMin = HAP_START; G.hardcore = mods.has('hardcore') || SET.hard === true; G.hapLog = [];
+  G.sk = new Set(); G.skBank = 0; skRecalc(); G.hap = HAP_START; G.hapMax = HAP_START; G.hapMin = HAP_START; G.hardcore = mods.has('hardcore') || SET.hard === true; G.hapLog = [];
   G.out = {start: 0, done: 0, quick: 0}; G.outT = 0; G.jamNow = 0; G.orng = mulberry32((cfg.seed|0) ^ 0x51ed27);
   if (city.practice) G.endless = true;
   if (cfg.kind === 'sandbox') {
@@ -2022,8 +2067,8 @@ function stepLights(dt){
     if (S.state === 'g') {
       const mine = S.arrow ? arr[S.g] : dem[S.g]; let other = 0; for (const g of cl.gs) if (g !== S.g) other += dem[g];
       S.empty = mine ? 0 : S.empty + dt;
-      if (S.arrow) { if (S.t >= A_MIN && (S.empty >= A_GAP || S.t >= A_MAX)) { S.state = 'y'; S.t = 0; } }
-      else if (other > 0 && S.t >= L_MIN && (S.empty >= L_GAP || S.t >= L_MAX)) { S.state = 'y'; S.t = 0; }
+      if (S.arrow) { if (S.t >= A_MIN && (S.empty >= A_GAP || S.t >= SKB.amax)) { S.state = 'y'; S.t = 0; } }
+      else if (other > 0 && S.t >= L_MIN && (S.empty >= L_GAP || S.t >= SKB.lmax)) { S.state = 'y'; S.t = 0; }
     } else if (S.state === 'y') { if (S.t >= cl.yel) { if (S.arrow) { S.arrow = false; S.state = 'g'; } else S.state = 'r'; S.t = 0; S.empty = 0; } } // arrow amber hands straight over to the full green
     else if (S.t >= cl.red) { const k0 = Math.max(0, cl.gs.indexOf(S.g)); let n = cl.gs[(k0 + 1) % cl.gs.length];
       for (let k = 1; k <= cl.gs.length; k++) { const q = cl.gs[(k0 + k) % cl.gs.length]; if (dem[q] > 0) { n = q; break; } }
@@ -2412,7 +2457,7 @@ function stepCar0(c, dt){
     if (c.seg >= c.path.length-1) {
       c.s = 0;
       relAll(c);
-      if (c.state === 'go') { c.state = 'unload'; c.waitT = c.kind ? (c.kind === 'out' && G.homeNow ? 0.3 : 0.9) : PARK_TIME; /* evening home-time: outings cut their stay short */ const taken = parkedAt(b, c).map(o => o.stall); c.stall = [0,1,2,3].find(k => !taken.includes(k)) ?? 0; c.parkT = now; }
+      if (c.state === 'go') { c.state = 'unload'; c.waitT = c.kind ? (c.kind === 'out' && G.homeNow ? 0.3 : 0.9) : PARK_TIME * SKB.park; /* evening home-time: outings cut their stay short */ const taken = parkedAt(b, c).map(o => o.stall); c.stall = [0,1,2,3].find(k => !taken.includes(k)) ?? 0; c.parkT = now; }
       else { dropCar(c); if (c.dv) deliverDone(c); else if (c.kind) { c.home.idle++; if (c.kind === 'out') outDone(c); } else { c.home.rest = (c.home.rest||0) + 1; (G.resting = G.resting || []).push({h: c.home, t: HOME_REST}); growHouse(c.home); } }
     }
   }
@@ -2424,7 +2469,7 @@ const isRush = () => PLUS() && G.week >= 3 && ((G.weekT > 10 && G.weekT < 17) ||
 // demand follows supply: a workplace with few homes of its color asks for cars more slowly (pressure comes from routing, not
 // from a color that hasn't grown yet); the first two weeks are a little gentler
 const supplyF = d => { if (!d || d.color < 0) return 1; let h = 0, n = 0; for (const o of G.houses) if (o.color === d.color) h++; for (const o of G.dests) if (o.color === d.color) n++; return Math.min(1.6, Math.max(1, 4.5 / Math.max(1, h / Math.max(1, n)))); };
-const pinInterval = d => (G.week <= 2 ? 1.2 : 1) * supplyF(d) * (1 - 0.12*(((d && d.level)||1)-1)) * (G.city.practice ? 1.4 : 1) * Math.max(2.6, 5 - G.week*0.18) * (G.mods.has('rush') ? 0.67 : 1) * (isRush() ? 0.65 : 1) * (G.gameDay === d ? 0.45 : 1) * (d && d.color >= 0 ? DELIV_SLOW : 1);
+const pinInterval = d => (G.week <= 2 ? 1.2 : 1) * supplyF(d) * (1 - 0.12*(((d && d.level)||1)-1)) * (G.city.practice ? 1.4 : 1) * Math.max(2.6, 5 - G.week*0.18) * (G.mods.has('rush') ? 0.67 : 1) * (isRush() ? 0.65 * SKB.rush : 1) * (G.gameDay === d ? 0.45 : 1) * (d && d.color >= 0 ? DELIV_SLOW : 1) * SKB.wish;
 // at most about one house per 11 open tiles of the current city area (about 110 on the full map)
 // lakes, sea and hills take up room too: on a watery map the cap follows the land, so houses don't end up packed onto it
 const houseCap = () => { if (G.lvl) return G.lvl.cap; const R = G.rect; if (G.landKey !== R.x+','+R.y+','+R.w+','+R.h || G.landT !== G.terrain) { let l = 0; for (let y=R.y;y<R.y+R.h;y++) for (let x=R.x;x<R.x+R.w;x++) if (G.terrain[y*W+x] === 0) l++; G.landN = l; G.landKey = R.x+','+R.y+','+R.w+','+R.h; G.landT = G.terrain; }
@@ -2433,7 +2478,7 @@ const houseInterval = () => (G.city.practice ? 1.5 : 1) * Math.max(2.2, 7 - G.we
 // ---------- residents, wishes and happiness ----------
 // a house wants one shop's delivery at a time; how long it has waited sets its face: 0 happy, 1 ok, 2 grumpy
 function newWish(d){
-  let el = G.houses.filter(h => h.color === d.color && h.want == null);
+  let el = G.houses.filter(h => h.color === d.color && h.want == null && !h.dmg);
   if (!el.length) return false;
   const P = entsOf(d).filter(e => G.occ[e] === 4).map(e => paths(e)), near = el.filter(h => P.some(p => p.dist[h.i] < Infinity));
   if (near.length) el = near; // a shop's wish goes to a house its cars can reach; with none reachable, the unconnected house waits and grumbles
@@ -2447,7 +2492,7 @@ function stepHappy(dt){
   for (const h of G.houses) { if (h.want == null) continue; if (!G.nightNow) h.wishT = (h.wishT || 0) + dt; const m = moodOf(h); /* shops are shut at night: nobody waits */ if (m === 2) g++; else if (m === 1) o++; }
   const j = G.jamNow || 0, jf = 1 + Math.min(2, Math.max(0, j - 2) / 5);        // big jams make every wait hurt more
   let drain = (0.1*g + 0.012*o) * jf + 0.05*Math.max(0, j - 2);
-  { let nb = 0; for (const h of G.houses) { const f = faceTile(h); if (f >= 0 && G.occ[f] === 1 && G.rtype[f] === 3) nb++; } drain -= 0.003*Math.min(nb, 20); } // boulevard neighbours are happier
+  { let nb = 0; for (const h of G.houses) { const f = faceTile(h); if (f >= 0 && G.occ[f] === 1 && G.rtype[f] === 3) nb++; } drain -= 0.003*SKB.blvd*Math.min(nb, 20); } // boulevard neighbours are happier
   if (!g && j < 3) drain -= 0.025;                                             // a calm, served town slowly cheers up
   G.hap = clamp(G.hap - drain*dt, G.endless ? 1 : 0, 100);
   G.hapMax = Math.max(G.hapMax, G.hap); G.hapMin = Math.min(G.hapMin, G.hap);
@@ -2460,6 +2505,7 @@ function deliverDone(c){
   h.want = null; h.wishT = 0; h.carOn = false; h.cheerAt = now;
   d.claimed = Math.max(0, d.claimed - 1); d.pins = Math.max(0, d.pins - 1);
   G.fx.push({x: ix(h.i) + 0.2, y: iy(h.i) - 0.3, t0: now, kind: 'plus', col: CAR_COLORS[c.color] || TH.ink}); d.popAt = now;
+  if (G.ev) evOnDeliver(c);
   G.score++; if (G.lvl) G.lvl.by[c.color] = (G.lvl.by[c.color] || 0) + 1; sfx('trip'); (G.tripLog = G.tripLog || []).push([G.time, trip]); if (G.tripLog.length > 300) G.tripLog.shift();
   if (G.score === 1) unlockAch('first'); if (G.score === 100) unlockAch('t100'); if (G.score === 500) unlockAch('t500'); if (G.score === 100 && G.drive < 0) unlockAch('left');
   checkMilestones();
@@ -2475,7 +2521,7 @@ function stepOutings(dt){
   G.outT += dt * outRate(); if (G.outT < 1) return; G.outT -= 1;
   const O = G.orng, out = G.cars.filter(c => c.kind === 'out').length;
   if (out >= Math.max(2, Math.floor(G.houses.length * 0.45))) return;
-  const hs = G.houses.filter(h => h.idle > 0 && degree(h.i) > 0);
+  const hs = G.houses.filter(h => h.idle > 0 && degree(h.i) > 0 && !h.dmg);
   if (!hs.length) return;
   const h = hs[Math.floor(O()*hs.length)], {dist, prev} = paths(h.i), fun = !isSchoolP(dayP()) && O() < 0.3, opts = [];
   for (const d of G.dests) { if (d.color < 0) continue; let bd = Infinity, be = -1; for (const e of entsOf(d)) if (G.occ[e] === 4 && degree(e) > 0 && dist[e] < bd) { bd = dist[e]; be = e; }
@@ -2505,7 +2551,7 @@ function update(dt){
   { let j = 0; for (const c of G.cars) if (c.stuck > 1) j++; G.stats.jam = Math.max(G.stats.jam||0, j); G.jamNow = j; }
   stepHappy(dt); if (G.over) return;
   if (G.lvl) lvlTick(dt); if (G.over) return;
-  stepOutings(dt);
+  stepOutings(dt); if (G.ev) evTick(dt);
   for (const d of G.dests) {
     if (G.time < (d.bornT ?? -9) + 0.6 || d.color === -2) continue;
     d.pinT += dt * (G.nightNow ? 0.5 : 1); const iv = pinInterval(d) * (G.lunchNow && d.color === 0 ? 0.55 : 1); // lunch rush: more pizza wishes; wishes still trickle in at night and wait
@@ -2709,6 +2755,7 @@ function weekEnd(){
   }
   if (want === 2 && !picks.some(k => k === 'roads' || k === 'bridge' || k === 'tunnel')) picks[1] = 'roads';
   G.pending = {picks, willExpand, bundle: rng() < 0.3 ? 40 : 30, since: performance.now()};
+  if (!isDuel() && !isLive() && skLeft()) { G.pending.tree = true; G.pending.pts = 1 + (G.skBank || 0); G.skBank = 0; }
   if (isLive()) LLHooks.emit('weekpause', {week: G.week});
   showUpgrade(); sfx('arp');
   saveGame();
@@ -2746,9 +2793,81 @@ function duelAutoPick(){
   const tick = () => { if (!G || G.pending !== pend || G.over) return; if (performance.now() < pend.dl) { setTimeout(tick, 250); return; } const b = sheetCard.querySelector('#gotIt') || sheetCard.querySelector('[data-upg]'); if (b) b.click(); };
   clearTimeout(duelAutoPick.t); duelAutoPick.t = setTimeout(tick, 250);
 }
+// ===== SKILL TREE (solo season upgrades): self-contained block =====
+// One upgrade point per season (bank up to 2). Nodes need their parent first. "item" nodes reuse UPG.apply; "buff" nodes
+// only change the SKB multipliers below, which a few existing formulas read (light green caps, wish rate, boulevard cheer, unload time).
+const SKB = {lmax: 8, amax: 4, wish: 1, rush: 1, blvd: 1, park: 1};
+const SK_COLS = [
+  {id: 'roads', ico: '\u{1F6E3}️', name: 'Roads'},
+  {id: 'traffic', ico: '\u{1F6A6}', name: 'Traffic'},
+  {id: 'town', ico: '\u{1F3D8}️', name: 'Town'}];
+// slot A = top, B/C = middle row (left/right), D under B, E under C
+const SK_NODES = {
+  r1: {col: 0, slot: 'A', ico: '\u{1F6E3}️', name: 'Road bundle', kind: 'item', desc: 'A big bundle of road tiles right now.', apply: () => UPG.roads.apply()},
+  r2: {col: 0, slot: 'B', par: 'r1', ico: '\u{1F309}', name: 'Bridges', kind: 'item', desc: '+2 bridges (and 20 road tiles) to cross the water.', apply: () => UPG.bridge.apply()},
+  r3: {col: 0, slot: 'C', par: 'r1', ico: '\u{1F333}', name: 'Cheaper avenues', kind: 'buff', desc: 'Permanent: avenues cost 1.5 road tiles instead of 2.', buff: () => { RT_COST[2] = 1.5; RT_INFO[2] = 'fast (x1.25), costs 1.5'; }},
+  r4: {col: 0, slot: 'D', par: 'r2', ico: '⛰️', name: 'Tunnels', kind: 'item', desc: '+2 tunnels (and 20 road tiles) to cut through hills.', apply: () => UPG.tunnel.apply()},
+  r5: {col: 0, slot: 'E', par: 'r3', ico: '\u{1F3CE}️', name: 'Motorway', kind: 'item', desc: '+1 motorway: a straight, fast link between two roads.', apply: () => UPG.mway.apply()},
+  t1: {col: 1, slot: 'A', ico: '\u{1F6A6}', name: 'Smart lights', kind: 'item', desc: '+3 traffic lights that give green to the busy side.', apply: () => UPG.light.apply()},
+  t2: {col: 1, slot: 'B', par: 't1', ico: '\u{1F504}', name: 'Roundabout', kind: 'item', desc: '+1 roundabout: cars merge without stopping.', apply: () => UPG.round.apply()},
+  t3: {col: 1, slot: 'C', par: 't1', ico: '\u{1F7E2}', name: 'Green wave', kind: 'buff', desc: 'Permanent: greens end sooner when cars are waiting, so cars wait less at lights.', buff: () => { SKB.lmax = 6; }},
+  t4: {col: 1, slot: 'D', par: 't2', ico: '\u{1F6E1}️', name: 'Rush-hour buffer', kind: 'buff', desc: 'Permanent: rush hour brings fewer extra wishes.', buff: () => { SKB.rush = 1.25; }},
+  t5: {col: 1, slot: 'E', par: 't3', ico: '↪️', name: 'Quick turn arrow', kind: 'buff', desc: 'Permanent: the turn arrow at lights is shorter, so straight traffic goes sooner.', buff: () => { SKB.amax = 2.8; }},
+  w1: {col: 2, slot: 'A', ico: '\u{1F49B}', name: 'Happiness boost', kind: 'item', desc: 'Town happiness jumps up by 15.', apply: () => { happyGain(15); toast('Town happiness +15'); }},
+  w2: {col: 2, slot: 'B', par: 'w1', ico: '⏳', name: 'Slower wishes', kind: 'buff', desc: 'Permanent: residents make wishes about 12% less often.', buff: () => { SKB.wish = 1.12; }},
+  w3: {col: 2, slot: 'C', par: 'w1', ico: '\u{1F332}', name: 'Happy parks', kind: 'buff', desc: 'Permanent: boulevard trees cheer up the neighbours 2.5 times as much.', buff: () => { SKB.blvd = 2.5; }},
+  w4: {col: 2, slot: 'D', par: 'w2', ico: '\u{1F69A}', name: 'Quick delivery', kind: 'buff', desc: 'Permanent: cars unload 30% faster at destinations.', buff: () => { SKB.park = 0.7; }},
+  w5: {col: 2, slot: 'E', par: 'w3', ico: '\u{1F3EA}', name: 'Extra shop lot', kind: 'item', desc: 'A busy workplace grows now and gets a second parking lot. (Or 20 road tiles if none can grow.)',
+    apply: () => { const d = G.dests.filter(x => x.color >= 0 && (x.level || 1) === 1).sort((a, b) => (b.served || 0) - (a.served || 0))[0]; if (d) upgradeDest(d); else { G.roads += rd(20); toast('+20 road tiles'); } }},
+};
+const skOwned = k => !!(G && G.sk && G.sk.has(k));
+const skState = k => skOwned(k) ? 'own' : (!SK_NODES[k].par || skOwned(SK_NODES[k].par)) ? 'avail' : 'lock';
+function skRecalc(){
+  Object.assign(SKB, {lmax: 8, amax: 4, wish: 1, rush: 1, blvd: 1, park: 1}); RT_COST[2] = 2; RT_INFO[2] = 'fast (x1.25), costs 2';
+  if (G && G.sk) for (const k of G.sk) if (SK_NODES[k] && SK_NODES[k].buff) SK_NODES[k].buff();
+}
+const skLeft = () => Object.keys(SK_NODES).some(k => !skOwned(k));
+function skBuy(k){
+  const n = SK_NODES[k], p = G && G.pending; if (!n || !p || !p.tree || p.pts < 1 || skState(k) !== 'avail') return false;
+  p.pts--; G.sk.add(k); if (n.buff) { skRecalc(); toast(n.name + ' unlocked'); } else n.apply();
+  G.undo = []; sfx('pick'); saveGame(); return true;
+}
+function showSkillTree(){
+  const pend = G.pending, tray = el('tray'); G.tray = true; G.modal = false; G.sk = G.sk || new Set();
+  let sel = null;
+  const close = () => { clearInterval(showSkillTree.t); tray.hidden = true; tray.innerHTML = ''; tray.classList.remove('sk'); if (G) G.tray = false; };
+  const finish = () => { close(); applyUpgrade('_tree', pend.willExpand, true); };
+  const node = k => { const n = SK_NODES[k], s = skState(k); return `<button class="sk-n ${s}${sel === k ? ' sel' : ''} k${n.slot}" data-sk="${k}" type="button" aria-label="${n.name}, ${s === 'own' ? 'owned' : s === 'lock' ? 'locked' : 'available'}"><span class="sk-i">${s === 'lock' ? '\u{1F512}' : n.ico}</span>${s === 'own' ? '<span class="sk-ck">✓</span>' : ''}<span class="sk-nm">${n.name}</span></button>`; };
+  const render = () => {
+    const keys = Object.keys(SK_NODES), open = keys.filter(k => skState(k) === 'avail');
+    if (sel == null || !SK_NODES[sel] || (skOwned(sel) && open.length)) sel = open[0] || null;
+    const n = sel && SK_NODES[sel], st = sel && skState(sel), pts = pend.pts, can = st === 'avail' && pts > 0, bank = Math.min(2, pts);
+    const why = !n ? 'You have every upgrade!' : st === 'own' ? 'You already have this.' : st === 'lock' ? `Needs ${SK_NODES[n.par].name} first.` : pts < 1 ? 'No points left.' : '1 point';
+    tray.innerHTML = `<div class="tr-head"><div><div class="small">Season ${G.week} begins</div><b>Upgrade tree</b></div><div class="sk-pts" title="Upgrade points">⭐ <b>${pts}</b></div><div class="small" style="flex:none;font-weight:600" title="The city is paused until you spend or save your point">Paused</div></div>
+      <div class="sk-cols">${SK_COLS.map((c, ci) => { const ks = keys.filter(k => SK_NODES[k].col === ci), g = s => ks.find(k => SK_NODES[k].slot === s);
+        return `<div class="sk-col"><div class="sk-h">${c.ico} ${c.name}</div><div class="sk-tr">
+          <div class="sk-r1">${node(g('A'))}</div>
+          <div class="sk-t ${skOwned(g('A')) ? 'on' : ''}"></div>
+          <div class="sk-r2">${node(g('B'))}${node(g('C'))}</div>
+          <div class="sk-s"><i class="${skOwned(g('B')) ? 'on' : ''}"></i><i class="${skOwned(g('C')) ? 'on' : ''}"></i></div>
+          <div class="sk-r2">${node(g('D'))}${node(g('E'))}</div></div></div>`; }).join('')}</div>
+      <div class="sk-info">${n ? `<div class="sk-it"><span class="sk-big">${n.ico}</span><div><b>${n.name}</b> <span class="sk-tag">${n.kind === 'buff' ? 'permanent' : 'one-time'}</span><div class="sk-d">${n.desc}</div><div class="sk-why">${why}</div></div></div>` : `<div class="sk-d">${why}</div>`}
+        <div class="sk-btns"><button class="btn primary" id="skBuy" type="button"${can ? '' : ' disabled'}>Spend point</button>${pts > 0 ? `<button class="btn" id="skSave" type="button">Save ${bank} point${bank > 1 ? 's' : ''} for later</button>` : '<button class="btn primary" id="skGo" type="button">Continue</button>'}</div></div>
+      ${pend.willExpand ? '<div class="t-foot">The city grows after you choose.</div>' : ''}`;
+    tray.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { sel = b.dataset.sk; sfx('tock'); render(); });
+    const bb = tray.querySelector('#skBuy'); if (bb) bb.onclick = () => { if (G.pending !== pend || !skBuy(sel)) return; if (pend.pts < 1 || !skLeft()) { if (pend.pts > 0) { G.skBank = 0; } finish(); } else render(); };
+    const sv = tray.querySelector('#skSave'); if (sv) sv.onclick = () => { if (G.pending !== pend) return; G.skBank = Math.min(2, pend.pts); toast(`${G.skBank} point${G.skBank > 1 ? 's' : ''} saved for later`); finish(); };
+    const go = tray.querySelector('#skGo'); if (go) go.onclick = () => { if (G.pending === pend) finish(); };
+  };
+  tray.classList.add('sk'); render();
+  tray.hidden = false; tray.classList.remove('in'); void tray.offsetWidth; tray.classList.add('in');
+  clearInterval(showSkillTree.t);
+  showSkillTree.t = setInterval(() => { if (!G || G.pending !== pend || G.over) close(); }, 250); // paused until you spend or save; no auto-pick
+  sfx('arp');
+}
 // solo games: a slide-in tray; the city is fully paused until you pick (no time limit).
 // duels keep the blocking sheet; live duels then wait until the opponent / teammates have picked for the same week
-function showUpgrade(){ if (isDuel()) showUpgradeSheet(); else showTray(); }
+function showUpgrade(){ if (isDuel()) showUpgradeSheet(); else if (G.pending && G.pending.tree) showSkillTree(); else showTray(); }
 function showTray(){
   const pend = G.pending, {picks, willExpand} = pend, tray = el('tray');
   G.seen = G.seen || new Set(['roads']); G.tray = true; G.modal = false;
@@ -2794,7 +2913,7 @@ function showUpgradeSheet(){
 }
 function applyUpgrade(k, willExpand, viaTray){
     const pw = G.pending; if (isLive() && !G.over) { G.syncWait = {week: G.week, since: (pw && pw.since) || performance.now(), msg: ''}; LLHooks.emit('picked', {week: G.week, k}); }
-    UPG[k].apply(); G.undo = []; sheet.style.opacity = ''; G.pending = null; if (!viaTray) closeSheet(); toast(`+${UPG[k].n()} ${UPG[k].unit}`); if (!viaTray) G.modal = false; sfx('pick');
+    if (k !== '_tree') UPG[k].apply(); G.undo = []; sheet.style.opacity = ''; G.pending = null; if (!viaTray) closeSheet(); if (k !== '_tree') toast(`+${UPG[k].n()} ${UPG[k].unit}`); if (!viaTray) G.modal = false; sfx('pick');
     if (willExpand) expandStage();
     if (PLUS() && G.week >= 7 && !G.wh && !G.city.practice) openWarehouse();
     pickWeather();
@@ -2855,6 +2974,8 @@ function statsLine(){
     ${G.bonus ? `<div><div class="small">Ambulance bonus</div><h3>+${G.bonus}</h3></div>` : ''}${G.stats.deliveries ? `<div><div class="small">Warehouse deliveries</div><h3>${G.stats.deliveries}</h3></div>` : ''}${G.out && G.out.done ? `<div><div class="small">Resident outings</div><h3>${G.out.done}</h3></div>` : ''}<div><div class="small">Town happiness</div><h3>${Math.round(G.hap)} (best ${Math.round(G.hapMax)})</h3></div></div>`;
 }
 function gameOver(d){
+  if (G.ev && evGameOver(d)) return;
+  try { TTS.runTick(G); } catch (e) {}
   if (G.lvl) { if (!G.over) lvFail('The town ran out of cheer.'); return; }
   if (G.over) return; // a game only ends once (keeps scores from being sent twice)
   G.over = true; G.failDest = d; clearSave(); if (G.cfg.kind === 'duel') G.lostDuel = true;
@@ -3011,6 +3132,7 @@ function placeRoad(from, n){
   if (!buildable(n)) return false;
   const ter = G.terrain[n];
   if (ter === 3) { fail('A landmark stands there'); return false; }
+  if (G.ev && G.ev.brk.has(n)) { fail('Repair this road first'); return false; }
   const rt = ter === 0 ? curRT : 0, rcost = RT_COST[rt];
   if (G.roads < rcost - 1e-9) { fail('Out of road tiles. Erase some or wait for the next season.'); return false; }
   if (ter === 1 && (from < 0 || G.terrain[from] !== 1 || G.occ[from] !== 1)) {
@@ -3565,7 +3687,7 @@ function doUndo(){ if (!G || G.over || G.modal || !G.undo.length) return; if (G.
 // ---------- save & resume ----------
 const gkey = () => EDITION === 'plus' ? 'toytown.save' : 'toytown.classic.save';
 function serialize(){
-  if (!G || G.over || G.lvl || G.cfg.kind === 'duel') return null;
+  if (!G || G.over || G.lvl || G.ev || G.cfg.kind === 'duel') return null;
   const back = new Map();
   for (const c of G.cars) if (!c.dv && (!c.kind || c.kind === 'out')) back.set(c.home, (back.get(c.home)||0) + 1);
   for (const r of G.returning) back.set(r.h, (back.get(r.h)||0) + 1);
@@ -3574,7 +3696,7 @@ function serialize(){
     road: roadState(), houses: G.houses.map(h => [h.i, h.color, h.idle + (back.get(h)||0), h.trips||0, !!h.apt, h.face||0, h.want ?? -1, Math.round(h.wishT||0)]),
     dests: G.dests.map(d => [d.x, d.y, d.ent, d.color, d.pins, d.pinT, d.timer, d.pq, entsOf(d), d.level||1, d.served||0, lotsOf(d).map(l => [l.t, l.gate, l.face])]),
     week:G.week, weekT:G.weekT, time:G.time, houseT:G.houseT, score:G.score, endless:G.endless, colors:G.colors, stage:G.stage, portrait:!!G.portrait, wk:(G.weekly||[]).slice(-200), sec:!!G.usedSecond, incoming:G.incoming||[],
-    ms:[...G.milestonesHit], dof: G.dailyOfficial, sn: G.spawnN || 0, pending:G.pending||null, got:[...(G.got||[])], seen:[...(G.seen||[])], bonus:G.bonus, weather:G.weather, hap:G.hap, saved: Date.now() };
+    ms:[...G.milestonesHit], dof: G.dailyOfficial, sn: G.spawnN || 0, pending:G.pending||null, got:[...(G.got||[])], seen:[...(G.seen||[])], sk:[...(G.sk||[])], skb:G.skBank|0, bonus:G.bonus, weather:G.weather, hap:G.hap, saved: Date.now() };
 }
 function restore(S){
   try {
@@ -3585,7 +3707,7 @@ function restore(S){
     rng = mulberry32(S.rng);
     Object.assign(G, {week:S.week, weekT:S.weekT, time:S.time, houseT:S.houseT, score:S.score, endless:S.endless, colors:S.colors, stage:S.stage});
     G.incoming = (Array.isArray(S.incoming) ? S.incoming : []).filter(i => i && Number.isInteger(i.color) && i.color >= 0 && i.color < CAR_COLORS.length).map(i => ({color:i.color, houses:!!i.houses, at: Array.isArray(i.at) ? [i.at[0]|0, i.at[1]|0] : null, t: +i.t || 0}));
-    G.milestonesHit = new Set(S.ms); G.dailyOfficial = S.dof; G.spawnN = +S.sn || 0; G.got = new Set(S.got || []); G.seen = new Set(S.seen || ['roads']);
+    G.milestonesHit = new Set(S.ms); G.dailyOfficial = S.dof; G.spawnN = +S.sn || 0; G.got = new Set(S.got || []); G.seen = new Set(S.seen || ['roads']); G.sk = new Set((Array.isArray(S.sk) ? S.sk : []).filter(k => SK_NODES[k])); G.skBank = Math.min(2, S.skb|0); skRecalc();
     G.portrait = !!S.portrait; G.rect = stageRect(G.stage); G.weekly = (Array.isArray(S.wk) ? S.wk : []).map(v => Math.max(0, v|0)); G.usedSecond = !!S.sec;
     for (let i=0;i<N;i++) G.revealAt[i] = inRect(G.rect,i) ? now - 1 : 1e9;
     for (const [i, color, idle, trips, apt, face, want, wishT] of S.houses) { const h = {i, color, idle, born: now-1, trips: trips||0, apt: !!apt, face: face||0, want: want >= 0 ? want : null, wishT: wishT||0}; G.houses.push(h); G.houseAt.set(i, h); G.occ[i] = 2; }
@@ -3606,7 +3728,7 @@ function restore(S){
   } catch (e) { return false; }
 }
 let lastSave = 0;
-function saveGame(){ if (G && G.endDirty) { G.endDirty = false; save(); } const S = serialize(); if (!S) return; try { localStorage.setItem(gkey(), JSON.stringify(S)); } catch(e) {} lastSave = now; }
+function saveGame(){ try { TTS.runTick(G); } catch (e) {} if (G && G.endDirty) { G.endDirty = false; save(); } const S = serialize(); if (!S) return; try { localStorage.setItem(gkey(), JSON.stringify(S)); } catch(e) {} lastSave = now; }
 function clearSave(){ try { localStorage.removeItem(gkey()); } catch(e) {} }
 function loadSave(){ try { return JSON.parse(localStorage.getItem(gkey())); } catch(e) { return null; } }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
@@ -4136,7 +4258,7 @@ function drawVehicle(car){
   }
   const st = car.kind === 'amb' ? 'classic' : (store.carStyle || 'classic');
   const L = st === 'van' ? 0.22 : st === 'sport' ? 0.2 : 0.19, Wd = st === 'sport' ? 0.1 : 0.11, rad = st === 'retro' ? 0.1 : st === 'van' ? 0.045 : 0.06;
-  toyCar(col, L, Wd, rad, car.kind === 'amb' ? '#f4f7f8' : st === 'retro' ? shade(col, -.15) : null);
+  toyCar(col, L, Wd, rad, car.kind === 'amb' ? '#f4f7f8' : (TTS.roof() || (st === 'retro' ? shade(col, -.15) : null)));
   if (st === 'sport') { ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-L+0.02, -0.012, L*2-0.04, 0.024); }
   if (car.stuck > 0.25) { ctx.fillStyle = '#ff3b30'; ctx.globalAlpha = Math.min(1, car.stuck*2); ctx.fillRect(-L-0.015, -Wd+0.02, 0.045, 0.05); ctx.fillRect(-L-0.015, Wd-0.07, 0.045, 0.05); ctx.globalAlpha = 1; }
   if (car.brk && !(car.stuck > 0.25) && car.state !== 'unload') { ctx.fillStyle = '#ff3b30'; ctx.globalAlpha = 0.9; ctx.fillRect(-L-0.015, -Wd+0.02, 0.04, 0.045); ctx.fillRect(-L-0.015, Wd-0.065, 0.04, 0.045); ctx.globalAlpha = 1; }
@@ -4166,6 +4288,7 @@ function drawVehicle3(car, px, py, ang){
   }
   const st = car.kind === 'amb' ? 'classic' : (store.carStyle || 'classic'), amb = car.kind === 'amb';
   const sp = st === 'van' ? {hl: .23, hw: .11, hb: .075, hc: .085, cab: [-.19, .13]} : st === 'sport' ? {hl: .2, hw: .1, hb: .055, hc: .05, cab: [-.1, .08]} : st === 'retro' ? {hl: .19, hw: .11, hb: .07, hc: .075, cab: [-.1, .09], roof: shade(col, -.15)} : {hl: .19, hw: .11, hb: .07, hc: .07, cab: [-.1, .08]};
+  if (!amb) { const tr = TTS.roof(); if (tr) sp.roof = tr; }
   if (amb) { sp.roof = '#f4f7f8'; sp.hc = .08; sp.cab = [-.13, .1]; }
   const q = car3(px, py, ang, col, sp, st), c = q.c, s = q.s, L = sp.hl, Wd = sp.hw, zl = 0.075, fr = c*VDX + s*VDY > 0, rr0 = -c*VDX - s*VDY > 0;
   if (amb) { const on = Math.floor(now*6) % 2, zt = 0.03 + sp.hb + sp.hc;
@@ -4340,17 +4463,51 @@ function drawCarIcon(car, px, py){
 let _glow = null;
 function glowSprite(){ if (_glow) return _glow; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 1, 32, 32, 32);
   gr.addColorStop(0, 'rgba(255,226,150,1)'); gr.addColorStop(0.35, 'rgba(255,200,110,.45)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (_glow = c); }
+const LAMP_H = 0.5;
+function ensureLamps(){ if (G.lampKey !== G.treeKey || !G.lamps) { G.lampKey = G.treeKey; G.lamps = []; for (let i=0;i<N;i++) if (G.occ[i] === 1 && G.terrain[i] === 0 && !G.round.has(i) && (ix(i)*3 + iy(i)*5) % 7 === 0) G.lamps.push(i); } }
+// 3D street lamp: thin extruded pole + small head, depth-sorted with buildings and cars
+function deferLamps(vx0, vy0, vx1, vy1){
+  ensureLamps(); const night = lightAt(dayP()).n > 0.12;
+  for (const i of G.lamps) { const x = ix(i), y = iy(i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue;
+    const lx = x + 0.8, ly = y + 0.2;
+    defer(vdepth(lx, ly), () => { ctx.globalAlpha = 1; shadowHull([[lx-.02, ly-.02], [lx+.02, ly-.02], [lx+.02, ly+.02], [lx-.02, ly+.02]], LAMP_H*0.8, .16*pal().shade);
+      prism(lx, ly, 1, 0, -.02, .02, -.02, .02, 0, LAMP_H, '#59626b', {lw: .008});
+      prism(lx, ly, 1, 0, -.05, .05, -.05, .05, LAMP_H, LAMP_H + .06, night ? '#ffe9a6' : '#8a949c', {top: night ? '#fff6d0' : '#a3adb5', lw: .008}); }); }
+}
+// 3D traffic signal head: pole at the kerb, box on top whose front face (toward the approaching cars) carries the lamps
+function signal3(hx, hy, ux, uy, D, ball, arrow, w4){
+  const GO = '#2fbf71', YEL = '#f2b311', STOP = '#e5484d', OFF = 'rgba(70,76,84,1)', zp = 0.3, zh = w4 ? 0.28 : 0.21, a1 = 0.04;
+  shadowHull([[hx-.02, hy-.02], [hx+.02, hy-.02], [hx+.02, hy+.02], [hx-.02, hy+.02]], (zp + zh)*0.7, .16*pal().shade);
+  prism(hx, hy, ux, uy, -.015, .015, -.015, .015, 0, zp, '#59626b', {lw: .008});
+  prism(hx, hy, ux, uy, -.04, a1, -.055, .055, zp, zp + zh, '#20262c', {top: '#2c333a', lw: .008});
+  if (ux*VDX + uy*VDY <= 0.08) return; // face points away: only the plain back of the box shows
+  const f = Math.min(1, ux*VDX + uy*VDY), bx = -uy, by = ux, fx = hx + ux*(a1 + .002), fy = hy + uy*(a1 + .002), r = 0.032, lit = ball === GO ? 2 : ball === YEL ? 1 : 0;
+  const disc = (z, col, g) => { ctx.save(); ctx.transform(bx*r, by*r, LFX*r, LFY*r, fx + z*LFX, fy + z*LFY); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill();
+    if (g) { ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, 7); ctx.fill(); } ctx.restore(); };
+  const cols = [STOP, YEL, GO];
+  for (let k = 0; k < 3; k++) disc(zp + zh - 0.05 - k*0.07, k === lit ? cols[k] : OFF, k === lit && ball !== STOP || (k === lit && ball === STOP));
+  if (w4) { const z = zp + 0.05, on = !!arrow; ctx.save(); ctx.transform(bx*r*D, by*r*D, LFX*r, LFY*r, fx + z*LFX, fy + z*LFY);
+    ctx.fillStyle = on ? arrow : OFF; ctx.beginPath(); ctx.moveTo(1.1, 0); ctx.lineTo(0, -.95); ctx.lineTo(0, -.4); ctx.lineTo(-1.1, -.4); ctx.lineTo(-1.1, .4); ctx.lineTo(0, .4); ctx.lineTo(0, .95); ctx.closePath(); ctx.fill();
+    if (on) { ctx.globalAlpha = 0.3; ctx.beginPath(); ctx.arc(0, 0, 2.1, 0, 7); ctx.fill(); } ctx.restore(); }
+}
 function drawDayLight(vx0, vy0, vx1, vy1){
   const L = lightAt(dayP()), n = L.n; G.nightK = n * 0.6;
   if (L.a > 0.004) { const m = ctx.getTransform(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = L.a; ctx.fillStyle = `rgb(${L.r|0},${L.g|0},${L.b|0})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.setTransform(m); ctx.globalAlpha = 1; }
   if (n < 0.12) return;
-  if (G.lampKey !== G.treeKey) { G.lampKey = G.treeKey; G.lamps = []; for (let i=0;i<N;i++) if (G.occ[i] === 1 && G.terrain[i] === 0 && !G.round.has(i) && (ix(i)*3 + iy(i)*5) % 7 === 0) G.lamps.push(i); }
+  ensureLamps();
   const spr = glowSprite(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if (!pal().flat) { // 3D lamps: a soft pool on the ground (a world-space disc, so it projects to an ellipse) and a glow around the head
+    ctx.globalAlpha = Math.min(1, n)*0.38;
+    for (const i of G.lamps) { const x = ix(i), y = iy(i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue; ctx.drawImage(spr, x + 0.8 - 0.75, y + 0.2 - 0.75, 1.5, 1.5); }
+    ctx.globalAlpha = Math.min(1, n)*0.75;
+    for (const i of G.lamps) { const x = ix(i), y = iy(i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue; const hx = x + 0.8 + LAMP_H*LFX, hy = y + 0.2 + LAMP_H*LFY; ctx.drawImage(spr, hx - 0.28, hy - 0.28, 0.56, 0.56); }
+    ctx.restore();
+  } else {
   ctx.globalAlpha = Math.min(1, n)*0.7;
   for (const i of G.lamps) { const x = ix(i), y = iy(i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue; ctx.drawImage(spr, x + 0.8 - 0.95, y + 0.2 - 0.95, 1.9, 1.9); }
   ctx.globalAlpha = Math.min(1, n)*0.9; ctx.fillStyle = '#fff2b8';
   for (const i of G.lamps) { const x = ix(i), y = iy(i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue; ctx.beginPath(); ctx.arc(x + 0.8, y + 0.2, 0.045, 0, 7); ctx.fill(); }
-  ctx.restore();
+  ctx.restore(); }
   // lit windows: a warm glow and two panes on every house and shop
   const win = (bx, by, hgt, k) => billboard(bx, by, () => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, n)*0.8; ctx.drawImage(spr, -0.3*k, -hgt - 0.3*k, 0.6*k, 0.6*k); ctx.globalAlpha = Math.min(1, n); ctx.fillStyle = '#ffd77a'; ctx.fillRect(-0.09*k, -hgt - 0.04*k, 0.07*k, 0.09*k); ctx.fillRect(0.03*k, -hgt - 0.04*k, 0.07*k, 0.09*k); ctx.restore(); });
   for (const h of G.houses) { const x = ix(h.i), y = iy(h.i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1 || now - h.born < 0.4) continue; const [nx, ny] = nodePos(h.i); win(nx + 0.12, ny - 0.02 + (h.face === 2 ? 0 : 0), h.apt ? 0.3 : 0.17, h.apt ? 1.3 : 1); }
@@ -4551,6 +4708,7 @@ function render(){
       // signal head on the kerb beside that lane, facing the incoming cars: red, amber, green balls, plus a turn-arrow lamp
       // where turning across oncoming traffic can get a protected arrow
       const hx = x + ux*(sl + 0.08) + uy*0.4*D, hy = y + uy*(sl + 0.08) - ux*0.4*D, w4 = arrow !== undefined;
+      if (!P.flat) { if (hx > vx0 - 1 && hx < vx1 + 1 && hy > vy0 - 1 && hy < vy1 + 1) defer(vdepth(hx, hy), () => { ctx.globalAlpha = 1; signal3(hx, hy, ux, uy, D, ball, arrow || null, w4); }); continue; }
       ctx.save(); ctx.translate(hx, hy); ctx.rotate(Math.atan2(uy, ux));
       ctx.fillStyle = '#20262c'; ctx.strokeStyle = P.roadOl; ctx.lineWidth = 0.025; rr(w4 ? -0.34 : -0.21, -0.075, w4 ? 0.55 : 0.42, 0.15, 0.06); ctx.fill(); ctx.stroke();
       const lit = ball === GO ? 2 : ball === YEL ? 1 : 0;
@@ -4568,6 +4726,7 @@ function render(){
       for (const u of cl.mem) if (u > t && Math.abs(ix(u)-ix(t)) <= 2 && Math.abs(iy(u)-iy(t)) <= 2) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ix(u)+.5, iy(u)+.5); ctx.stroke(); }
       ctx.setLineDash([]); ctx.globalAlpha = 1; }
   }
+  if (G.ev) evDraw(vx0, vy0, vx1, vy1);
   for (const t of G.closed.keys()) {
     const x = ix(t)+.5, y = iy(t)+.5;
     if (G.flooded && G.flooded.has(t)) { ctx.fillStyle = P.water; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(x, y, .42, .32, 0, 0, 7); ctx.fill(); ctx.globalAlpha = 1; continue; }
@@ -4753,12 +4912,14 @@ function render(){
   // ---- pass 2: toy blocks, houses and trees, back to front ----
   if (!P.flat && G.trees && G.trees.list) { const rx0 = r.x, ry0 = r.y, rx1 = r.x + r.w, ry1 = r.y + r.h;
     for (const t of G.trees.list) {
+      if (G.ev && G.ev.hidT.has(t.i)) continue;
       if (t.x < rx0 || t.y < ry0 || t.x > rx1 || t.y > ry1 || t.x < vx0 - 1 || t.x > vx1 + 1 || t.y < vy0 - 1 || t.y > vy1 + 1) continue;
       const a = clamp((now - G.revealAt[t.i])/0.35, 0, 1); if (a <= 0) continue;
       defer(vdepth(t.x, t.y), () => billboard(t.x, t.y, () => { const R = t.r*1.7*a, sway = G.weather === 'storm' ? Math.sin(now*6 + t.x)*0.02 : 0;
         ctx.fillStyle = '#6b4a2b'; ctx.fillRect(-.03, -.17*a, .06, .17*a);
         ctx.fillStyle = t.c1; ctx.beginPath(); ctx.arc(sway, -.17*a - R*.8, R, 0, 7); ctx.fill(); ctx.lineWidth = 0.02; ctx.strokeStyle = shade(P.tree, -.35); ctx.stroke();
         ctx.fillStyle = t.c2; ctx.beginPath(); ctx.arc(sway - R*.3, -.17*a - R*1.08, R*.55, 0, 7); ctx.fill(); })); } }
+  if (!P.flat) deferLamps(vx0, vy0, vx1, vy1);
   DEFER.sort((p, q) => p.key - q.key); for (const d of DEFER) d.fn(); DEFER.length = 0; ctx.globalAlpha = 1;
   drawDayLight(vx0, vy0, vx1, vy1);
   flushOver(); ctx.globalAlpha = 1;
@@ -5036,7 +5197,7 @@ function photoMode(on){
 addEventListener('pointerdown', e => { if (G && G.replay && e.target === cv) { e.stopPropagation(); G.replay.t0 = -1e9; return; } if (photo && e.target === cv) { e.stopPropagation(); photoMode(false); } }, true);
 function settingsRow(){
   const th = SET.theme || 'auto';
-  return `<div class="small">Board theme</div><div class="boards" role="radiogroup" aria-label="Board theme">${BOARD_ORDER.map(id => `<button class="bcard${(BOARDS[SET.board] ? SET.board : 'wood')===id?' on':''}" role="radio" aria-checked="${(BOARDS[SET.board] ? SET.board : 'wood')===id}" data-board="${id}"><canvas width="96" height="64" aria-hidden="true"></canvas><span>${BOARDS[id].name}</span></button>`).join('')}</div><p class="hint" style="margin:2px 0 8px">More themes: earn them by playing (coming soon).</p><div class="small">Settings</div><div class="btnrow settings">
+  return `<div class="small">Board theme</div><div class="boards" role="radiogroup" aria-label="Board theme">${BOARD_ORDER.map(id => `<button class="bcard${(BOARDS[SET.board] ? SET.board : 'wood')===id?' on':''}" role="radio" aria-checked="${(BOARDS[SET.board] ? SET.board : 'wood')===id}" data-board="${id}"><canvas width="96" height="64" aria-hidden="true"></canvas><span>${BOARDS[id].name}${TTS.lockMark(id)}</span></button>`).join('')}</div>${SHOP_ON ? '<p class="hint" style="margin:2px 0 8px">🔒 themes are in the Shop (home screen).</p>' : ''}<div class="small">Settings</div><div class="btnrow settings">
     <div class="seg" role="group" aria-label="Theme">${['auto','light','dark'].map(t => `<button class="btn${th===t?' on':''}" data-themeset="${t}">${t==='auto'?'Auto':t==='light'?'Light':'Dark'}</button>`).join('')}</div>
     <button class="btn${SET.cb?' on':''}" id="cbBtn" aria-pressed="${!!SET.cb}">Colorblind shapes</button>
     <button class="btn${SET.hard?' on':''}" id="hardBtn" aria-pressed="${!!SET.hard}" title="A shop that overflows ends the game, as in classic Little Lanes">Hardcore (classic game over)</button>
@@ -5048,7 +5209,7 @@ function settingsRow(){
     ${installed() ? '' : '<button class="btn" id="installBtn">Install app</button>'}</div>`;
 }
 function wireSettings(again){
-  sheetCard.querySelectorAll('.bcard').forEach(b => { const c = b.querySelector('canvas'); if (c) drawBoardPreview(c, b.dataset.board); b.onclick = () => { SET.board = b.dataset.board; saveSet(); THUMBS_CLEAR(); HSPR.clear(); HBLK.clear(); again(); }; });
+  sheetCard.querySelectorAll('.bcard').forEach(b => { const c = b.querySelector('canvas'); if (c) drawBoardPreview(c, b.dataset.board); b.onclick = () => { if (SHOP_ON && TTS.lockedBoard(b.dataset.board)) { TTS.openShop('boards'); return; } SET.board = b.dataset.board; saveSet(); THUMBS_CLEAR(); HSPR.clear(); HBLK.clear(); again(); }; });
   sheetCard.querySelectorAll('[data-themeset]').forEach(b => b.onclick = () => { SET.theme = b.dataset.themeset; saveSet(); applyTheme(); THUMBS_CLEAR(); again(); });
   const cb = sheetCard.querySelector('#cbBtn'); if (cb) cb.onclick = () => { SET.cb = !SET.cb; saveSet(); again(); };
   const ra = sheetCard.querySelector('#readBtn'); if (ra) ra.onclick = () => { SET.readAloud = !SET.readAloud; if (!SET.readAloud) vxHush(); saveSet(); again(); };
@@ -5230,18 +5391,18 @@ function showHome(){ try { vxHush(); } catch (e) {}
       ${card('classic', 'Classic', '<span class="tag">Simple</span>', 'Cozy town building: roads, deliveries, happy residents, bridges, tunnels and smart traffic lights.', ['18 real cities', 'Daily and weekly challenges', 'Replays and photo mode'])}
       ${card('plus', 'Plus', '<span class="tag">Free for now</span>', 'Everything in Classic, plus weather, town events, ferries and metros.', ['Map maker and sandbox', 'World tour and achievements', 'Ferries, metros and weather'])}
     </div>
-    <div class="modes lv-modes">${lvCard('story', 'Story', 'Welcome to Toytown', 'Help Grandma Rosa, Mayor Pip and friends grow a tiny town. Five chapters, with stars to collect.', ['12+ levels with cutscenes', 'Bonus star goals', 'Chapters 3 to 5 need Plus'], '\u{1F5FA}\uFE0F', ['#bfe6ff','#a8d68c'])}${lvCard('puzzles', 'Puzzles', 'Fix this jam', 'A ready-made town with a problem, and only a few pieces to fix it.', ['10 hand-made puzzles', 'Strict piece budget', 'Reset any time'], '\u{1F9E9}', ['#ffd9b0','#f2b48a'])}</div>
+    <div class="modes lv-modes">${lvCard('story', 'Story', 'Welcome to Toytown', 'Help Grandma Rosa, Mayor Pip and friends grow a tiny town. Five chapters, with stars to collect.', ['12+ levels with cutscenes', 'Bonus star goals', 'Chapters 3 to 5 need Plus'], '\u{1F5FA}\uFE0F', ['#bfe6ff','#a8d68c'])}${lvCard('puzzles', 'Puzzles', 'Fix this jam', 'A ready-made town with a problem, and only a few pieces to fix it.', ['10 hand-made puzzles', 'Strict piece budget', 'Reset any time'], '\u{1F9E9}', ['#ffd9b0','#f2b48a'])}${lvCard('events', 'Events', 'Nature strikes', 'Earthquakes, storms and floods break roads. Earn coins from deliveries and rebuild your town.', ['Quakes, storms, floods', 'Festivals and marathons', 'Repair with coins'], '\u{1F30B}', ['#d7e3f4','#b9c9a5'])}</div>
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
     ${pollHTML()}
   </div>`);
   wirePoll();
   showChallengeCard();
   sheetCard.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setEdition(b.dataset.mode); SET.lastMode = b.dataset.mode; saveSet(); showMenu(); });
-  sheetCard.querySelectorAll('[data-lvmode]').forEach(b => b.onclick = () => b.dataset.lvmode === 'story' ? showStory() : showPuzzles());
+  sheetCard.querySelectorAll('[data-lvmode]').forEach(b => b.onclick = () => b.dataset.lvmode === 'story' ? showStory() : b.dataset.lvmode === 'events' ? showEvents() : showPuzzles());
   const ob = sheetCard.querySelector('[data-online]'); if (ob) ob.onclick = () => showOnline();
   const cu = sheetCard.querySelector('#chkUpd'); if (cu) cu.onclick = () => { if (window.LLCheckUpdate) { cu.textContent = 'Checking…'; LLCheckUpdate().finally(() => { cu.textContent = 'Check for updates'; }); } else LLHooks.error('Updates work in the installed app or website once it has loaded fully.'); };
   wireSettings(showHome);
@@ -5371,8 +5532,10 @@ const LV_DAY = WEEK_LEN / 7, LV_KEY = 'toytown.story.v1';
 const LV_CAST = {
   rosa:  {n:'Grandma Rosa', e:'\u{1F475}', c:'#e58fb0'}, pip:   {n:'Mayor Pip', e:'\u{1F3A9}', c:'#7aa8e8'},
   benny: {n:'Benny the postman', e:'\u{1F4EE}', c:'#e8645a'}, ada:   {n:'Ada the baker', e:'\u{1F9C1}', c:'#d99a4a'},
-  mo:    {n:'Captain Mo', e:'⚓', c:'#4aa3b8'}, lila:  {n:'Lila the gardener', e:'\u{1F337}', c:'#6cbf6a'}
+  mo:    {n:'Captain Mo', e:'⚓', c:'#4aa3b8'}, lila:  {n:'Lila the gardener', e:'\u{1F337}', c:'#6cbf6a'},
+  juno:  {n:'Juno the parade planner', e:'\u{1F3BA}', c:'#f08a3c'}, gus:   {n:'Gus the metro driver', e:'\u{1F687}', c:'#9a7bd8'}, tess:  {n:'Tess the architect', e:'\u{1F4D0}', c:'#d4b83a'}
 };
+const LV_JOIN = {juno:4, gus:5, tess:6}; // chapter in which a new friend joins the line-up
 function LM(w, h, ops){ const g = Array.from({length: h}, () => Array(w).fill('.'));
   for (const [c, x, y, ww, hh] of ops) { const dw = /[A-F]/.test(c) ? 2 : (ww || 1), dh = /[A-F]/.test(c) ? 2 : (hh || 1); for (let j=0;j<dh;j++) for (let i=0;i<dw;i++) g[y+j][x+i] = c; }
   return g.map(r => r.join('')); }
@@ -5386,14 +5549,34 @@ const LV_CH = [
    intro:[['benny','Morning! Benny the postman here. The letters are piling up!'],['ada','And my bread is getting cold. Ada the baker, pleased to meet you.'],['benny','More shops means more cars. Time for roundabouts and traffic lights!']],
    outro:[['ada','Fresh bread for all! The whole street smells wonderful.'],['benny','Not one lost letter today. The town is growing fast, so look out for new islands!']],
    mid:[['benny','Ada, I delivered a letter to your shop, and you were standing right there.'],['ada','I like to receive things properly, Benny. With a stamp.'],['benny','Fair enough. Roundabouts are next, where everybody drives in circles and calls it progress.']]},
-  {n:3, name:'Growing Up', icon:'\u{1F338}', plus:true, blurb:'Captain Mo and Lila take the town across the water.', sky:['#b8ecf0','#fdf3d8'],
+  {n:3, name:'Growing Up', icon:'\u{1F338}', plus:false, blurb:'Captain Mo and Lila take the town across the water.', sky:['#b8ecf0','#fdf3d8'],
    intro:[['mo','Ahoy! Captain Mo. The town has grown right across the bay.'],['lila','I am Lila. I would love flowers on every doorstep, but the bridges are not built yet.'],['mo','Bridges, tunnels and a big party. Let us get to work!']],
    outro:[['lila','Flowers on every doorstep! You did it.'],['mo','From a tiny town to a bustling little city. Well sailed!'],['lila','Captain, there is a glittery envelope pinned to the dock. It says FESTIVAL SEASON.'],['mo','Parades, sports days, maybe even snow. Cold toes and loud trumpets, my favourite.'],['lila','And a second page says the Big City is next: metros, ferries and a real skyline.'],['mo','Then we shall need a bigger map. And a thermos.']],
    mid:[['lila','Captain, the bridge wobbled. My petunias are not sure they trust it.'],['mo','That was the bridge waving hello. It is a friendly bridge.'],['lila','And what is next?'],['mo','Tunnels. Dark, a bit damp, and excellent for echoes.']]},
-  {n:4, name:'Festival Season', icon:'\u{1F386}', plus:true, soon:true, blurb:'Parades, snow and sports days.', sky:['#e8d4ff','#fff4dc'], mid:[], outro:[],
-   intro:[['pip','Festival Season! The whole town is hanging bunting, including places bunting was never meant to go.'],['benny','I found some on my mailbox. It was holding a letter hostage.'],['pip','Parades will block the roads, sports days will fill them, and snow will make everybody a little slower.'],['benny','So it is the same traffic, but with trumpets.'],['pip','Exactly. Keep everyone moving, and keep the confetti off the crossings.']]},
-  {n:5, name:'The Big City', icon:'\u{1F306}', plus:true, soon:true, blurb:'Metros, ferries and a skyline.', sky:['#c8d8f0','#ffe9d0'], mid:[], outro:[],
-   intro:[['ada','Look at that skyline! Last week this was one bakery and a very confident goose.'],['mo','Ferries in the harbour, metros underneath. The town is getting a basement.'],['ada','Tall buildings mean tall appetites. I had better bake bigger.'],['mo','Then let us build it right. Stairs optional, lifts mandatory.']]}
+  {n:4, name:'Festival Season', icon:'\u{1F386}', plus:false, blurb:'Parades, fireworks and sports days.', sky:['#e8d4ff','#fff4dc'],
+   intro:[['pip','Festival Season! The whole town is hanging bunting, including places bunting was never meant to go.'],['juno','That would be my doing. Juno, parade planner. I found a lot of bunting and a very small amount of restraint.'],['pip','Parades will block the roads, sports days will fill them, and the fireworks will make everybody stop and stare.'],['juno','So it is the same traffic, but with trumpets!'],['pip','Exactly. Keep everyone moving, and keep the confetti off the crossings.']],
+   mid:[['juno','Quick question, Mayor. Is a parade still a parade if nobody can find the parade?'],['pip','Philosophy later, Juno. The floats are parked on the roundabout.'],['juno','They were only making it festive!']],
+   outro:[['juno','The parade made it all the way down Main Street, trumpets and all!'],['pip','And only one tuba got lost. It turned up in the bakery.'],['juno','Ada says it is now the shop mascot.'],['pip','Festival Season, finished. But I hear there are skyscrapers on the horizon...']]},
+  {n:5, name:'The Big City', icon:'\u{1F306}', plus:false, blurb:'Ferries, rush hours and a skyline.', sky:['#c8d8f0','#ffe9d0'],
+   intro:[['ada','Look at that skyline! Last week this was one bakery and a very confident goose.'],['gus','Gus, metro driver. Right now my metro is one tunnel and a lot of echo. It is going to be marvellous.'],['ada','Tall buildings mean tall appetites. I had better bake bigger.'],['gus','Then let us build the roads right. Stairs optional, lifts mandatory.']],
+   mid:[['gus','Ada, I found a baguette on the harbour railing.'],['ada','That is a delivery in progress. The goose may have got involved.'],['gus','The goose is on the payroll now. Next stop: the downtown rush.']],
+   outro:[['ada','A real skyline, with a real bakery at the bottom of it. I could cry into the dough.'],['gus','And not one traffic jam under the City Lights. The goose is impressed.'],['ada','There is a new envelope on the door. It says CITY HALL, in very fancy letters.'],['gus','Then Toytown is not a town any more. It is a city. Somebody had better fix the sign.']]},
+  {n:6, name:'City Hall', icon:'\u{1F3DB}️', plus:true, blurb:'Tess draws a city hall, and Toytown gets very official.', sky:['#d8e0f4','#fff0d8'],
+   intro:[['pip','Friends, neighbours, geese: Toytown is officially too big to be called a town.'],['tess','Tess, architect. I was told there would be a city hall. I was not told where the roads would go.'],['pip','That is where you come in. Every great city needs a great mayor, and also roads.'],['tess','And a clock tower. And a staircase that looks expensive.']],
+   mid:[['tess','I measured the plaza twice. It is eleven pigeons wide.'],['pip','Is that a real unit?'],['tess','It is now. Next up: a bridge long enough to need its own name.']],
+   outro:[['pip','City Hall is open, the ribbon is cut, and I only dropped the scissors once.'],['tess','The clock tower works, too. Mostly. It runs four minutes proud.'],['pip','Word is the harbour wants lights, and Mo wants a lighthouse.'],['tess','Then the next chapter has a lighthouse in it. I can feel it in my pencil.']]},
+  {n:7, name:'Harbour Lights', icon:'⛴️', plus:true, soon:true, blurb:'Ferries, a lighthouse and some very opinionated seagulls.', sky:['#a8d8f0','#ffeccc'], mid:[], outro:[],
+   plan:['Lighthouse Hill','Ferry Day','Foggy Evening','Seagull Rush'],
+   intro:[['mo','Ahoy again! The harbour needs lights, ferries and a lighthouse with a good sense of humour.'],['lila','The seagulls want a say in the ferry timetable. They have been shouting about it since dawn.'],['mo','Then we shall build roads to every pier, and bribe them with chips.'],['lila','Captain, that is exactly how the last bribe went wrong.']]},
+  {n:8, name:'Down Below', icon:'\u{1F687}', plus:true, soon:true, blurb:'Gus opens the metro, and the town grows a basement.', sky:['#c9c4e6','#ffe9d6'], mid:[], outro:[],
+   plan:['Station Square','Tunnel Vision','Midnight Express','Underground Market'],
+   intro:[['gus','Welcome to the Toytown Metro. Please mind the gap, the step and the goose.'],['ada','Do the trains take bread? Asking for a customer. The customer is me.'],['gus','Only the good kind. First we need roads to every station door.'],['ada','Then the town gets a basement and I get a bigger oven.']]},
+  {n:9, name:'Snow Globe', icon:'❄️', plus:true, soon:true, blurb:'A winter storm turns the city into a snow globe.', sky:['#dbe9f7','#fdf5ea'], mid:[], outro:[],
+   plan:['First Flakes','Sleigh Deliveries','Whiteout','Snow Parade'],
+   intro:[['benny','It is snowing. My bicycle bell has frozen into one sad little ting.'],['juno','The whole city looks like a snow globe. I am organising a snow parade!'],['benny','You organise a parade for everything.'],['juno','And everything deserves one! Plough the roads, Mayor!']]},
+  {n:10, name:'Toytown Festival', icon:'\u{1F3A1}', plus:true, soon:true, blurb:'The whole city throws the biggest party it has ever seen.', sky:['#ffd9e8','#fff4c8'], mid:[], outro:[],
+   plan:['Setting Up','Gates Open','Fireworks Night','The Grand Festival'],
+   intro:[['pip','Friends, neighbours, geese. Tomorrow is the biggest festival Toytown has ever seen.'],['rosa','I have been baking since the very first chapter, dear. I am rather good at it now.'],['pip','Every shop, every house and every road has to work together. You know the drill.'],['rosa','And afterwards, we all sit down and say thank you. Properly.']]}
 ];
 const LV_STORY = [
   {id:'1-1', ch:1, name:'Pizza for Everyone', who:'rosa', cols:[0], roads:24, goal:{n:10, color:0}, grow:2, bonus:[{t:'roads', v:6, l:'Finish with 6 road tiles left'},{t:'minhap', v:60, l:'Keep happiness above 60 the whole time'}],
@@ -5419,7 +5602,31 @@ const LV_STORY = [
   {id:'3-3', ch:3, name:'Under the Hill', who:'mo', cols:[0], roads:28, bridges:1, tunnels:1, goal:{n:18, hap:65, hapDays:5}, grow:4, bonus:[{t:'hap', v:75, l:'Finish with happiness 75 or more'},{t:'roads', v:4, l:'Finish with 4 road tiles left'}],
    map:LM(18,9,[['~',5,0,2,9],['^',11,0,2,9],['A',1,1],...H_('a',[[3,6],[8,2],[8,6],[15,2],[15,5],[16,7]])]), intro:[['mo','A creek, then a hill. One bridge and one tunnel will do it.'],['mo','Keep everyone cheerful for 5 days and deliver 18 pizzas.']], outro:[['mo','Through the hill and over the water. Brilliant!']]},
   {id:'3-4', ch:3, name:'Grand Opening', who:'pip', cols:[0,1,5], roads:40, bridges:1, rounds:1, lightsN:3, mods:['rush','busy'], goal:{n:30, hap:55, hapDays:6}, grow:6, bonus:[{t:'minhap', v:40, l:'Never let happiness drop below 40'},{t:'roads', v:3, l:'Finish with 3 road tiles left'}],
-   map:LM(18,10,[['~',8,0,2,10],['A',1,1],['B',1,6],['F',12,4],...H_('a',[[4,4],[6,8]]),...H_('b',[[5,0],[3,9]]),...H_('f',[[11,1],[15,2],[14,7],[16,5]])]), intro:[['pip','The Grand Opening! Pizza, post and flowers, all across the bay.'],['pip','Make it a day nobody forgets.']], outro:[['pip','What a grand day! The mayor is proud.']]}
+   map:LM(18,10,[['~',8,0,2,10],['A',1,1],['B',1,6],['F',12,4],...H_('a',[[4,4],[6,8]]),...H_('b',[[5,0],[3,9]]),...H_('f',[[11,1],[15,2],[14,7],[16,5]])]), intro:[['pip','The Grand Opening! Pizza, post and flowers, all across the bay.'],['pip','Make it a day nobody forgets.']], outro:[['pip','What a grand day! The mayor is proud.']]},
+  {id:'4-1', ch:4, name:'Bunting Day', who:'pip', cols:[0,5], roads:32, goal:{n:16}, grow:3, bonus:[{t:'roads', v:5, l:'Finish with 5 road tiles left'},{t:'hap', v:70, l:'Finish with happiness 70 or more'}],
+   map:LM(16,9,[['A',1,1],['F',1,6],...H_('a',[[8,2],[11,4],[13,1]]),...H_('f',[[7,7],[10,6],[13,7],[12,3]])]), intro:[['pip','Bunting on every lamp post, pizza at one end, flowers at the other. Deliver 16 trips!']], outro:[['pip','Not a single banner fell down. I am almost disappointed.']]},
+  {id:'4-2', ch:4, name:'Parade Route', who:'juno', cols:[1], roads:28, bridges:1, mods:['busy'], goal:{n:14, hap:60, hapDays:4}, grow:3, bonus:[{t:'hap', v:70, l:'Finish with happiness 70 or more'},{t:'fast', v:18, l:'Finish within 18 days'}],
+   map:LM(16,9,[['~',7,0,2,9],['B',1,1],...H_('b',[[4,6],[11,2],[11,6],[14,4],[13,7]])]), intro:[['juno','The parade must cross the river and it is drizzling. One bridge, 14 letters, and a happy town for 4 days.']], outro:[['juno','The trumpets were a bit soggy, but they were very sincere.']]},
+  {id:'4-3', ch:4, name:'Fireworks Night', who:'benny', cols:[0,1,5], roads:36, rounds:1, lightsN:2, mods:['rush'], goal:{n:22, hap:55, hapDays:5}, grow:4, bonus:[{t:'minhap', v:45, l:'Never let happiness drop below 45'},{t:'roads', v:4, l:'Finish with 4 road tiles left'}],
+   map:LM(16,9,[['A',1,1],['B',1,6],['F',7,3],...H_('a',[[11,1],[13,3]]),...H_('b',[[11,7],[14,6]]),...H_('f',[[4,4],[10,4],[14,1]])]), intro:[['benny','Everyone wants to be somewhere good for the fireworks, and all at the same time.'],['benny','A roundabout and two lights should keep the traffic from exploding before the fireworks do.']], outro:[['benny','Boom! And not a single honk. The sky and the roads were both spotless.']]},
+  {id:'4-4', ch:4, name:'The Big Parade', who:'juno', cols:[0,1,5], roads:44, bridges:1, tunnels:1, rounds:1, lightsN:3, mods:['rush','busy'], goal:{n:32, hap:55, hapDays:6}, grow:6, bonus:[{t:'minhap', v:40, l:'Never let happiness drop below 40'},{t:'roads', v:3, l:'Finish with 3 road tiles left'}],
+   map:LM(18,10,[['~',6,0,2,10],['^',12,0,2,10],['A',1,1],['B',1,6],['F',9,4],...H_('a',[[4,3],[16,2],[16,8]]),...H_('b',[[3,8],[15,5]]),...H_('f',[[10,1],[10,8],[16,4],[15,0]])]), intro:[['juno','The Big Parade! A bridge, a tunnel and a lot of confetti. Thirty-two trips, and keep the town smiling!']], outro:[['juno','The tuba is back in the band, the confetti is in the gutters, and I have never been happier.']]},
+  {id:'5-1', ch:5, name:'Skyline', who:'ada', cols:[4,2], roads:34, goal:{n:22}, grow:3, bonus:[{t:'roads', v:4, l:'Finish with 4 road tiles left'},{t:'minhap', v:55, l:'Keep happiness above 55 the whole time'}],
+   map:LM(16,9,[['E',1,1],['C',1,6],...H_('e',[[6,2],[9,4],[13,1],[14,5]]),...H_('c',[[5,7],[10,7],[12,5],[13,8]])]), intro:[['ada','A bakery and a grocery, and a whole city full of tall, hungry buildings. Twenty-two deliveries, please!']], outro:[['ada','The skyline looks even better with bread in it.']]},
+  {id:'5-2', ch:5, name:'Harbour Ferries', who:'mo', cols:[3], roads:30, bridges:2, goal:{n:18, color:3}, grow:4, bonus:[{t:'roads', v:4, l:'Finish with 4 road tiles left'},{t:'fast', v:20, l:'Finish within 20 days'}],
+   map:LM(18,10,[['~',5,0,2,10],['~',11,0,2,10],['D',1,1],...H_('d',[[3,7],[8,2],[8,7],[15,2],[15,5],[16,8]])]), intro:[['mo','Parcels for three islands and two bridges to carry them. Not quite a ferry, but nobody has to know.']], outro:[['mo','All parcels delivered, and not one of them went for a swim.']]},
+  {id:'5-3', ch:5, name:'Downtown Rush', who:'gus', cols:[0,1,2], roads:40, rounds:2, lightsN:3, mods:['rush'], goal:{n:28, hap:55, hapDays:6}, grow:5, bonus:[{t:'minhap', v:45, l:'Never let happiness drop below 45'},{t:'roads', v:3, l:'Finish with 3 road tiles left'}],
+   map:LM(18,10,[['A',1,1],['B',1,7],['C',8,4],...H_('a',[[5,2],[12,1],[15,3]]),...H_('b',[[4,8],[13,8],[16,6]]),...H_('c',[[5,5],[11,6],[15,0]])]), intro:[['gus','Five o\'clock downtown. Everybody leaves work at once and nobody brings a map.'],['gus','Two roundabouts, three lights, and a very calm face. You can do this!']], outro:[['gus','Rush hour survived. I have never seen so many calm people in a traffic jam. Because there was none.']]},
+  {id:'5-4', ch:5, name:'City Lights', who:'ada', cols:[0,1,4,3], roads:46, bridges:1, tunnels:1, rounds:1, lightsN:3, mods:['rush','busy'], goal:{n:34, hap:55, hapDays:6}, grow:6, bonus:[{t:'minhap', v:40, l:'Never let happiness drop below 40'},{t:'roads', v:3, l:'Finish with 3 road tiles left'}],
+   map:LM(18,10,[['~',7,0,2,10],['^',12,0,2,10],['A',1,1],['B',1,6],['E',4,4],['D',15,6],...H_('a',[[9,1],[10,6],[16,1]]),...H_('b',[[4,8],[9,8]]),...H_('e',[[10,3],[16,4]]),...H_('d',[[15,3],[17,5]])]), intro:[['ada','Four shops, a river, a hill, and the whole city glittering. Thirty-four deliveries to light up the night!']], outro:[['ada','Every window is lit and every oven is warm. Welcome to the city, everybody.']]},
+  {id:'6-1', ch:6, name:'Foundation Stone', who:'tess', cols:[0,2], roads:32, bridges:1, goal:{n:20}, grow:3, bonus:[{t:'roads', v:4, l:'Finish with 4 road tiles left'},{t:'hap', v:70, l:'Finish with happiness 70 or more'}],
+   map:LM(16,9,[['~',7,0,2,9],['A',1,1],['C',1,6],...H_('a',[[10,2],[13,1],[12,4]]),...H_('c',[[4,7],[11,7],[14,6],[10,5]])]), intro:[['tess','The foundation stone goes on the east side of the river, and the stone is very heavy and very smug. Pizza and groceries for everyone building it!']], outro:[['tess','Laid, levelled and only slightly dropped on my foot.']]},
+  {id:'6-2', ch:6, name:'Four Corners', who:'tess', cols:[0,1,2,4], roads:44, rounds:2, lightsN:3, mods:['busy'], goal:{n:28, hap:60, hapDays:5}, grow:5, bonus:[{t:'hap', v:70, l:'Finish with happiness 70 or more'},{t:'roads', v:3, l:'Finish with 3 road tiles left'}],
+   map:LM(18,10,[['A',1,1],['B',14,1],['C',1,7],['E',14,7],...H_('a',[[7,3],[6,6]]),...H_('b',[[11,3],[12,5]]),...H_('c',[[5,8],[8,6]]),...H_('e',[[11,7],[9,8]])]), intro:[['tess','City Hall will stand in the middle, and a shop sits in every corner. Four shops, four directions, one big plaza.']], outro:[['tess','Every corner connected. I drew it on a napkin once, and it worked.']]},
+  {id:'6-3', ch:6, name:'The Long Bridge', who:'mo', cols:[3,5], roads:34, bridges:1, tunnels:1, goal:{n:24, hap:60, hapDays:5}, grow:4, bonus:[{t:'hap', v:75, l:'Finish with happiness 75 or more'},{t:'fast', v:22, l:'Finish within 22 days'}],
+   map:LM(18,9,[['~',5,0,3,9],['^',12,0,2,9],['D',1,1],['F',1,6],...H_('d',[[3,4],[10,2],[16,2]]),...H_('f',[[10,6],[16,5],[16,8]])]), intro:[['mo','A wide river, then a hill, and the rain does not care about either. One bridge, one tunnel, and a lot of patience.']], outro:[['mo','Long enough to need its own name. Shall we call it Mo\'s Folly?']]},
+  {id:'6-4', ch:6, name:'Ribbon Cutting', who:'pip', cols:[0,1,2,4,5], roads:50, bridges:1, rounds:2, lightsN:3, mods:['rush','busy'], goal:{n:40, hap:55, hapDays:7}, grow:6, bonus:[{t:'minhap', v:40, l:'Never let happiness drop below 40'},{t:'roads', v:3, l:'Finish with 3 road tiles left'}],
+   map:LM(18,10,[['~',6,0,2,10],['A',1,1],['B',1,6],['C',9,4],['E',14,1],['F',14,7],...H_('a',[[4,4],[11,8]]),...H_('b',[[4,8],[12,2]]),...H_('c',[[10,7],[16,4]]),...H_('e',[[12,0],[16,2]]),...H_('f',[[12,9],[17,5]])]), intro:[['pip','Five shops, one river, and a very large pair of scissors. Forty trips, and the ribbon is yours to cut!']], outro:[['pip','Snip! City Hall is open. I made a speech, and for once it was in the right hat.']]}
 ];
 const LV_PUZ = [
   {id:'p1', name:'Missing Link', who:'pip', cols:[0], roads:3, limit:12, fail:30, goal:{n:4}, hint:'A gap in the road keeps the pizza shop from the east houses.', bonus:[{t:'hap', v:70, l:'Finish with happiness 70 or more'},{t:'fast', v:10, l:'Finish within 10 days'}],
@@ -5456,7 +5663,19 @@ const LV_SCN = {
   '3-1':{k:'town', b:[['mo','Look at that water, Lila. Blue as a blueberry and twice as wet.'],['lila','My petunias are on one side and my customers are on all the others.'],['mo','Two bridges. I measured twice and sneezed once.']]},
   '3-2':{k:'night', b:[['lila','The party starts at sunrise, and I am still arranging flowers by moonlight.'],['mo','The owls offered to help. Mostly they watch.'],['lila','Then watch closely, friends. Every house needs a bouquet by morning.']]},
   '3-3':{k:'street', b:[['mo','First a creek, now a hill. This town does love a challenge.'],['lila','Could we not just go around?'],['mo','We could. But a tunnel has echoes, and I have been practising my sea shanty.']]},
-  '3-4':{k:'festival', b:[['pip','Ribbon, scissors, speech. I have all three, except I lost the speech.'],['lila','It is in your hat, Mayor. Right behind the other speech.'],['pip','Marvellous! Then let the Grand Opening begin!']]}
+  '3-4':{k:'festival', b:[['pip','Ribbon, scissors, speech. I have all three, except I lost the speech.'],['lila','It is in your hat, Mayor. Right behind the other speech.'],['pip','Marvellous! Then let the Grand Opening begin!']]},
+  '4-1':{k:'festival', b:[['pip','Juno, there is bunting on the fountain. And the fountain statue. And me.'],['juno','You looked a bit plain, Mayor.'],['pip','Fair. Then let the festival begin, with confetti!']]},
+  '4-2':{k:'rain', b:[['juno','It is raining on my parade. Literally. A wet trumpet sounds like a duck.'],['pip','Then we will have a duck band. Parade goes on!'],['juno','Splendid. Bring umbrellas, bring spirit, bring bridges.']]},
+  '4-3':{k:'night', b:[['benny','Rockets, sparklers and one very nervous cat on the roof.'],['juno','The cat is fine. The cat has seen it all.'],['benny','Then let us get everybody to the best spots before the first boom.']]},
+  '4-4':{k:'festival', b:[['juno','Floats, drums, one tuba and four hundred balloons.'],['pip','Please say the balloons are tied down.'],['juno','They are tied. To the tuba. Let us roll!']]},
+  '5-1':{k:'street', b:[['ada','Tall buildings, tall windows, and my bread is still the tallest thing in town.'],['gus','Your baguettes are not that tall, Ada.'],['ada','It is called perspective, Gus. Now, deliveries!']]},
+  '5-2':{k:'rain', b:[['mo','Three harbour islands and two creaking bridges. The ferry is out for repairs, so the roads must do.'],['ada','The goose has already tried to board a bridge.'],['mo','Then let us make sure every parcel finds a proper road.']]},
+  '5-3':{k:'street', b:[['gus','Five o\'clock sharp, and everybody is in a hurry and none of them is looking.'],['ada','Why are the roundabouts full of briefcases?'],['gus','Because nobody likes to be the first to leave.']]},
+  '5-4':{k:'night', b:[['ada','The skyline lights up at sunset, and every window winks at me.'],['gus','Four shops, one river, one hill, and not a single dull moment.'],['ada','Then let us give this city a night to remember.']]},
+  '6-1':{k:'town', b:[['tess','The plans say the foundation stone should be level. The stone disagrees.'],['pip','Stones always do. Be firm, be friendly.'],['tess','Then roads first. Pizza for the builders, groceries for me.']]},
+  '6-2':{k:'night', b:[['tess','Four corners, one plaza. If I stand in the middle, I can wave at everybody.'],['pip','And everybody can wave back, and then complain about the traffic.'],['tess','Then let us give them very little to complain about.']]},
+  '6-3':{k:'rain', b:[['mo','It is pouring, the hill is steep, and the river is wide. Perfect weather for a bridge.'],['tess','Is it? I have a hard hat but not a hard heart.'],['mo','Chin up, Tess! It is only water.']]},
+  '6-4':{k:'festival', b:[['pip','Scissors, ribbon, a speech in the right hat. Everyone is here!'],['tess','Five shops open at once, and the whole city eating cake.'],['pip','Then let us make it the best opening day any city ever had.']]}
 };
 const lvSceneObj = l => { const ch = LV_CH[l.ch - 1], k = LV_SCN[l.id].k; return {n:l.ch, name:l.name, icon:ch.icon, sky:ch.sky, notitle:true, shots:[[k,-1,1.06],[k,1,1.1],[k,0,1.03],[k,-1,1.08]], intro:LV_SCN[l.id].b}; };
 // ----- saved progress (own key, try/catch everywhere) -----
@@ -5540,7 +5759,7 @@ function lvWin(){
     <ul class="lv-bonus"><li class="met">Reach the goal</li>${l.bonus.map((b, i) => `<li class="${met[i] ? 'met' : ''}">${b.l}</li>`).join('')}</ul>
     <div class="btnrow">${nxt ? '<button class="btn primary" id="lvNext">Next level</button>' : chEnd ? '<button class="btn primary" id="lvNext">Finish chapter</button>' : ''}<button class="btn" id="lvAgain">Play again</button><button class="btn" id="lvMap">${l.puz ? 'All puzzles' : 'Chapter map'}</button></div></div>`, true);
   const go = (id, f) => { const b = sheetCard.querySelector(id); if (b) b.onclick = f; };
-  go('#lvNext', () => { if (nxt) { const S2 = lvLoad(), c2 = LV_CH[l.ch-1]; if (!l.puz && lvChLevels(l.ch).indexOf(l) === 1 && c2.mid && c2.mid.length && !S2.seen['mid' + l.ch]) { S2.seen['mid' + l.ch] = 1; lvSave(); lvCutscene(c2, 'mid', () => lvPlay(nxt)); return; } lvPlay(nxt); return; } const ch = LV_CH[l.ch-1]; lvCutscene(ch, 'outro', () => showStory(l.ch)); });
+  go('#lvNext', () => { if (nxt) { const S2 = lvLoad(), c2 = LV_CH[l.ch-1]; if (!l.puz && lvChLevels(l.ch).indexOf(l) === 1 && c2.mid && c2.mid.length && !S2.seen['mid' + l.ch]) { S2.seen['mid' + l.ch] = 1; lvSave(); lvCutscene(c2, 'mid', () => lvPlay(nxt)); return; } lvPlay(nxt); return; } const ch = LV_CH[l.ch-1]; lvCutscene(ch, 'outro', () => lvThanks(ch, () => showStory(l.ch))); });
   go('#lvAgain', () => lvStart(l)); go('#lvMap', () => l.puz ? showPuzzles() : showStory(l.ch)); lvTalk(sheetCard);
 }
 function lvFail(why){
@@ -5582,13 +5801,28 @@ function lvPlay(l){
   lvScn();
 }
 // ----- cutscenes: letterboxed SVG toy-town shots, parallax camera, toy figures, typewriter text -----
-const LV_SHOTS = {1:[['town',-1,1.05],['street',1,1.12],['town',1,1],['street',-1,1.08]], 2:[['post',-1,1.06],['bakery',1,1.1],['street',0,1.02],['post',1,1.06]], 3:[['town',1,1.05],['night',-1,1.1],['night',1,1.02],['town',-1,1.06]], 4:[['festival',-1,1.05],['town',1,1.1],['festival',1,1.02],['rain',-1,1.08]], 5:[['street',-1,1.05],['night',1,1.1],['street',1,1.02],['night',-1,1.06]]};
+const LV_SHOTS = {1:[['town',-1,1.05],['street',1,1.12],['town',1,1],['street',-1,1.08]], 2:[['post',-1,1.06],['bakery',1,1.1],['street',0,1.02],['post',1,1.06]], 3:[['town',1,1.05],['night',-1,1.1],['night',1,1.02],['town',-1,1.06]], 4:[['festival',-1,1.05],['town',1,1.1],['festival',1,1.02],['rain',-1,1.08]], 5:[['street',-1,1.05],['night',1,1.1],['street',1,1.02],['night',-1,1.06]],
+  6:[['street',-1,1.05],['town',1,1.1],['street',1,1.02],['night',-1,1.06]], 7:[['rain',-1,1.05],['town',1,1.1],['night',1,1.02],['rain',1,1.06]], 8:[['night',-1,1.05],['street',1,1.1],['night',1,1.02],['street',-1,1.06]], 9:[['rain',1,1.05],['street',-1,1.1],['rain',-1,1.02],['town',1,1.06]], 10:[['festival',-1,1.05],['town',1,1.1],['festival',1,1.02],['night',-1,1.08]]};
+// ----- "thank you" cutscene lines for the end of each chapter; {name} is the player's name -----
+const LV_THX = {
+  1:[['rosa','{name}, dear, you built every road in town. I would hug you, but I am holding a pizza.'],['pip','On behalf of everyone: thank you! I would give a speech, but Rosa says the pizza is getting cold.'],['all','Thank you, {name}!']],
+  2:[['benny','{name}, not one lost letter. I am going to frame that sentence.'],['ada','And not one cold loaf. Thank you, truly.'],['all','Thank you, {name}!']],
+  3:[['mo','{name}, you took us over water and under hills. I owe you a sea shanty.'],['lila','And a whole garden. Thank you from every single petunia.'],['all','Thank you, {name}!']],
+  4:[['juno','{name}, the parade went off without one trombone in the wrong place. Mostly.'],['pip','The bunting is up and the confetti is only on the crossings where it is allowed. Thank you!'],['all','Thank you, {name}!']],
+  5:[['ada','{name}, you built a skyline out of one bakery and a very confident goose. Thank you!'],['gus','And here is a secret: there are five more chapters waiting for you.'],['pip','A city hall, harbour lights, a metro, a snow storm and one enormous festival. Toytown Plus is coming, {name}!'],['all','Thank you, {name}! See you in the city!']],
+  6:[['tess','{name}, City Hall stands because you built the roads to reach it.'],['pip','I made a speech. Nobody heard it over the applause. Thank you!'],['all','Thank you, {name}!']],
+  10:[['pip','{name}, the lanterns are lit, the fountain is working, and I have not lost my hat all evening.'],['rosa','Look at them all, dear. The whole town came out. Every house, every shop and every goose.'],['benny','Not one lost letter. Not one! I have started telling people it was my doing.'],['ada','It was not your doing, Benny. But I will give you a pastry for the effort.'],['mo','From a muddy path to a harbour city. I have sailed many seas, but this one was the best.'],['lila','And every doorstep has flowers. Even the ones without doors.'],['juno','I planned the biggest parade ever, and it only went wrong in the fun ways!'],['gus','The metro ran on time. I would like that written on something shiny.'],['tess','We drew a village on a napkin, and now look at it. A whole city, built road by road.'],['pip','None of it happened without you, {name}. Every road, every bridge and every tunnel was yours.'],['rosa','So from all of us, from the bottom of our oven mitts...'],['all','Thank you, {name}! Thank you for building Toytown!']]
+};
+const lvPlayerName = () => { try { const p = window.LLOnline && LLOnline.profile && LLOnline.profile(), n = p && p.nickname; return typeof n === 'string' && CH_NAME.test(n) ? n : "Mayor's friend"; } catch (e) { return "Mayor's friend"; } };
 const LV_HAT = {
   pip:'<rect x="30" y="-10" width="40" height="26" rx="4" fill="#3b3b58"/><rect x="30" y="4" width="40" height="6" fill="#e8645a"/><ellipse cx="50" cy="16" rx="30" ry="6" fill="#3b3b58"/>',
   benny:'<path d="M22 22 Q50 -14 78 22Z" fill="#e8645a"/><rect x="18" y="18" width="64" height="8" rx="4" fill="#b8392f"/><circle cx="50" cy="0" r="4" fill="#fff6e2"/>',
   ada:'<circle cx="36" cy="8" r="14" fill="#fff"/><circle cx="64" cy="8" r="14" fill="#fff"/><circle cx="50" cy="-4" r="16" fill="#fff"/><rect x="30" y="10" width="40" height="12" rx="3" fill="#fff"/>',
   rosa:'<circle cx="50" cy="-2" r="12" fill="#d8d8e2"/><path d="M22 28 Q50 -2 78 28 Q50 14 22 28Z" fill="#d8d8e2"/>',
   mo:'<path d="M24 22 Q50 -18 76 22Z" fill="#2f4e8a"/><rect x="20" y="18" width="60" height="7" rx="3" fill="#1d3361"/><circle cx="50" cy="8" r="5" fill="#f2c94c"/>',
+  juno:'<path d="M50 -16 L72 22 L28 22Z" fill="#f2c94c"/><circle cx="50" cy="-16" r="5" fill="#e5484d"/><path d="M34 14 L66 14" stroke="#e5484d" stroke-width="4"/>',
+  gus:'<rect x="24" y="6" width="52" height="16" rx="6" fill="#4b5b9a"/><rect x="20" y="18" width="60" height="6" rx="3" fill="#2e3866"/><circle cx="50" cy="13" r="4" fill="#f2c94c"/>',
+  tess:'<path d="M24 24 Q50 -14 76 24Z" fill="#f2c94c"/><rect x="18" y="20" width="64" height="8" rx="4" fill="#d9a521"/><rect x="44" y="-2" width="12" height="14" rx="3" fill="#e8b92f"/>',
   lila:'<g fill="#fff"><circle cx="50" cy="-6" r="7"/><circle cx="60" cy="4" r="7"/><circle cx="50" cy="14" r="7"/><circle cx="40" cy="4" r="7"/></g><circle cx="50" cy="4" r="6" fill="#f2c94c"/>'
 };
 const lvFig = who => `<svg viewBox="0 -18 100 148" aria-hidden="true"><ellipse cx="50" cy="126" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><g class="bd"><rect x="22" y="64" width="56" height="58" rx="22" fill="${LV_CAST[who].c}" stroke="#fffdf6" stroke-width="3"/><circle cx="20" cy="88" r="8" fill="#ffe0c2"/><circle cx="80" cy="88" r="8" fill="#ffe0c2"/><circle cx="50" cy="42" r="28" fill="#ffe0c2" stroke="#fffdf6" stroke-width="3"/><circle cx="31" cy="51" r="5" fill="#f5a9a0" opacity=".6"/><circle cx="69" cy="51" r="5" fill="#f5a9a0" opacity=".6"/>${LV_HAT[who] || ''}<g class="ey" fill="#4b2e17"><ellipse cx="39" cy="43" rx="4" ry="5"/><ellipse cx="61" cy="43" rx="4" ry="5"/></g>
@@ -5667,12 +5901,47 @@ function lvCutscene(ch, which, done){
   const go = () => { ov.classList.add('on'); if (which === 'intro' && !ch.notitle) { ttl.classList.add('show'); later(() => { if (phase === 'title') startTalk(); }, rm ? 1500 : 2800); } else startTalk(); };
   if (rm) go(); else requestAnimationFrame(() => requestAnimationFrame(go));
 }
+function lvThanks(ch, done){
+  const rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), name = lvPlayerName(), fin = ch.n >= LV_CH.length, ls = lvChLevels(ch.n), total = ls.length * 3, got = ls.reduce((a, l) => a + lvStars(l.id), 0);
+  const beats = (LV_THX[ch.n] || [['pip', '{name}, thank you for everything you built in ' + ch.name + '!'], ['all', 'Thank you, {name}!']]).map(([w, t]) => [w, t.replace(/\{name\}/g, name)]);
+  const cast = Object.keys(LV_CAST).filter(k => (LV_JOIN[k] || 1) <= ch.n), shots = LV_SHOTS[ch.n] || LV_SHOTS[1], kind = fin ? 'festival' : shots[1][0], filled = total ? Math.max(1, Math.round(got / total * 3)) : 3;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ov = document.createElement('div'); ov.className = 'lv-cut lv-th pre' + (rm ? ' rm' : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Chapter ' + ch.n + ' thank you'); ov.style.setProperty('--s1', ch.sky[0]); ov.style.setProperty('--s2', ch.sky[1]);
+  ov.innerHTML = `<div class="lv-stage"><div class="lv-scene on" data-k="${kind}">${lvScene(kind)}</div></div>
+    <div class="lv-stamp"><small>Chapter ${ch.n}</small><b>Complete</b><div class="lv-ths">${[1,2,3].map(i => `<span class="${i <= filled ? 'on' : ''}">★</span>`).join('')}</div>${total ? `<small>${got} of ${total} stars</small>` : ''}</div>
+    ${ch.n === 5 ? '<div class="lv-tease">Next: chapters 6 to 10 · Plus</div>' : ''}
+    <div class="lv-lineup">${cast.map(w => `<div class="lv-fig lv-tf" data-w="${w}">${lvFig(w)}</div>`).join('')}</div>
+    <div class="lv-bar t"></div><div class="lv-bar b"></div><button class="btn lv-skip" type="button">Skip</button>
+    <div class="lv-cut-bub"><b></b><p></p><span class="lv-tap">Tap to continue</span></div>
+    ${fin ? `<div class="lv-cred"><div class="lv-cred-in"><h2>Thank you for building Toytown!</h2><p class="lv-cred-by">Made by Enoch &amp; Mark</p><h3>Starring</h3>${cast.map(w => `<p>${LV_CAST[w].e} ${LV_CAST[w].n}</p>`).join('')}<h3>Special thanks</h3><p>${esc(name)}, builder of every road</p><p>The geese. All of them.</p><h2 class="lv-cred-end">The End</h2></div></div>` : ''}`;
+  document.body.appendChild(ov);
+  const $ = s => ov.querySelector(s), nm = $('.lv-cut-bub b'), tx = $('.lv-cut-bub p'), tap = $('.lv-tap'), figs = [...ov.querySelectorAll('.lv-tf')], sc = $('.lv-scene');
+  figs.forEach(f => f.querySelector('svg').setAttribute('data-e', 'happy'));
+  let i = -1, tm = 0, full = '', phase = 'in', over = false; const timers = [];
+  const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
+  const end = () => { if (over) return; over = true; vxHush(); clearInterval(tm); timers.forEach(clearTimeout); document.removeEventListener('keydown', key, true); ov.classList.remove('on'); ov.classList.add('out'); if (rm) { ov.remove(); done(); } else setTimeout(() => { ov.remove(); done(); }, 700); };
+  const typeDone = () => { clearInterval(tm); tm = 0; tx.textContent = full; tap.style.visibility = 'visible'; figs.forEach(f => f.classList.remove('talk')); };
+  const roll = () => { phase = 'roll'; vxHush(); figs.forEach(f => f.classList.remove('act', 'talk')); ov.classList.add('pre'); const c = $('.lv-cred'), inn = $('.lv-cred-in'); c.classList.add('show'); sfx('win'); if (!rm) inn.addEventListener('animationend', () => later(end, 2500)); };
+  const next = () => { i++; if (i >= beats.length) { if (fin) roll(); else end(); return; }
+    phase = 'talk'; const [who, text] = beats[i]; full = text; tap.style.visibility = 'hidden';
+    figs.forEach(f => f.classList.remove('act', 'talk')); const act = who === 'all' ? figs : figs.filter(f => f.dataset.w === who); act.forEach(f => f.classList.add('act'));
+    vxPop(); nm.textContent = who === 'all' ? 'Everyone' : LV_CAST[who].n; tx.textContent = '';
+    if (rm) { typeDone(); return; } act.forEach(f => f.classList.add('talk')); const typer = vxTyper(); let k = 0;
+    tm = setInterval(() => { k++; tx.textContent = full.slice(0, k); typer(who, full, k); if (k >= full.length) typeDone(); }, 28); };
+  const start = () => { if (phase !== 'in') return; figs.forEach(f => f.classList.add('in')); ov.classList.remove('pre'); next(); };
+  const press = () => { vxTick(); if (phase === 'in') start(); else if (phase === 'roll') end(); else if (tm) typeDone(); else next(); };
+  const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); press(); } };
+  document.addEventListener('keydown', key, true);
+  ov.addEventListener('click', e => { if (e.target.closest('.lv-skip')) end(); else press(); });
+  const go = () => { ov.classList.add('on'); sc.style.setProperty('--cx', 0); sc.style.setProperty('--z', 1.06); sfx('win'); figs.forEach((f, j) => later(() => { if (phase === 'in') f.classList.add('in'); }, rm ? 0 : 500 + j * 140)); later(start, rm ? 0 : 900 + figs.length * 140); };
+  if (rm) go(); else requestAnimationFrame(() => requestAnimationFrame(go));
+}
 // ----- chapter map and puzzle list -----
 const LV_POS = [[14, 68], [38, 28], [62, 68], [86, 30]];
 function lvUnlockCard(n){
   const ch = LV_CH[n-1];
   showSheet(`<div class="stack lv-wrap"><div class="small">Chapter ${n} · ${ch.name}</div><h2>Unlock with Plus</h2>
-    <div class="lv-plus"><span class="lv-badge">Plus</span><p>${ch.icon} ${ch.blurb} Chapters 3 to 5 are part of Toytown Plus, along with weather, ferries and metros.</p></div>
+    <div class="lv-plus"><span class="lv-badge">Plus</span><p>${ch.icon} ${ch.blurb} Chapters 6 to 10 are part of Toytown Plus, along with the harbour, the metro and the big festival.</p></div>
     <div class="btnrow"><button class="btn primary" id="lvUp">Unlock with Plus</button><button class="btn" id="lvLater">Maybe later</button></div></div>`, true);
   sheetCard.querySelector('#lvUp').onclick = () => { toast('Plus is free for now. Hang on, we are still setting this up.', 3000); showStory(n); };
   sheetCard.querySelector('#lvLater').onclick = () => showStory(1);
@@ -5692,7 +5961,7 @@ function showStory(n){
     <div class="lv-tabs">${tabs}</div>
     <div class="lv-paper-head"><h3>Chapter ${n}: ${ch.name}</h3><p>${ch.blurb}${ch.plus ? ' <span class="lv-badge s">Plus</span>' + (PLUS_ACCESS() ? ' <span class="hint">free for now</span>' : '') : ''}</p></div>
     <div class="lv-paper${ch.soon ? ' soon' : ''}">${paper}</div>
-    ${(open || (ch.soon && chOpen(n))) ? `<div class="btnrow"><button class="btn" id="lvReplay">▶ ${ch.soon ? 'Watch the opening' : 'Replay chapter intro'}</button>${open && ch.mid && ch.mid.length && ls[1] && lvStars(ls[1].id) ? '<button class="btn" id="lvReplayMid">▶ Mid-chapter scene</button>' : ''}${open && ch.outro && ch.outro.length && ls.length && lvStars(ls[ls.length-1].id) ? '<button class="btn" id="lvReplayEnd">▶ Chapter ending</button>' : ''}</div>` : ''}
+    ${(open || (ch.soon && chOpen(n))) ? `<div class="btnrow"><button class="btn" id="lvReplay">▶ ${ch.soon ? 'Watch the opening' : 'Replay chapter intro'}</button>${open && ch.mid && ch.mid.length && ls[1] && lvStars(ls[1].id) ? '<button class="btn" id="lvReplayMid">▶ Mid-chapter scene</button>' : ''}${open && ch.outro && ch.outro.length && ls.length && lvStars(ls[ls.length-1].id) ? '<button class="btn" id="lvReplayEnd">▶ Chapter ending</button>' : ''}${open && ls.length && lvStars(ls[ls.length-1].id) ? '<button class="btn" id="lvReplayThx">▶ Thank-you scene</button>' : ''}</div>` : ''}
     ${ch.soon ? '' : `<label class="hint lv-opt"><input type="checkbox" id="lvNoIntro"${(lvLoad().opt || {}).noIntro ? ' checked' : ''}> Don't show level intros</label>`}</div>`);
   sheetCard.querySelector('#lvHome').onclick = showHome;
   sheetCard.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const c = LV_CH[b.dataset.ch - 1]; if (c.plus && !PLUS_ACCESS()) lvUnlockCard(c.n); else showStory(c.n); });
@@ -5701,6 +5970,7 @@ function showStory(n){
   const rp = sheetCard.querySelector('#lvReplay'); if (rp) rp.onclick = () => lvCutscene(ch, 'intro', () => showStory(n));
   const rm2 = sheetCard.querySelector('#lvReplayMid'); if (rm2) rm2.onclick = () => lvCutscene(ch, 'mid', () => showStory(n));
   const re2 = sheetCard.querySelector('#lvReplayEnd'); if (re2) re2.onclick = () => lvCutscene(ch, 'outro', () => showStory(n));
+  const rt2 = sheetCard.querySelector('#lvReplayThx'); if (rt2) rt2.onclick = () => lvThanks(ch, () => showStory(n));
   const ni = sheetCard.querySelector('#lvNoIntro'); if (ni) ni.onchange = () => { const S = lvLoad(); S.opt = S.opt || {}; S.opt.noIntro = ni.checked; lvSave(); };
   sheet.scrollTop = 0;
 }
@@ -5750,9 +6020,118 @@ function frame(ts){
   } catch (err) { if (!frame.warned) { frame.warned = true; console.error(err); } }
 }
 if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, tileXY: (x, y) => w2s(cam(), x + .5, y + .5), cam: () => cam(), step: n => { for (let i = 0; i < n; i++) viewStep(1/60); }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id) => newGame({kind:"classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
+if (window.__LL) window.__LL.lv = { CH: LV_CH, STORY: LV_STORY, play: id => lvPlay(lvById(id)), win: () => lvWin(), thanks: n => lvThanks(LV_CH[n-1], () => showStory(n)), cut: (n, w) => lvCutscene(LV_CH[n-1], w, () => showStory(n)), map: showStory, load: lvLoad, save: lvSave, byId: lvById, start: id => lvStart(lvById(id)), thx: (n, f) => lvThanks(LV_CH[n-1], f || (() => {})) };
 if (window.__LL) window.__LL.view = { go: (q, t, instant) => viewGo(q, t === undefined ? VW.tl1 : t, instant), VW, turn: dq => viewTurn(dq) };
 resize(); now = performance.now()/1000;
 window.claude?.hot?.snapshot?.(() => ({ save: serialize() }));
+
+// ===== TUTORIAL ISLAND (self-contained block; hooks: showHome/showMenu wrappers below, __LL.tut for tests) =====
+const TT_KEY = 'toytown.tut.v1';
+const TT_HIST = ['toytown.v1', 'toytown.classic.v1', 'toytown.save', 'toytown.classic.save', 'toytown.story.v1'];
+const ttRead = () => { try { return JSON.parse(localStorage.getItem(TT_KEY)) || {}; } catch (e) { return {}; } };
+const ttWrite = o => { try { localStorage.setItem(TT_KEY, JSON.stringify(Object.assign(ttRead(), o))); } catch (e) {} };
+const TT_FIRST = (() => { try { return !TT_HIST.some(k => localStorage.getItem(k) != null) && !ttRead().done && !ttRead().skip; } catch (e) { return false; } })();
+const TT_DEF = {id:'tut', puz:true, name:'Tutorial Island', who:'pip', cols:[0], roads:10, bridges:1, lightsN:1, goal:{n:99999}, hint:'', bonus:[],
+  map:LM(12,10,[['~',9,0,2,10],['A',1,1],['#',1,4,4,1],['#',4,5,1,4],...H_('a',[[6,3],[11,3]])])};
+const ttT = (x, y) => { const c = G.city; return (c.oy + y) * W + c.ox + x; };
+const ttXY = (x, y) => w2s(cam(), G.city.ox + x + .5, G.city.oy + y + .5);
+function ttReach(a, b){ const A = ttT(...a), B = ttT(...b); if (!G.adj.has(A)) return false; const seen = new Set([A]), q = [A]; while (q.length) { const i = q.pop(); if (i === B) return true; for (const j of (G.adj.get(i) || [])) if (!seen.has(j)) { seen.add(j); q.push(j); } } return false; }
+const TT_STEPS = [
+  {say:"Hi, I'm Mayor Pip! Drag a road from this house to the pizza shop \u{1F355}", path:[[6,3],[6,4],[5,4],[4,4]], ring:[[6,3],[4,4]], done:() => G.occ[ttT(6,4)] === 1 && ttReach([4,4],[6,4])},
+  {say:'Nice! Cars deliver what houses want. Watch 2 deliveries.', init:() => { TT.base = G.score; }, prog:() => Math.min(2, G.score - TT.base) + '/2', done:() => G.score - TT.base >= 2},
+  {say:'Turn the town! Tap the ⟲ ⟳ buttons, or twist with two fingers.', init:() => { TT.q = VW.th1; }, el:'#compass', done:() => Math.abs(VW.th1 - TT.q) > 0.6},
+  {say:'A stream! Drag a road across the water to the far house. It builds a bridge \u{1F309}', path:[[11,3],[11,4],[10,4],[9,4],[8,4],[7,4],[6,4]], ring:[[11,3],[6,4]], done:() => ttReach([4,4],[11,4])},
+  {say:'Traffic jam! Tap the \u{1F6A6} tool, then tap the glowing junction.', ring:[[4,4]], el:'[data-tool=light]', init:() => ttJam(), done:() => G.lights.has(ttT(4,4))},
+  {say:"You're ready! Go build a happy town \u{1F389}", final:true}
+];
+let TT = null;
+function ttJam(){ for (const [x, y] of [[3,7],[5,7]]) { const i = ttT(x, y); if (G.occ[i]) continue; const hs = {i, color:0, idle:4, born:now, face:pickFace(i, 0)}; G.houses.push(hs); G.houseAt.set(i, hs); G.occ[i] = 2; autoLink(i); } G.lvl.cap = G.houses.length; }
+const ttCss = document.createElement('style'); ttCss.textContent = `
+#ttTut{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:30;width:min(94vw,600px);box-sizing:border-box;background:var(--panel);border:2px solid var(--accent);border-radius:20px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px}
+#ttTut .lv-talk{margin:0}#ttTut .lv-tx{font-size:21px!important;line-height:1.3!important}#ttTut .lv-bub b{font-size:15px}
+#ttTut .ttr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#ttTut .ttr .btn{font-size:16px;padding:8px 14px}#ttTut .ttdots{display:flex;gap:6px;flex:1;min-width:90px}
+#ttTut .ttdots i{flex:1;height:8px;border-radius:5px;background:var(--land);max-width:34px}#ttTut .ttdots i.on{background:var(--accent)}#ttTut .ttp{font:700 20px var(--display);color:var(--accent)}
+.ttring{position:fixed;z-index:29;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:5px solid var(--accent);pointer-events:none;animation:ttPulse 1s ease-in-out infinite;box-shadow:0 0 0 3px #fff8}
+@keyframes ttPulse{0%,100%{transform:scale(.8);opacity:1}50%{transform:scale(1.25);opacity:.55}}
+#ttFinger{position:fixed;z-index:31;font-size:44px;line-height:1;margin:-8px 0 0 -14px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.tt-glow{outline:5px solid var(--accent)!important;outline-offset:3px;animation:ttGlow 1s ease-in-out infinite;border-radius:14px}
+@keyframes ttGlow{50%{outline-color:transparent}}
+body.tt-on #lvBar,body.tt-on #hint{display:none!important}
+#ttConf{position:fixed;inset:0;z-index:40;pointer-events:none}
+.tt-card{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:var(--accent);color:var(--accent-ink);border:0;text-align:left}
+.tt-card h2{margin:0;font-size:26px}.tt-card p{margin:0;font-size:18px}.tt-card .btnrow .btn{font-size:20px;padding:12px 20px}
+.tt-sug{outline:4px solid var(--accent);animation:ttGlow 1.2s ease-in-out infinite}.tt-sug::after{content:"Start here";position:absolute;top:8px;right:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:3px 10px}
+.tt-sug{position:relative}`;
+document.head.appendChild(ttCss);
+const ttEl = (id, cls) => { let e = document.getElementById(id); if (!e) { e = document.createElement('div'); e.id = id; if (cls) e.className = cls; document.body.appendChild(e); } return e; };
+function ttSay(text){
+  const card = ttEl('ttTut'); try { vxHush(); } catch (e) {}
+  let sp = card.querySelector('.ttsp'); if (sp) sp.remove();
+  sp = document.createElement('div'); sp.className = 'ttsp'; sp.innerHTML = lvSpeech([['pip', text]]); card.prepend(sp);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { sp.querySelector('.lv-tx').textContent = text; try { vxSpeak(text, 'pip'); } catch (e) {} } else lvTalk(sp);
+}
+function ttCard(){
+  const card = ttEl('ttTut'), S = TT_STEPS[TT.i];
+  card.innerHTML = `<div class="ttr"><div class="ttdots">${TT_STEPS.map((_, k) => `<i class="${k <= TT.i ? 'on' : ''}"></i>`).join('')}</div><span class="ttp" id="ttProg"></span></div>
+   <div class="ttr"><button class="btn" id="ttRead" aria-pressed="${!!SET.readAloud}">\u{1F50A} Read aloud: ${SET.readAloud ? 'on' : 'off'}</button><button class="btn" id="ttSkip">${S.final ? 'Go home' : 'Skip tutorial'}</button></div>`;
+  card.setAttribute('role', 'region'); card.setAttribute('aria-live', 'polite'); card.setAttribute('aria-label', 'Tutorial, step ' + (TT.i + 1) + ' of ' + TT_STEPS.length);
+  card.querySelector('#ttSkip').onclick = () => ttExit(!!S.final);
+  card.querySelector('#ttRead').onclick = () => { SET.readAloud = !SET.readAloud; saveSet(); if (!SET.readAloud) vxHush(); ttCard(); ttSay(S.say); };
+  ttSay(S.say);
+}
+function ttGo(i){
+  TT.i = i; const S = TT_STEPS[i]; document.querySelectorAll('.ttring').forEach(e => e.remove()); document.querySelectorAll('.tt-glow').forEach(e => e.classList.remove('tt-glow'));
+  TT.rings = []; if (S.ring) for (const r of S.ring) { const e = document.createElement('div'); e.className = 'ttring'; document.body.appendChild(e); TT.rings.push([e, r]); }
+  if (S.el) { const e = document.querySelector(S.el); if (e) e.classList.add('tt-glow'); }
+  if (S.init) S.init(); ttCard(); if (S.final) ttConfetti(); try { sfx(S.final ? 'win' : 'pick'); } catch (e) {}
+}
+function ttConfetti(){
+  let c = document.getElementById('ttConf'); if (!c) { c = document.createElement('canvas'); c.id = 'ttConf'; document.body.appendChild(c); } const x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; const ps = Array.from({length:140}, () => ({x:Math.random()*c.width, y:-20-Math.random()*c.height*.5, vy:2+Math.random()*4, vx:-1.5+Math.random()*3, r:5+Math.random()*6, c:`hsl(${Math.random()*360},85%,60%)`, a:Math.random()*6}));
+  let n = 0; (function f(){ if (!document.getElementById('ttConf')) return; x.clearRect(0, 0, c.width, c.height); for (const p of ps) { p.x += p.vx; p.y += p.vy; p.a += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); } if (++n < 220) requestAnimationFrame(f); else c.remove(); })();
+}
+function ttOverlay(){
+  if (!TT) return; if (!G || !G.lvl || G.lvl.def.id !== 'tut') { ttCleanup(); return; }
+  const S = TT_STEPS[TT.i]; requestAnimationFrame(ttOverlay);
+  for (const [e, r] of TT.rings) { const [x, y] = ttXY(...r); e.style.left = x + 'px'; e.style.top = y + 'px'; }
+  let f = document.getElementById('ttFinger');
+  if (S.path) { if (!f) { f = document.createElement('div'); f.id = 'ttFinger'; f.textContent = '\u{1F446}'; document.body.appendChild(f); }
+    const P = S.path.map(p => ttXY(...p)), t = ((performance.now() / 2600) % 1.35), u = Math.min(1, t) * (P.length - 1), k = Math.min(P.length - 2, Math.floor(u)), a = P[k], b = P[k + 1], q = u - k;
+    f.style.left = (a[0] + (b[0] - a[0]) * q) + 'px'; f.style.top = (a[1] + (b[1] - a[1]) * q + 14) + 'px'; f.style.opacity = t > 1 ? Math.max(0, 1 - (t - 1) * 3) : 1; }
+  else if (f) f.remove();
+}
+function ttTick(){
+  if (!TT) return; if (!G || !G.lvl || G.lvl.def.id !== 'tut') return;
+  G.hap = Math.max(G.hap, 70); const S = TT_STEPS[TT.i]; const p = document.getElementById('ttProg'); if (p) p.textContent = S.prog ? S.prog() : '';
+  if (!S.final && S.done && S.done()) ttGo(TT.i + 1);
+}
+setInterval(() => { try { ttTick(); } catch (e) { console.error(e); } }, 150);
+function ttCleanup(){ TT = null; document.body.classList.remove('tt-on'); for (const id of ['ttTut', 'ttFinger', 'ttConf']) { const e = document.getElementById(id); if (e) e.remove(); } document.querySelectorAll('.ttring').forEach(e => e.remove()); document.querySelectorAll('.tt-glow').forEach(e => e.classList.remove('tt-glow')); try { vxHush(); } catch (e) {} }
+function ttExit(done){ ttWrite(done ? {done:1} : {skip:1}); ttCleanup(); TT_SUG = !!done; showHome(); }
+let TT_SUG = false;
+function ttStart(){
+  try { vxHush(); } catch (e) {} closeSheet(); if (G && !G.over && !G.lvl) { try { saveGame(); } catch (e) {} }
+  lvStart(TT_DEF, true); G.modal = false; G.hap = 100; setSpeed(2); el('cityName').textContent = 'Tutorial Island'; el('cityMeta').textContent = 'A 1-minute lesson';
+  TT = {i:0, rings:[]}; document.body.classList.add('tt-on'); ttGo(0); requestAnimationFrame(ttOverlay);
+}
+document.addEventListener('keydown', e => { if (TT && e.key === 'Escape') ttExit(false); });
+const ttShowHome = showHome;
+showHome = function(){
+  if (TT) ttCleanup(); ttShowHome.apply(this, arguments);
+  const home = sheetCard.querySelector('.home'); if (!home) return;
+  const first = TT_FIRST && !ttRead().skip && !ttRead().done;
+  const box = document.createElement('div');
+  if (first) { box.className = 'tt-card'; box.innerHTML = `<h2>\u{1F393} New here? Learn in 1 minute</h2><p>Mayor Pip will show you how to build roads, bridges and traffic lights.</p><div class="btnrow"><button class="btn" id="ttGo" style="background:#fff;color:#222">Start the tutorial (1 min)</button><button class="btn" id="ttNo">Skip</button></div>`; home.insertBefore(box, home.firstChild); }
+  else { box.className = 'btnrow'; box.innerHTML = `<button class="btn" id="ttGo">\u{1F393} How to play (1 min)</button>`; const top = home.querySelector('.tt-top'); if (top) top.after(box); else home.prepend(box); }
+  box.querySelector('#ttGo').onclick = ttStart; const no = box.querySelector('#ttNo'); if (no) no.onclick = () => { ttWrite({skip:1}); box.remove(); };
+  if (TT_SUG) { TT_SUG = false; const s = sheetCard.querySelector('[data-lvmode=story]'); if (s) { s.classList.add('tt-sug'); s.scrollIntoView && s.scrollIntoView({block:'center'}); } }
+};
+const ttShowMenu = showMenu;
+showMenu = function(paused){
+  ttShowMenu.apply(this, arguments); const h = sheetCard.querySelector('.menu-head'); if (!h || sheetCard.querySelector('#ttHow')) return;
+  const b = document.createElement('div'); b.className = 'btnrow'; b.innerHTML = '<button class="btn" id="ttHow">\u{1F393} How to play (1 min)</button>'; h.after(b); b.querySelector('#ttHow').onclick = ttStart;
+};
+if (window.__LL) window.__LL.tut = { get S(){ return TT; }, start: ttStart, go: i => ttGo(i), skip: () => ttExit(false), finish: () => ttExit(true), steps: TT_STEPS, first: TT_FIRST, ttXY, ttT, def: TT_DEF };
+// ===== end TUTORIAL ISLAND =====
 
 // ---- Idea poll (one vote per device and per account; fixed options only) ----
 const POLL = {id:'next-2026-12', q:'Vote: what should we add next?', options:['Events mode (earthquakes, storms, repairs)','Daily streak + coin shop','Real parks, schools and clinics','Friend leaderboards + share your town','Build pop animations and confetti']};
@@ -5794,7 +6173,7 @@ function wirePoll(){
 
 
 // ---- What's new popup (shown only when MAJOR or MINOR changed) ----
-const WHATS_NEW = {"0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
+const WHATS_NEW = {"0.7.0": {"title": "Story grows to 10 chapters", "lines": ["Story chapters 4, 5 and 6 to play, with new friends Juno, Gus and Tess. Chapters 7 to 10 are coming soon.", "A thank-you cutscene at the end of every chapter, and a big finale with credits", "Upgrade skill tree: Roads, Traffic and Town branches", "Events mode: tornado, power outage, blizzard, heatwave, wildfire, sinkhole, meteors and a giant toy dino", "Prepare for disasters: sea wall, generator and snowplow depot", "Friend leaderboards, a Friend Cup and challenge buttons for friends", "The coin shop is resting for now. Your coins are still saved."]}, "0.6.0": {"title": "Events, a coin shop and a tutorial", "lines": ["Events mode: earthquakes, storms, floods, festivals and marathons. Earn coins and repair your town.", "Daily streak with coin rewards and streak freezes.", "Coin shop: car paint jobs and new board themes.", "Tutorial Island: learn the game in one minute with Mayor Pip.", "Challenge a friend and share a picture of your town."]}, "0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
 function showWhatsNew(){
   let last = null; const cur = String(APP_VERSION).replace(/^v/, '');
   try { last = localStorage.getItem('toytown.seenVer'); } catch (e) {}
@@ -5817,6 +6196,173 @@ function showWhatsNew(){
   back.querySelector('#wnOk').onclick = close; back.querySelector('#wnOk').focus();
 }
 
+/* ===== TT-DAILY: daily streak + coin shop (self-contained block; hooks: showHome wrapper, saveGame/gameOver runTick, drawVehicle/drawVehicle3 roof, board picker lock) ===== */
+// Friend Cup: your rank among friends on this week's daily challenges (needs Online + friends; hidden otherwise)
+function friendCupCard(home, tries) {
+  const O = window.LLOnline; if (!O || !O.friendCup) { if ((tries | 0) < 6) setTimeout(() => { if (document.body.contains(home)) friendCupCard(home, (tries | 0) + 1); }, 800); return; }
+  const lv = home.querySelector('.lv-modes'); if (!lv) return;
+  let busy = false;
+  const go = () => { if (busy || !O.user() || home.querySelector('#ttFcup') || !document.body.contains(lv)) return; busy = true;
+    O.friendCup().then(r => { busy = false; if (!r || r.total < 2 || !document.body.contains(lv) || home.querySelector('#ttFcup')) return;
+      lv.insertAdjacentHTML('afterend', `<div class="modes" id="ttFcup"><div class="mode" role="status" style="cursor:default"><span class="mode-body"><span class="mode-row"><span class="mode-title">🏆 Friend Cup</span><span class="tag">This week</span></span><span class="mode-desc">${r.pts > 0 ? 'You are <b>#' + r.rank + '</b> of ' + r.total + ' friends on the daily challenge, with ' + r.pts + ' points.' : 'Play today\'s daily challenge to join the Friend Cup.'}</span></span></div></div>`); }).catch(() => { busy = false; }); };
+  go(); try { if (O.onChange) O.onChange(go); } catch (e) {} if (!O.user() && (tries | 0) < 6) setTimeout(() => { if (document.body.contains(home)) friendCupCard(home, (tries | 0) + 1); }, 800);
+}
+const SHOP_ON = false; // coin shop is switched off for now: coins keep counting quietly, nothing is locked or shown
+const TTS = (() => {
+  const K_STREAK = 'toytown.streak', K_COINS = 'toytown.coins', K_SHOP = 'toytown.shop';
+  const DAY_CAP = 200, MAX_FREEZES = 2, MILES = [3, 7, 14, 30];
+  const rd = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+  const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const pad = n => String(n).padStart(2, '0');
+  const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const todayKey = () => keyOf(new Date());
+  const dnum = k => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(k || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5 : NaN; };
+  const back = (k, n) => new Date((dnum(k) - n) * 864e5).toISOString().slice(0, 10);
+  const int = (v, lo, hi, d) => { v = Math.floor(+v); return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; };
+  const dateList = a => (Array.isArray(a) ? a : []).filter(x => isFinite(dnum(x))).slice(-60);
+
+  // ---- catalog (cosmetic only; no real money anywhere) ----
+  const PAINTS = [ // roof/cabin colour of every car; body colours stay as they are so destinations stay readable
+    {id: 'classic', name: 'Classic', col: null, price: 0},
+    {id: 'cherry', name: 'Cherry', col: '#c8323c', price: 30}, {id: 'mint', name: 'Mint', col: '#58c9a0', price: 30},
+    {id: 'grape', name: 'Grape', col: '#7a4fc9', price: 40}, {id: 'sunny', name: 'Sunny', col: '#ffd23f', price: 40},
+    {id: 'midnight', name: 'Midnight', col: '#1f2a44', price: 60},
+    {id: 'sprinkle', name: 'Sprinkles', col: '#ff8fc7', bonus: 3}, {id: 'aurora', name: 'Aurora', col: '#3ee0c8', bonus: 7},
+    {id: 'goldroof', name: 'Golden', col: '#e0b030', bonus: 14}, {id: 'rainbow', name: 'Rainbow', col: 'rainbow', bonus: 30}];
+  const BOARDS_SHOP = [{id: 'ocean', price: 150}, {id: 'neon', price: 200}]; // everything else stays free
+  const DECOR = [{id: 'fountain', name: 'Fountain', icon: '⛲'}, {id: 'flowerbed', name: 'Flower bed', icon: '\u{1F337}'}];
+  const paintById = id => PAINTS.find(p => p.id === id);
+  const boardLocked = id => SHOP_ON && BOARDS_SHOP.some(b => b.id === id);
+
+  // ---- state ----
+  let S, W, SH, pendingMsg = null;
+  function loadAll() {
+    const s = rd(K_STREAK);
+    S = {last: isFinite(dnum(s.last)) ? s.last : '', n: int(s.n, 0, 99999, 0), best: int(s.best, 0, 99999, 0), freezes: int(s.freezes, 0, MAX_FREEZES, 0), granted: int(s.granted, 0, 9999, 0), days: dateList(s.days), frozen: dateList(s.frozen), rewardDay: isFinite(dnum(s.rewardDay)) ? s.rewardDay : '', rewardCoins: int(s.rewardCoins, 0, 999, 0)};
+    const w = rd(K_COINS);
+    W = {bal: int(w.bal, 0, 9999999, 0), day: isFinite(dnum(w.day)) ? w.day : '', earned: int(w.earned, 0, 99999, 0)};
+    const h = rd(K_SHOP);
+    SH = {owned: (Array.isArray(h.owned) ? h.owned : []).filter(x => typeof x === 'string' && x.length < 24).slice(0, 80), paint: typeof h.paint === 'string' ? h.paint : 'classic'};
+    if (!SH.owned.includes('classic')) SH.owned.push('classic');
+    if (!SH.owned.includes(SH.paint)) SH.paint = 'classic';
+  }
+  const saveS = () => wr(K_STREAK, S), saveW = () => wr(K_COINS, W), saveSH = () => wr(K_SHOP, SH);
+  const owns = id => SH.owned.includes(id);
+  const give = id => { if (!owns(id)) { SH.owned.push(id); saveSH(); return true; } return false; };
+
+  function earn(n, kind) { // kind 'run' is capped per day; the daily reward is not
+    const t = todayKey(); if (W.day !== t) { W.day = t; W.earned = 0; }
+    if (kind === 'run') n = Math.max(0, Math.min(n, DAY_CAP - W.earned));
+    if (n <= 0) return 0;
+    if (kind === 'run') W.earned += n;
+    W.bal = Math.min(9999999, W.bal + n); saveW(); refreshWallet(); return n;
+  }
+  function spend(n) { if (W.bal < n) return false; W.bal -= n; saveW(); refreshWallet(); return true; }
+
+  // ---- daily streak ----
+  function advance() {
+    const t = todayKey(), gap = S.last ? dnum(t) - dnum(S.last) : NaN; let msg = '';
+    if (S.last && gap <= 0) return; // same day (or clock moved back): nothing changes
+    if (S.last && gap === 1) S.n++;
+    else if (S.last && gap === 2 && S.freezes > 0) { S.freezes--; S.frozen.push(back(t, 1)); S.n++; msg = 'A streak freeze saved your streak! '; }
+    else { S.n = 1; S.granted = 0; }
+    S.last = t; S.days.push(t); S.days = S.days.slice(-60); S.frozen = S.frozen.slice(-60); S.best = Math.max(S.best, S.n);
+    const fz = Math.floor(S.n / 7); if (fz > S.granted) { S.freezes = Math.min(MAX_FREEZES, S.freezes + (fz - S.granted)); S.granted = fz; msg += 'You earned a streak freeze. '; }
+    const coins = 5 + Math.min(S.n, 10); S.rewardDay = t; S.rewardCoins = coins; saveS(); earn(coins, 'daily');
+    const got = []; for (const p of PAINTS) if (p.bonus && S.n >= p.bonus && give(p.id)) got.push(p.name + ' paint');
+    pendingMsg = '\u{1F525} Day ' + S.n + '! ' + msg + '+' + coins + ' coins' + (got.length ? ' and a new ' + got.join(', ') : '') + '.';
+  }
+  // TODO(server): 100-day streak -> free Toytown Plus unlock. Must be verified server-side (signed claim checked by the backend);
+  // never unlock Plus from this localStorage streak alone. Intentionally not implemented here.
+
+  // ---- delivery coins: 1 per 10 deliveries per run, tracked per game object; called from saveGame() and gameOver() ----
+  function runTick(g) {
+    if (!g) return; const k = Math.floor((g.score | 0) / 10);
+    if (g._ttp === undefined) { g._ttp = k; return; } // first sight (new or restored game): never pay for old progress
+    if (k > g._ttp) { earn(k - g._ttp, 'run'); g._ttp = k; }
+  }
+
+  // ---- cosmetics API used by the renderer ----
+  const hex = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12, c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return pad(Math.round(255 * c).toString(16)); }; return '#' + f(0) + f(8) + f(4); };
+  function roof() { if (!SHOP_ON) return null; const p = paintById(SH.paint); if (!p || !p.col) return null; return p.col === 'rainbow' ? hex((performance.now() / 20) % 360, .75, .6) : p.col; }
+  const lockMark = id => boardLocked(id) && !owns('b:' + id) ? ' \u{1F512}' : '';
+  const lockedBoard = id => boardLocked(id) && !owns('b:' + id);
+
+  // ---- UI ----
+  const css = document.createElement('style');
+  css.textContent = `.tts-bar{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.tts-pill{font:inherit;font-weight:700;padding:6px 12px;border-radius:999px;border:2px solid var(--tt-line,var(--panel-line));background:var(--tt-btn,var(--land));color:var(--tt-ink,var(--ink));box-shadow:0 3px 0 var(--tt-edge,transparent)}
+.tts-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.tts-item{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:10px;border-radius:16px;border:2.5px solid var(--tt-line,var(--panel-line));background:var(--tt-btn,var(--land));color:var(--tt-ink,var(--ink));font:inherit;font-weight:600;box-shadow:0 4px 0 var(--tt-edge,transparent)}.tts-item.on{border-color:var(--tt-leaf-d,var(--accent))}.tts-item[disabled]{opacity:.6}
+.tts-car{width:56px;height:30px;border-radius:9px;position:relative;background:#e5484d}.tts-car i{position:absolute;left:14px;top:5px;width:24px;height:20px;border-radius:5px}
+.tts-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.tts-cal div{padding:6px 0;border-radius:10px;background:var(--tt-btn,var(--land));border:2px solid transparent;font-size:15px}.tts-cal small{display:block;font-size:10px;opacity:.7}.tts-cal .today{border-color:var(--tt-leaf-d,var(--accent))}`;
+  document.head.appendChild(css);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const bar = () => `<div class="tts-bar" id="ttsBar"><button class="tts-pill" id="ttsStreak" type="button" aria-label="Daily streak ${S.n} days. Open calendar">\u{1F525} ${S.n}</button>${SHOP_ON ? `<span class="tts-pill" id="ttsCoins" role="status" aria-label="${W.bal} coins">\u{1FA99} ${W.bal}</span>` : ''}</div>`;
+  function refreshWallet() { const c = document.getElementById('ttsCoins'); if (c) { c.textContent = '\u{1FA99} ' + W.bal; c.setAttribute('aria-label', W.bal + ' coins'); } const k = document.getElementById('ttsShopCoins'); if (k) k.textContent = '\u{1FA99} ' + W.bal; }
+  const swatch = p => `<div class="tts-car" aria-hidden="true"><i style="background:${p.col === 'rainbow' ? 'linear-gradient(90deg,#e5484d,#eea300,#2fa36b,#3e7bfa,#8e5cd9)' : p.col || '#a33a3f'}"></i></div>`;
+
+  function openCalendar() {
+    const t = todayKey(); let cells = '';
+    for (let i = 13; i >= 0; i--) { const k = back(t, i), wd = 'SMTWTFS'[new Date(dnum(k) * 864e5).getUTCDay()]; const st = S.days.includes(k) ? '✅' : S.frozen.includes(k) ? '\u{1F9CA}' : '·'; cells += `<div class="${i === 0 ? 'today' : ''}" title="${k}"><small>${wd}</small>${st}</div>`; }
+    const track = MILES.map(m => { const p = PAINTS.find(x => x.bonus === m); return `<li>${S.n >= m || owns(p.id) ? '✅' : '\u{1F381}'} Day ${m}: <b>${esc(p.name)}</b> car paint${SHOP_ON ? '' : ' (soon)'}</li>`; }).join('');
+    const nextFz = (Math.floor(S.n / 7) + 1) * 7;
+    showSheet(`<div class="stack"><div class="menu-head"><button class="btn" id="ttsBack">← Home</button><div><div class="small">Daily streak</div><h2>\u{1F525} ${S.n} day${S.n === 1 ? '' : 's'}</h2></div></div>
+      <div class="tts-cal" aria-label="Last 14 days">${cells}</div><p class="hint">✅ visited · \u{1F9CA} saved by a freeze. Best streak: ${S.best}.</p>
+      <div class="small">Rewards</div>${SHOP_ON ? `<p>Today's coins: <b>${S.rewardDay === t ? S.rewardCoins : 5 + Math.min(S.n, 10)} \u{1FA99}</b>. Tomorrow: <b>${5 + Math.min(S.n + 1, 10)} \u{1FA99}</b> (5 + streak, up to 15).</p>` : ''}<ul style="margin:0 0 0 18px;padding:0">${track}</ul>
+      <p>\u{1F9CA} Streak freezes: <b>${S.freezes}</b> (you earn one every 7 days, up to ${MAX_FREEZES}). One is used on its own if you miss a single day.</p><p class="hint">Next freeze at day ${nextFz}.</p>
+      ${SHOP_ON ? '<div class="btnrow"><button class="btn primary" id="ttsToShop">\u{1FA99} Shop</button></div>' : ''}</div>`);
+    sheetCard.querySelector('#ttsBack').onclick = showHome; { const sb = sheetCard.querySelector('#ttsToShop'); if (sb) sb.onclick = () => openShop(); }
+  }
+
+  let tab = 'paint', confirmId = null, note = '';
+  function openShop(t) {
+    if (!SHOP_ON) { showHome(); return; }
+    if (t) tab = t; const items = [];
+    const card = (id, icon, name, sub, state, disabled) => `<button class="tts-item${state === 'Equipped' ? ' on' : ''}" data-id="${id}"${disabled ? ' disabled' : ''}>${icon}<span>${esc(name)}</span><span class="hint">${sub}</span></button>`;
+    if (tab === 'paint') for (const p of PAINTS) { const own = owns(p.id), eq = SH.paint === p.id; items.push(card(p.id, swatch(p), p.name, eq ? 'Equipped' : own ? 'Owned · tap to use' : p.bonus ? 'Streak day ' + p.bonus : p.price + ' \u{1FA99}', eq ? 'Equipped' : '', !own && !!p.bonus)); }
+    if (tab === 'boards') for (const b of BOARDS_SHOP) { const own = owns('b:' + b.id), eq = SET.board === b.id; items.push(card('b:' + b.id, `<canvas width="96" height="64" data-prev="${b.id}" style="width:96px;height:64px;border-radius:8px"></canvas>`, BOARDS[b.id].name, eq ? 'Equipped' : own ? 'Owned · tap to use' : b.price + ' \u{1FA99}', eq ? 'Equipped' : '', false)); }
+    if (tab === 'decor') for (const d of DECOR) items.push(card('d:' + d.id, `<div style="font-size:34px">${d.icon}</div>`, d.name, 'Coming soon', '', true));
+    let conf = '';
+    if (confirmId) { const nm = confirmId.startsWith('b:') ? BOARDS[confirmId.slice(2)].name + ' board' : paintById(confirmId).name + ' car paint', pr = confirmId.startsWith('b:') ? BOARDS_SHOP.find(b => 'b:' + b.id === confirmId).price : paintById(confirmId).price;
+      conf = `<div class="stack" role="alertdialog" aria-label="Confirm purchase" style="padding:12px;border-radius:14px;border:2.5px dashed var(--tt-line,var(--panel-line))"><p style="margin:0">Buy <b>${esc(nm)}</b> for <b>${pr} \u{1FA99}</b>?${W.bal < pr ? ' You need ' + (pr - W.bal) + ' more coins. Keep playing and visiting each day to earn them.' : ''}</p><div class="btnrow"><button class="btn primary" id="ttsYes"${W.bal < pr ? ' disabled' : ''}>Buy</button><button class="btn" id="ttsNo">Cancel</button></div></div>`; }
+    showSheet(`<div class="stack"><div class="menu-head"><button class="btn" id="ttsBack">← Home</button><div><div class="small">Toytown Shop</div><h2>Shop</h2></div><span class="tts-pill" id="ttsShopCoins" style="margin-left:auto">\u{1FA99} ${W.bal}</span></div>
+      <p class="hint" style="margin:0">Fun extras only. They never change how the game plays. Earn coins by visiting each day and delivering.</p>
+      <div class="btnrow">${[['paint', 'Car paint'], ['boards', 'Boards'], ['decor', 'Decorations']].map(([k, l]) => `<button class="btn${tab === k ? ' primary' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+      ${tab === 'paint' ? '<p class="hint" style="margin:0">Paints colour the roof of every car. Car body colours stay the same so you can still match them.</p>' : ''}${conf}${note ? `<p role="status" style="margin:0"><b>${esc(note)}</b></p>` : ''}<div class="tts-items">${items.join('')}</div></div>`);
+    note = '';
+    sheetCard.querySelector('#ttsBack').onclick = () => { confirmId = null; showHome(); };
+    sheetCard.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; confirmId = null; openShop(); });
+    sheetCard.querySelectorAll('canvas[data-prev]').forEach(c => { try { drawBoardPreview(c, c.dataset.prev); } catch (e) {} });
+    sheetCard.querySelectorAll('.tts-item[data-id]').forEach(b => b.onclick = () => {
+      const id = b.dataset.id;
+      if (!owns(id)) { confirmId = id; openShop(); return; }
+      if (id.startsWith('b:')) { SET.board = id.slice(2); saveSet(); try { THUMBS_CLEAR(); HSPR.clear(); HBLK.clear(); } catch (e) {} note = BOARDS[SET.board].name + ' board is on.'; }
+      else { SH.paint = id; saveSH(); note = paintById(id).name + ' paint is on.'; }
+      openShop(); });
+    const yes = sheetCard.querySelector('#ttsYes'), no = sheetCard.querySelector('#ttsNo');
+    if (no) no.onclick = () => { confirmId = null; openShop(); };
+    if (yes) yes.onclick = () => { const id = confirmId, isB = id.startsWith('b:'), pr = isB ? BOARDS_SHOP.find(b => 'b:' + b.id === id).price : paintById(id).price;
+      confirmId = null; if (spend(pr)) { give(id); if (isB) { SET.board = id.slice(2); saveSet(); try { THUMBS_CLEAR(); HSPR.clear(); HBLK.clear(); } catch (e) {} } else { SH.paint = id; saveSH(); } note = 'Bought and equipped!'; } else note = 'Not enough coins yet.'; openShop(); };
+  }
+
+  // ---- home screen decoration (wraps showHome) ----
+  function decorate() {
+    const home = sheetCard.querySelector('.home'); if (!home || home.querySelector('#ttsBar')) return;
+    home.insertAdjacentHTML('afterbegin', bar());
+    if (SHOP_ON) { const shopCard = lvCard('shop', 'Shop', 'Cosmetic', 'Spend your coins on car paint and board themes. Fun extras only, never needed to win.', ['Car paint jobs', 'Board themes', 'Daily streak rewards'], '\u{1FA99}', ['#ffe7a8', '#f4b860']).replace('data-lvmode="shop"', 'data-ttshop="1"');
+    const lv = home.querySelector('.lv-modes'); if (lv) lv.insertAdjacentHTML('afterend', `<div class="modes lv-modes">${shopCard}</div>`); home.querySelector('[data-ttshop]').onclick = () => openShop(); }
+    home.querySelector('#ttsStreak').onclick = openCalendar;
+    try { friendCupCard(home); } catch (e) {}
+    if (pendingMsg) { const m = pendingMsg; pendingMsg = null; setTimeout(() => toast(m, 4500), 300); }
+  }
+  const _home = showHome; showHome = function () { _home.apply(this, arguments); try { decorate(); } catch (e) {} };
+
+  // ---- init ----
+  loadAll();
+  try { if (boardLocked(SET.board) && !owns('b:' + SET.board)) { give('b:' + SET.board); } } catch (e) {} // players keep a theme they already use
+  advance();
+  return {roof, runTick, lockMark, lockedBoard, openShop, earn, state: () => ({S, W, SH})};
+})();
+
 const boot = data => {
   try { readChallenge(); } catch (e) { PEND_CH = null; }
   if (data && data.save && restore(data.save)) { if (!G.pending) { G.modal = false; setSpeed(0); toast('Game updated. Press play to keep going.', 3000); } }
@@ -5825,6 +6371,614 @@ const boot = data => {
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 setTimeout(() => { try { showWhatsNew(); } catch (e) {} }, 400);
 requestAnimationFrame(frame);
+/* ===== EVENTS MODE (self-contained block) =====
+   Nature strikes, you repair. Hooks into shared code (all one-liners): newWish / stepOutings skip damaged houses (h.dmg), update() calls evTick,
+   deliverDone calls evOnDeliver, render() calls evDraw, gameOver calls evGameOver, serialize skips G.ev, placeRoad refuses broken tiles, home card.
+   The sim uses only G.ev.rng (seeded); visuals may use the wall clock but never feed back into the sim. */
+const EV_TYPES = {
+  quake:    {name: 'Earthquake', icon: '⚠️', warn: 3, dur: 9,  w: 3, tier: 'free'},
+  storm:    {name: 'Storm',      icon: '⛈️', warn: 3, dur: 24, w: 3, tier: 'free'},
+  flood:    {name: 'Flood',      icon: '\u{1F30A}',    warn: 3, dur: 30, w: 2, tier: 'free'},
+  festival: {name: 'Festival',   icon: '\u{1F389}',    warn: 2, dur: 18, w: 2, tier: 'free'},
+  marathon: {name: 'Marathon',   icon: '\u{1F3C3}',    warn: 2, dur: 22, w: 2, tier: 'free'},
+  heatwave: {name: 'Heatwave',   icon: '\u{1F31E}',    warn: 2, dur: 20, w: 2, tier: 'free'},
+  sinkhole: {name: 'Sinkhole',   icon: '\u{1F573}\u{FE0F}', warn: 2, dur: 5, w: 2, tier: 'free'},
+  tornado:  {name: 'Tornado',    icon: '\u{1F32A}\u{FE0F}', warn: 5, dur: 10, w: 2, tier: 'plus'},
+  outage:   {name: 'Power outage', icon: '\u{1F50C}',  warn: 3, dur: 30, w: 2, tier: 'plus'},
+  blizzard: {name: 'Blizzard',   icon: '❄️', warn: 3, dur: 18, w: 2, tier: 'plus'},
+  wildfire: {name: 'Wildfire',   icon: '\u{1F525}',    warn: 3, dur: 16, w: 2, tier: 'plus'},
+  meteor:   {name: 'Meteor shower', icon: '☄️', warn: 3, dur: 20, w: 1, tier: 'plus', rare: true},
+  kaiju:    {name: 'Kaiju parade', icon: '\u{1F996}',   warn: 4, dur: 18, w: 1, tier: 'plus', rare: true}
+};
+const EV_PREP = {
+  wall:  {icon: '\u{1F9F1}', name: 'Sea wall', desc: 'Blocks the next flood.', cost: 10, tier: 'free'},
+  gen:   {icon: '\u{1F50B}', name: 'Backup generator', desc: 'Lights stay on in the next outage.', cost: 8, tier: 'plus'},
+  depot: {icon: '\u{1F69C}', name: 'Snowplow depot', desc: 'Blizzard roads clear twice as fast.', cost: 8, tier: 'plus'}
+};
+const EV_FIRE_COST = 5, EV_SNOW_COST = 2, EV_SINK_COST = 4;
+const EV_ROAD_COST = 3, EV_HOUSE_COST = 8, EV_REPAIR_T = 4, EV_START_COINS = 5, EV_FIRST = 45;
+const evReduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function evInit(cfg){
+  const seed = cfg.seed | 0;
+  const E = { seed, rng: mulberry32(seed ^ 0x3ee7a11), N: cfg.n || 6, started: 0, done: 0, coins: EV_START_COINS, spent: 0, bonus: 0, ages: [], repairs: 0,
+    brk: new Map(), pendBrk: [], reps: [], cur: null, last: null, banner: null, shakeUntil: 0, stormUntil: 0, stormFrom: 0, mar: null, fest: null, winAt: null, log: [], depot: null,
+    hist: [], snow: new Map(), fires: [], ash: [], hidT: new Set(), out: null, craters: [], stomps: [], prep: {wall: false, gen: false, depot: false}, wallTiles: [], wallHeld: 0, genUntil: 0, fx2: null };
+  E.next = EV_FIRST + Math.floor(E.rng() * 16);
+  return E;
+}
+const evAlive = () => !!(G && G.ev && !G.over);
+function evBanner(text, secs){ G.ev.banner = {text, until: G.time + (secs || 2.8)}; }
+function evBuzz(){ try { if (!evReduced() && SET.vib !== false && navigator.vibrate) navigator.vibrate([50, 30, 50, 30, 110]); } catch (e) {} }
+function evRoadOK(t){
+  if (G.occ[t] !== 1 || G.terrain[t] !== 0 || G.round.has(t) || G.roundFree.has(t) || G.lights.has(t) || G.pend.has(t) || G.closed.has(t)) return false;
+  if (G.bridgeEntry.has(t) || G.tunnelEntry.has(t) || G.ev.brk.has(t) || G.ev.snow.has(t) || G.ev.pendBrk.some(p => p.t === t)) return false;
+  const nb = G.adj.get(t); if (!nb || !nb.size) return false;
+  for (const m of nb) if (isMw(t, m) || isFerry(t, m) || isMetro(t, m) || G.round.has(m) || G.lights.has(m)) return false; // keep junction / signal logic untouched
+  return true;
+}
+const evRoadTiles = () => [...G.adj.keys()].filter(evRoadOK).sort((a, b) => a - b);
+// break a road tile through the normal removal path, so routing, cars and the graph stay consistent
+function evBreak(t, kind){
+  const E = G.ev; if (!evRoadOK(t)) return false;
+  E.pendBrk.push({t, kind, at: G.time}); return true;
+}
+function evDoBreak(t, kind){
+  const E = G.ev, nb = [...(G.adj.get(t) || [])], rt = G.rtype[t] || 0, r0 = G.roads;
+  removeRoad(t); G.roads = r0; G.undo.length = 0;                       // no free road tiles from the damage, and undo can't resurrect it
+  E.brk.set(t, {kind, t0: G.time, nb, rt, fix: false});
+  sfx('knock2');
+}
+function evHousesNear(x, y, k){
+  return G.houses.filter(h => !h.dmg && !h.carOn).map(h => [Math.hypot(ix(h.i) - x, iy(h.i) - y) + G.ev.rng() * 1.2, h]).sort((a, b) => a[0] - b[0]).slice(0, k).map(p => p[1]);
+}
+function evDamageHouse(h){
+  if (h.want != null) { const d = h.wd; if (d) { d.pins = Math.max(0, d.pins - 1); d.claimed = Math.min(d.claimed, d.pins); } h.want = null; h.wd = null; h.wishT = 0; }
+  h.dmg = {t0: G.time};
+}
+function evPick(){
+  const E = G.ev, hist = E.hist.slice(-3), ok = k => (EV_TYPES[k].tier === 'free' || PLUS_ACCESS()) && (k !== 'outage' || G.lights.size > 0);
+  let kinds = Object.keys(EV_TYPES).filter(k => ok(k) && !hist.includes(k));          // mix: no repeat of the last three
+  if (!kinds.length) kinds = Object.keys(EV_TYPES).filter(k => ok(k) && k !== E.last);
+  const tot = kinds.reduce((s, k) => s + EV_TYPES[k].w, 0);
+  let r = E.rng() * tot; for (const k of kinds) { r -= EV_TYPES[k].w; if (r < 0) return k; } return kinds[0];
+}
+function evStartEvent(type){
+  const E = G.ev, T = EV_TYPES[type]; if (!T || E.cur) return false;
+  if (type === 'flood' && !evFloodCands().length) type = 'storm';
+  const t = EV_TYPES[type]; E.started++; E.last = type; E.hist.push(type);
+  E.cur = {type, t0: G.time, fireAt: G.time + t.warn, end: G.time + t.warn + t.dur, fired: false, n: E.started};
+  E.next = G.time + 60 + Math.floor(E.rng() * 31);
+  const msg = {quake: '⚠️ Earthquake!', storm: '⛈️ Storm coming!', flood: '\u{1F30A} Flood warning!', festival: '\u{1F389} Festival in town!', marathon: '\u{1F3C3} Marathon! Roads will close', tornado: '\u{1F32A}\u{FE0F} Tornado! Look at the arrow', outage: '\u{1F50C} Lights are flickering…', blizzard: '❄️ Blizzard coming!', heatwave: '\u{1F31E} Heatwave! Everyone wants ice cream', wildfire: '\u{1F525} Smoke near the houses!', sinkhole: '\u{1F573}\u{FE0F} The ground is wobbling…', meteor: '☄️ Shooting stars! Watch the sky', kaiju: '\u{1F996} A giant toy dino is coming!'}[type];
+  evBanner(msg, t.warn + 0.4); sfx('warn');
+  if (type === 'quake') { E.shakeUntil = G.time + t.warn + 1; evBuzz(); }
+  if (type === 'storm') { E.stormFrom = G.time; E.stormUntil = G.time + t.warn + t.dur; }
+  E.log.push([Math.round(G.time), type]);
+  evPrepare(type, E.cur);
+  return true;
+}
+function evFloodCands(){
+  return [...G.adj.keys()].filter(i => G.occ[i] === 1 && G.terrain[i] === 0 && !G.closed.has(i) && !G.ev.brk.has(i) && neighbors4(i).some(n => G.terrain[n] === 1)).sort((a, b) => a - b);
+}
+function evFire(){
+  const E = G.ev, c = E.cur, R = E.rng; c.fired = true;
+  if (c.type === 'quake') {
+    const tiles = evRoadTiles(); E.shakeUntil = G.time + 1.2; evBuzz();
+    if (tiles.length) {
+      const ep = tiles[Math.floor(R() * tiles.length)], ex = ix(ep), ey = iy(ep), k = 3 + Math.floor(R() * 4);
+      const near = tiles.map(t => [Math.hypot(ix(t) - ex, iy(t) - ey) + R() * 1.5, t]).sort((a, b) => a[0] - b[0]).slice(0, k);
+      for (const [, t] of near) evBreak(t, 'crack');
+      const hs = evHousesNear(ex, ey, 1 + Math.floor(R() * 2)); for (const h of hs) evDamageHouse(h);
+      c.ep = ep; c.nHouses = hs.length;
+    }
+    evBanner('Cracked roads! Tap a cone to repair.', 3.2);
+  } else if (c.type === 'storm') {
+    const tiles = evRoadTiles(), k = 2 + Math.floor(R() * 3), pick = [];
+    while (pick.length < k && tiles.length) pick.push(tiles.splice(Math.floor(R() * tiles.length), 1)[0]);
+    for (const t of pick) evBreak(t, 'tree');
+    evBanner('Trees fell on the roads. Tap to clear.', 3.2);
+  } else if (c.type === 'flood') {
+    const cands = evFloodCands(), a = cands[Math.floor(R() * cands.length)], k = 3 + Math.floor(R() * 3);
+    const set = cands.map(t => [Math.hypot(ix(t) - ix(a), iy(t) - iy(a)) + R() * 0.8, t]).sort((p, q) => p[0] - q[0]).slice(0, k);
+    const secs = 20 + Math.floor(R() * 11); G.flooded = G.flooded || new Set();
+    if (E.prep.wall) { E.prep.wall = false; E.wallTiles = []; E.wallHeld = G.time + 5; c.end = G.time + 3; sfx('chime2'); evBanner('\u{1F9F1} The sea wall held! No flood.', 3.2); return; }
+    for (const [, t] of set) { G.closed.set(t, G.time + secs); G.flooded.add(t); }
+    graphChanged(); c.end = G.time + secs + 0.5; sfx('flood'); evBanner('Low roads are under water for a bit.', 3.2);
+  } else if (c.type === 'festival') {
+    const ds = G.dests.filter(d => d.color >= 0); if (ds.length) { const d = ds[Math.floor(R() * ds.length)]; E.fest = {d, left: 7 + Math.floor(R() * 3), t: 0}; }
+    evBanner('Everyone is heading to the festival!', 3);
+  } else if (c.type === 'marathon') {
+    const tiles = evRoadTiles(); if (tiles.length) {
+      let cur = tiles[Math.floor(R() * tiles.length)]; const route = [cur], seen = new Set(route);
+      for (let s = 0; s < 40 && route.length < 9; s++) {
+        const nx = [...(G.adj.get(cur) || [])].filter(n => !seen.has(n) && G.occ[n] === 1 && G.terrain[n] === 0 && !G.closed.has(n) && !G.ev.brk.has(n) && !isMw(cur, n)).sort((a, b) => a - b);
+        if (!nx.length) break; cur = nx[Math.floor(R() * nx.length)]; route.push(cur); seen.add(cur);
+      }
+      for (const t of route) G.closed.set(t, G.time + 20); graphChanged(); E.mar = {route, t0: G.time};
+    }
+    c.end = G.time + 20.5; evBanner('Marathon! Those roads are closed for 20 s.', 3);
+  } else evFire2(c);
+}
+
+/* ---- new events: tornado, outage, blizzard, heatwave, wildfire, sinkhole, meteor, kaiju ---- */
+function evLine(R){
+  const rt = evRoadTiles(), r = G.rect; let cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  if (rt.length) { const t = rt[Math.floor(R() * rt.length)]; cx = ix(t) + .5; cy = iy(t) + .5; }
+  const horiz = R() < .5, rev = R() < .5, ph = 1 + R() * 1.5; let ax, ay, bx, by;
+  if (horiz) { ax = r.x - 1.5; bx = r.x + r.w + 1.5; ay = by = cy; } else { ay = r.y - 1.5; by = r.y + r.h + 1.5; ax = bx = cx; }
+  if (rev) { [ax, bx] = [bx, ax]; [ay, by] = [by, ay]; }
+  const len = Math.hypot(bx - ax, by - ay), L = {ax, ay, bx, by, len, ph, pts: []}, wob = L.wob = 0;
+  return L;
+}
+function evLinePos(L, u, amp){
+  const dx = (L.bx - L.ax) / L.len, dy = (L.by - L.ay) / L.len, w = (amp || 0) * Math.sin(u * Math.PI * 2 * L.ph);
+  return [L.ax + (L.bx - L.ax) * u - dy * w, L.ay + (L.by - L.ay) * u + dx * w];
+}
+function evLineHits(L, amp, maxD){
+  const pts = []; for (let k = 0; k <= L.len * 4; k++) { const u = k / (L.len * 4), p = evLinePos(L, u, amp); pts.push([p[0], p[1], u]); }
+  const near = (x, y) => { let bd = 9, bu = 0; for (const p of pts) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; bu = p[2]; } } return [bd, bu]; };
+  const roads = [], trees = [];
+  for (const t of evRoadTiles()) { const [d, u] = near(ix(t) + .5, iy(t) + .5); if (d <= maxD) roads.push({u, t}); }
+  if (G.trees && G.trees.list) for (const tr of G.trees.list) { if (G.occ[tr.i] !== 0 || G.ev.hidT.has(tr.i)) continue; const [d, u] = near(tr.x, tr.y); if (d <= maxD + .2) trees.push({u, i: tr.i}); }
+  roads.sort((a, b) => a.u - b.u || a.t - b.t); trees.sort((a, b) => a.u - b.u || a.i - b.i);
+  return {roads, trees};
+}
+const evLandTiles = () => { const r = G.rect, out = []; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const i = y * W + x; if (G.occ[i] === 0 && G.terrain[i] === 0 && !G.ev.craters.some(c => c.t === i) && neighbors4(i).every(n => G.occ[n] !== 2 && G.occ[n] !== 4)) out.push(i); } return out; };
+// pre-decide everything random when the warning starts, so the warning sign can show what is coming
+function evPrepare(type, c){
+  const E = G.ev, R = E.rng;
+  if (type === 'tornado' || type === 'kaiju') {
+    const L = c.line = evLine(R), amp = type === 'tornado' ? .7 : 0, spd = type === 'tornado' ? 1.5 : 1.0; c.amp = amp;
+    c.pd = L.len / spd; c.dur = c.pd; c.end = c.fireAt + c.pd + .3;
+    const h = evLineHits(L, amp, type === 'tornado' ? .85 : .8);
+    if (type === 'tornado') { c.hits = h.roads.slice(0, 5); c.treeHits = h.trees.slice(0, 14); }
+    else { const pick = []; for (const q of h.roads) if (pick.length < 4 && pick.every(p => Math.abs(p.u - q.u) * L.len >= 2.2)) pick.push(q); c.hits = pick; c.treeHits = []; }
+  } else if (type === 'sinkhole') {
+    const tiles = evRoadTiles(); c.tile = tiles.length ? tiles[Math.floor(R() * tiles.length)] : -1;
+  } else if (type === 'wildfire') {
+    const hs = G.houses.filter(h => !h.dmg).sort((a, b) => a.i - b.i);
+    if (hs.length) { const h = hs[Math.floor(R() * hs.length)], [hx, hy] = nodePos(h.i), tl = G.trees && G.trees.list ? G.trees.list : [];
+      const pts = tl.filter(t => G.occ[t.i] === 0 && !E.hidT.has(t.i)).map(t => [Math.hypot(t.x - hx, t.y - hy), t]).filter(p => p[0] <= 3.4).sort((a, b) => a[0] - b[0] || a[1].i - b[1].i).slice(0, 3 + Math.floor(R() * 2)).map(p => ({x: p[1].x, y: p[1].y, i: p[1].i}));
+      if (!pts.length) pts.push({x: hx + .45, y: hy + .35, i: -1});
+      c.fire = {h, pts};
+    }
+  } else if (type === 'meteor') {
+    const land = evLandTiles(), k = 2 + Math.floor(R() * 2), pick = [];
+    while (pick.length < k && land.length) { const t = land.splice(Math.floor(R() * land.length), 1)[0]; if (pick.every(p => Math.hypot(ix(p.t) - ix(t), iy(p.t) - iy(t)) >= 2)) pick.push({t, kind: ['pond', 'rock', 'flower'][Math.floor(R() * 3)]}); }
+    c.craters = pick;
+  }
+}
+function evFire2(c){
+  const E = G.ev, R = E.rng, type = c.type;
+  if (type === 'tornado') {
+    E.shakeUntil = G.time + .6; c.done = 0; c.tdone = 0; sfx('knock2');
+    evBanner('Tornado! It breaks what it touches.', 3);
+  } else if (type === 'kaiju') {
+    c.done = 0; evBanner('Stomp! Stomp! Stomp!', 3);
+  } else if (type === 'outage') {
+    if (E.prep.gen) { E.prep.gen = false; E.genUntil = G.time + 30; E.fx2 = null; sfx('chime2'); evBanner('\u{1F50B} Backup generator on! Lights stay lit.', 3.2); }
+    else {
+      const saved = [...G.lights].sort((a, b) => a - b); for (const t of saved) G.lights.delete(t);   // same state as a removed light: the junction runs unsignalised
+      E.out = {saved, until: G.time + 30}; graphChanged(); sfx('knock2');
+      evBanner('\u{1F50C} Power cut! Junctions are all-way stops.', 3.2);
+    }
+  } else if (type === 'blizzard') {
+    const tiles = evRoadTiles(), k = 5 + Math.floor(R() * 3);
+    if (tiles.length) { const a = tiles[Math.floor(R() * tiles.length)], set = tiles.map(t => [Math.hypot(ix(t) - ix(a), iy(t) - iy(a)) + R() * .8, t]).sort((p, q) => p[0] - q[0]).slice(0, k);
+      for (const [, t] of set) { E.snow.set(t, {rt: G.rtype[t] || 0, t0: G.time}); G.rtype[t] = 1; } graphChanged(); }
+    evBanner('Snowy roads are slow. Tap them to call the plow.', 3.2);
+  } else if (type === 'heatwave') {
+    const ds = G.dests.filter(d => d.color >= 0); if (ds.length) E.fest = {d: ds[Math.floor(R() * ds.length)], left: 14, t: 0, ice: true};
+    const tiles = evRoadTiles(), pick = []; while (pick.length < 2 && tiles.length) pick.push(tiles.splice(Math.floor(R() * tiles.length), 1)[0]);
+    for (const t of pick) G.closed.set(t, G.time + 25); if (pick.length) graphChanged();
+    c.end = G.time + 20; evBanner('\u{1F366} Ice cream rush! Roadworks on 2 roads.', 3.2);
+  } else if (type === 'wildfire') {
+    if (c.fire) { E.fires.push({h: c.fire.h, pts: c.fire.pts, t0: G.time, dmgAt: G.time + 15}); sfx('knock2'); }
+    evBanner('\u{1F525} Fire near a house! Tap it for a fire truck.', 3.4);
+  } else if (type === 'sinkhole') {
+    if (c.tile >= 0) evBreak(c.tile, 'sink'); E.shakeUntil = G.time + .7; sfx('knock2');
+    evBanner('A road collapsed! Tap the cone.', 3);
+  } else if (type === 'meteor') {
+    (c.craters || []).forEach((q, k) => E.craters.push({t: q.t, kind: q.kind, t0: G.time + .3 * k + .8, done: false}));
+    c.end = G.time + 21.2; evBanner('☄️ Craters! They will turn into something nice.', 3.4);
+  }
+}
+// per-tick effects of the moving events (all driven by sim time)
+function evTickNew(dt){
+  const E = G.ev, c = E.cur;
+  if (c && c.fired && (c.type === 'tornado' || c.type === 'kaiju')) {
+    const u = clamp((G.time - c.fireAt) / c.pd, 0, 1);
+    for (const h of c.hits) if (!h.done && h.u <= u) { h.done = true; evBreak(h.t, c.type === 'tornado' ? 'tree' : 'crack'); if (c.type === 'kaiju') { const p = evLinePos(c.line, h.u, 0); E.stomps.push({x: p[0], y: p[1], t: G.time}); E.shakeUntil = G.time + .5; sfx('knock2'); } }
+    for (const h of c.treeHits) if (!h.done && h.u <= u) { h.done = true; E.hidT.add(h.i); }
+  }
+  if (E.out && G.time >= E.out.until) {                                      // power is back: re-signalise through the normal light set
+    for (const t of E.out.saved) { if (G.occ[t] !== 1) G.lightsN++; else if (G.lights.has(t)) G.lightsN++; else G.lights.add(t); }
+    E.out = null; graphChanged(); sfx('chime2'); evBanner('Power is back!', 2);
+  }
+  for (const [t, b] of [...E.snow]) if (G.occ[t] !== 1) E.snow.delete(t);    // player erased the road
+  for (const f of [...E.fires]) if (G.time >= f.dmgAt && !E.reps.some(r => r.kind === 'fire' && r.ref === f)) {
+    E.fires.splice(E.fires.indexOf(f), 1); for (const p of f.pts) { if (p.i >= 0) E.hidT.add(p.i); E.ash.push({x: p.x, y: p.y}); }
+    if (!f.h.dmg && G.houses.indexOf(f.h) >= 0) evDamageHouse(f.h); sfx('knock2'); evBanner('The house was singed. Tap it to repair.', 2.6);
+  }
+  for (const q of E.craters) if (!q.done && G.time >= q.t0 + 20) { q.done = true; }
+}
+function evBuy(k){
+  const E = G.ev, P = EV_PREP[k]; if (!E || !P || G.over) return false;
+  if (E.cur) { toast('Prepare between events', 1400); return false; } if (E.prep[k]) return false;
+  if (E.coins < P.cost) { toast(`Need \u{1FA99}${P.cost}`, 1400); return false; }
+  E.coins -= P.cost; E.spent += P.cost; E.prep[k] = true; if (k === 'wall') E.wallTiles = evFloodCands().slice(0, 60);
+  sfx('chime2'); toast(`${P.name} ready!`, 1400); return true;
+}
+function evFestivalTick(dt){
+  const E = G.ev, f = E.fest; if (!f) return;
+  f.t -= dt; if (f.t > 0) return; f.t = f.ice ? 0.35 + E.rng() * 0.3 : 0.7 + E.rng() * 0.5;
+  if (f.left <= 0 || G.dests.indexOf(f.d) < 0) { E.fest = null; return; }
+  const hs = G.houses.filter(h => h.idle > 0 && degree(h.i) > 0 && !h.dmg); if (!hs.length) return;
+  const h = hs[Math.floor(E.rng() * hs.length)], {dist, prev} = paths(h.i); let be = -1, bd = Infinity;
+  for (const e of entsOf(f.d)) if (G.occ[e] === 4 && degree(e) > 0 && dist[e] < bd) { bd = dist[e]; be = e; }
+  f.left--; if (be < 0 || bd === Infinity || bd < 2 || parkedAt(be).length >= stallsAt(be) || lotCrowd(be) !== 0) return;
+  const path = chain(be, prev).reverse(); if (path.length < 2) return;
+  if (G.cars.some(o => o.path[o.seg] === path[0] && o.path[o.seg + 1] === path[1] && o.s < 0.6)) return;
+  G.cars.push({id: ++G.carId, color: h.color, kind: 'out', why: f.ice ? OUT_FUN[0] : OUT_FUN[Math.floor(E.rng() * 4)], fun: true, home: h, dest: f.d, path, seg: 0, s: 0, state: 'go', held: -1, stuck: 0, waitT: 0, t0: G.time, par: bd * 2 / SPEED});
+  h.idle--; G.out.start++;
+}
+// restore a broken road: the same tile, the same neighbours, no cost in road tiles
+function evRestoreRoad(t){
+  const E = G.ev, b = E.brk.get(t); if (!b) return;
+  G.occ[t] = 1; G.rtype[t] = b.rt; if (!G.adj.has(t)) G.adj.set(t, new Set());
+  for (const m of b.nb) if (G.occ[m] >= 1 && G.occ[m] <= 4) connect(t, m);
+  E.brk.delete(t); graphChanged();
+}
+const evRoadCost = t => { const b = G.ev.brk.get(t); return b && b.kind === 'sink' ? EV_SINK_COST : EV_ROAD_COST; };
+const evCost = (kind, ref) => kind === 'road' ? evRoadCost(ref) : kind === 'house' ? EV_HOUSE_COST : kind === 'fire' ? EV_FIRE_COST : EV_SNOW_COST;
+function evFinishRepair(r){
+  const E = G.ev, age = G.time - r.born; E.repairs++; E.ages.push(age);
+  const bonus = r.kind === 'snow' ? 1 : clamp(Math.round(8 - age / 8), 1, 8); E.bonus += bonus;
+  let fx = 0, fy = 0;
+  if (r.kind === 'road') { evRestoreRoad(r.t); fx = ix(r.t) + .5; fy = iy(r.t); }
+  else if (r.kind === 'snow') { const s = E.snow.get(r.t); if (s) { E.snow.delete(r.t); if (G.occ[r.t] === 1) G.rtype[r.t] = s.rt; graphChanged(); } fx = ix(r.t) + .5; fy = iy(r.t); }
+  else if (r.kind === 'fire') { const k = E.fires.indexOf(r.ref); if (k >= 0) E.fires.splice(k, 1); fx = r.ref.pts[0].x; fy = r.ref.pts[0].y - .3; }
+  else { r.h.dmg = null; r.h.cheerAt = now; fx = ix(r.h.i) + .2; fy = iy(r.h.i) - .3; }
+  G.fx.push({x: fx, y: fy, t0: now, kind: 'plus', col: '#2f9e6e'});
+  sfx('chime2'); toast(r.kind === 'fire' ? `Fire out! +${bonus} recovery bonus` : r.kind === 'snow' ? 'Road plowed! +1' : `Fixed! +${bonus} recovery bonus`, 1400);
+}
+function evStartRepair(kind, ref){
+  const E = G.ev, cost = evCost(kind, ref);
+  if (E.reps.some(r => r.kind === kind && r.ref === ref)) return false;
+  if (kind === 'road' && !E.brk.has(ref) || kind === 'snow' && !E.snow.has(ref) || kind === 'fire' && E.fires.indexOf(ref) < 0 || kind === 'house' && !ref.dmg) return false;
+  if (E.coins < cost) { toast(`Need \u{1FA99}${cost}`, 1400); return false; }
+  E.coins -= cost; E.spent += cost;
+  const born = kind === 'road' ? E.brk.get(ref).t0 : kind === 'snow' ? E.snow.get(ref).t0 : kind === 'fire' ? ref.t0 : ref.dmg.t0;
+  const dur = kind === 'snow' ? (E.prep.depot ? 1.5 : 3) : kind === 'fire' ? 3.5 : EV_REPAIR_T;
+  E.reps.push({kind, ref, t: kind === 'road' || kind === 'snow' ? ref : -1, h: kind === 'house' ? ref : null, t0: G.time, dur, born, cost});
+  sfx('click'); return true;
+}
+function evOnDeliver(c){ G.ev.coins++; G.ev.pulse = G.time; }
+function evTick(dt){
+  const E = G.ev; if (!E || G.over) return;
+  // pending breaks wait (up to 3 s) for cars to clear the tile so nobody vanishes
+  for (const p of [...E.pendBrk]) { if (!evRoadOK2(p.t)) { E.pendBrk.splice(E.pendBrk.indexOf(p), 1); continue; } if (!carUsesNode(p.t) || G.time - p.at > 3) { E.pendBrk.splice(E.pendBrk.indexOf(p), 1); evDoBreak(p.t, p.kind); } }
+  for (const r of [...E.reps]) if (G.time >= r.t0 + r.dur) { E.reps.splice(E.reps.indexOf(r), 1); evFinishRepair(r); }
+  evFestivalTick(dt); evTickNew(dt);
+  if (!E.cur && E.started < E.N && G.time >= E.next) evStartEvent(evPick());
+  const c = E.cur;
+  if (c) {
+    if (!c.fired && G.time >= c.fireAt) evFire();
+    if (G.time >= c.end) { E.cur = null; E.done++; if (c.type === 'storm') E.stormUntil = 0; if (E.done >= E.N) E.winAt = G.time + 2; }
+  }
+  if (E.winAt != null && G.time >= E.winAt && !G.over) evEnd(true);
+}
+const evRoadOK2 = t => G.occ[t] === 1 && !G.round.has(t) && !G.lights.has(t);
+function evAvgRecovery(){ const E = G.ev, open = [...E.brk.values()].map(b => G.time - b.t0).concat([...E.snow.values()].map(b => G.time - b.t0), E.fires.map(f => G.time - f.t0), G.houses.filter(h => h.dmg).map(h => G.time - h.dmg.t0)), all = E.ages.concat(open); return all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0; }
+function evFinal(){ return G.score + G.ev.bonus; }
+function evGameOver(d){ if (G.over) return true; evEnd(false); return true; }
+function evEnd(won){
+  const E = G.ev; if (G.over) return; G.over = true;
+  const avg = evAvgRecovery(), city = G.city, seed = G.cfg.seed;
+  showSheet(`<div class="stack"><div><div class="small">${city.name} · Events</div><h2>${won ? 'Your town came through! \u{1F389}' : 'The town needs a rest \u{1F634}'}</h2></div>
+    <div class="result"><div class="big">${evFinal()}</div><p>score: ${G.score} deliveries + ${E.bonus} recovery bonus</p></div>
+    <p>Events survived: <b>${Math.min(E.done, E.N)}</b> of ${E.N}<br>Coins spent: <b>\u{1FA99}${E.spent}</b><br>Average recovery time: <b>${avg ? avg.toFixed(1) + ' s' : 'nothing broke'}</b> (${E.repairs} repairs)</p>
+    ${won ? '' : '<p class="hint">The town ran out of cheer before the last event. Fix broken roads quickly so wishes can be delivered.</p>'}
+    <div class="btnrow"><button class="btn primary" id="evAgain">Play again</button><button class="btn" id="evHome">\u{1F3E0} Home</button></div></div>`, true);
+  el('evAgain').onclick = () => evBegin(city, (seed * 7 + 13) & 0xfffff, E.N);
+  el('evHome').onclick = showHome;
+  sfx(won ? 'win' : 'fail');
+}
+function evBegin(city, seed, n){
+  if (EDITION !== 'classic') setEdition('classic');
+  newGame({kind: 'events', city, mods: [], seed: seed | 0}, true);
+  G.ev = evInit({seed, n: n || 6});
+  spawnDest(0, true); spawnHouse(0, true); spawnHouse(0, true);
+  el('cityName').textContent = city.name + ' · Events'; el('cityMeta').textContent = `Survive ${G.ev.N} events`;
+  sfx('start'); evUiEnsure();
+  return G;
+}
+function showEvents(){
+  if (G && !G.over) saveGame(); G = null; menuOpen = null; for (const id of ['top', 'bottom', 'hint', 'planBar']) el(id).hidden = true;
+  if (EDITION !== 'classic') setEdition('classic');
+  const list = CITIES.filter(c => !c.practice && unlocked(c));
+  showSheet(`<div class="stack"><div class="menu-head"><button class="btn" id="evBack">← Home</button><div><div class="small">Events</div><h2>Nature strikes. Rebuild.</h2></div></div>
+    <p class="hint">Earthquakes crack roads, storms drop trees, floods cover low roads, and sometimes there is a festival or marathon. Earn \u{1FA99} from deliveries, then tap broken roads and damaged houses to repair them. Survive 6 events with the town still smiling. Tornadoes, power cuts, blizzards, wildfires, meteors and a giant toy dino are Plus events (free for now). Use the Prepare button between events to buy a sea wall, generator or snowplow depot.</p>
+    <div class="grid2">${list.map(c => `<button class="opt" data-evcity="${c.id}"><img class="thumb" alt="" src="${thumb(c)}"><b>${c.name}</b><span class="small">${c.country}</span></button>`).join('')}</div></div>`);
+  el('evBack').onclick = showHome;
+  sheetCard.querySelectorAll('[data-evcity]').forEach(b => b.onclick = () => { closeSheet(); evBegin(CITIES.find(c => c.id === b.dataset.evcity), (Date.now() >>> 4) & 0xfffff, 6); });
+  sheet.scrollTop = 0;
+}
+
+/* ---- drawing (world coordinates, inside render) ---- */
+function evEmo(txt, x, y, size, col){ ctx.save(); ctx.translate(x, y); const k = size / 100; ctx.scale(k, k); ctx.font = '100px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (col) ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function evCone(x, y, s){
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x + .01, y + .01, .075 * s, .035 * s, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ef7d1f'; ctx.beginPath(); ctx.moveTo(x - .06 * s, y); ctx.lineTo(x - .022 * s, y - .17 * s); ctx.lineTo(x + .022 * s, y - .17 * s); ctx.lineTo(x + .06 * s, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - .043 * s, y - .07 * s); ctx.lineTo(x + .043 * s, y - .07 * s); ctx.lineTo(x + .034 * s, y - .11 * s); ctx.lineTo(x - .034 * s, y - .11 * s); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c2570f'; ctx.fillRect(x - .075 * s, y - .012 * s, .15 * s, .02 * s);
+}
+function evTruck(x, y, dir, kind){
+  ctx.save(); ctx.translate(x, y); ctx.scale(dir < 0 ? -1 : 1, 1);
+  if (kind === 'fire' || kind === 'snow') { const fire = kind === 'fire'; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, .02, .22, .05, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = fire ? '#e0443a' : '#f2b632'; ctx.fillRect(-.19, -.17, .22, .15); ctx.fillStyle = fire ? '#c92f26' : '#e8862e'; ctx.fillRect(.03, -.13, .13, .11); ctx.fillStyle = '#cfe9f4'; ctx.fillRect(.08, -.115, .06, .05);
+    ctx.fillStyle = '#333'; for (const wx of [-.12, .09]) { ctx.beginPath(); ctx.arc(wx, -.015, .04, 0, 7); ctx.fill(); }
+    if (fire) { ctx.strokeStyle = '#ddd'; ctx.lineWidth = .02; ctx.beginPath(); ctx.moveTo(-.17, -.2); ctx.lineTo(.0, -.2); ctx.stroke(); ctx.fillStyle = '#4fb0e8'; ctx.beginPath(); ctx.arc(.0, -.2, .02, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = '#f4f8fb'; ctx.strokeStyle = '#7a8a96'; ctx.lineWidth = .015; ctx.beginPath(); ctx.moveTo(.16, -.06); ctx.lineTo(.27, -.2); ctx.lineTo(.27, 0); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore(); return; }
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, .02, .2, .05, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f2b632'; ctx.fillRect(-.19, -.17, .22, .15); ctx.fillStyle = '#e8862e'; ctx.fillRect(.03, -.13, .13, .11);
+  ctx.fillStyle = '#cfe9f4'; ctx.fillRect(.08, -.115, .06, .05);
+  ctx.fillStyle = '#333'; for (const wx of [-.12, .09]) { ctx.beginPath(); ctx.arc(wx, -.015, .04, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#e5622b'; ctx.fillRect(-.14, -.2, .14, .03); ctx.restore();
+}
+function evRing(x, y, p, label){
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, y, .2, 0, 7); ctx.fill();
+  ctx.lineWidth = .05; ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.arc(x, y, .16, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#2f9e6e'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(x, y, .16, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(p, 0, 1)); ctx.stroke(); ctx.lineCap = 'butt';
+  evEmo(label, x, y + .01, .17);
+}
+function evDraw(vx0, vy0, vx1, vy1){
+  const E = G.ev, P = pal(); if (!E) return;
+  const crack = (t, b) => { // cracked asphalt stub toward each old neighbour
+    const x = ix(t) + .5, y = iy(t) + .5;
+    ctx.lineCap = 'round'; ctx.strokeStyle = b.kind === 'tree' ? 'rgba(0,0,0,.06)' : '#8d8a86'; ctx.globalAlpha = .9; ctx.lineWidth = .3;
+    for (const m of b.nb) { const mx = (ix(m) + .5 + x) / 2, my = (iy(m) + .5 + y) / 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(x, y, .15, 0, 7); ctx.fillStyle = '#8d8a86'; ctx.fill(); ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    if (b.kind === 'sink') { ctx.fillStyle = '#4a3b2c'; ctx.beginPath(); ctx.ellipse(x, y, .26, .2, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#17110c'; ctx.beginPath(); ctx.ellipse(x + .01, y + .02, .17, .12, 0, 0, 7); ctx.fill(); }
+    if (b.kind === 'crack') { ctx.strokeStyle = '#3b3835'; ctx.lineWidth = .028; ctx.beginPath(); ctx.moveTo(x - .2, y - .12); ctx.lineTo(x - .06, y - .02); ctx.lineTo(x - .12, y + .1); ctx.moveTo(x - .06, y - .02); ctx.lineTo(x + .08, y + .05); ctx.lineTo(x + .2, y - .08); ctx.moveTo(x + .08, y + .05); ctx.lineTo(x + .14, y + .16); ctx.stroke(); }
+  };
+  for (const [t, b] of E.brk) {
+    const x = ix(t), y = iy(t); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue;
+    crack(t, b);
+    const cx = x + .5, cy = y + .5;
+    defer(vdepth(cx, cy), () => {
+      if (b.kind === 'tree') billboard(cx, cy, () => { ctx.fillStyle = '#6b4a2b'; ctx.save(); ctx.rotate(-.35); ctx.fillRect(-.3, -.07, .6, .07); ctx.restore(); ctx.fillStyle = '#4f8f3a'; ctx.beginPath(); ctx.arc(.2, -.1, .17, 0, 7); ctx.arc(.08, -.2, .14, 0, 7); ctx.arc(.3, -.2, .12, 0, 7); ctx.fill(); });
+      billboard(cx, cy, () => { evCone(-.27, .12, 1); evCone(.27, -.1, 1); if (b.kind === 'crack') evCone(.2, .16, .8); });
+    });
+  }
+  for (const h of G.houses) if (h.dmg) {
+    const [x, y] = nodePos(h.i); if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue;
+    const [fx, fy] = DIRS[h.face || 0], th = Math.atan2(fy, fx) - Math.PI / 2, bx = x + .12 * Math.sin(th), by = y - .12 * Math.cos(th), sz = h.apt ? .33 : .25, wh = h.apt ? .62 : .34, bob = evReduced() ? 0 : Math.sin(now * 3 + h.i) * .012;
+    defer(vdepth(bx, by) + .002, () => billboard(bx, by, () => {
+      const top = -wh - .05;
+      ctx.strokeStyle = '#a07a45'; ctx.lineWidth = .025; ctx.beginPath(); ctx.moveTo(-sz - .04, .04); ctx.lineTo(-sz - .04, top); ctx.moveTo(sz + .04, .04); ctx.lineTo(sz + .04, top); for (const yy of [-.1, -.25, top + .02]) { ctx.moveTo(-sz - .04, yy); ctx.lineTo(sz + .04, yy); } ctx.stroke();
+      ctx.fillStyle = '#3d86c6'; ctx.beginPath(); ctx.moveTo(-sz * 1.05, top + .1); ctx.lineTo(0, top - .1); ctx.lineTo(sz * 1.05, top + .08); ctx.lineTo(sz * .9, top + .2); ctx.lineTo(-sz * .9, top + .22); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = .02; ctx.beginPath(); ctx.moveTo(-sz * .5, top + .1); ctx.lineTo(-sz * .2, top + .2); ctx.moveTo(sz * .2, top + .0); ctx.lineTo(sz * .55, top + .14); ctx.stroke();
+      evCone(sz + .12, .06, .8);
+      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(0, top - .55 + bob, .13, 0, 7); ctx.fill(); evEmo('\u{1F61F}', 0, top - .55 + bob, .2);
+      evEmo('⛺', -sz - .22, .02, .22);                                   // residents wait in a shelter tent
+    }));
+  }
+  evDraw2(vx0, vy0, vx1, vy1);
+  if (E.mar) { const r = E.mar.route, k = ((G.time - E.mar.t0) * 0.9) % Math.max(1, r.length), a = r[Math.floor(k)], bn = r[Math.min(r.length - 1, Math.floor(k) + 1)], f = k - Math.floor(k);
+    if (a !== undefined && E.cur && E.cur.type === 'marathon') { const px = (ix(a) + (ix(bn) - ix(a)) * f) + .5, py = (iy(a) + (iy(bn) - iy(a)) * f) + .5; defer(vdepth(px, py), () => billboard(px, py, () => evEmo('\u{1F3C3}', 0, -.12, .3))); } }
+  if (E.fest && !E.fest.ice && E.cur && E.cur.type === 'festival') { const d = E.fest.d, px = d.x + 1, py = d.y + 1; defer(vdepth(px, py) + .01, () => billboard(px, py, () => { evEmo('\u{1F389}', 0, -.75 - (evReduced() ? 0 : Math.abs(Math.sin(now * 4)) * .06), .3); })); }
+  const dep = evDepot();
+  for (const r of E.reps) {
+    const isT = r.kind === 'road' || r.kind === 'snow', fp = r.kind === 'fire' ? r.ref.pts[0] : null, tx = isT ? ix(r.t) + .5 : fp ? fp.x : nodePos(r.h.i)[0], ty = isT ? iy(r.t) + .5 : fp ? fp.y : nodePos(r.h.i)[1];
+    const p = (G.time - r.t0) / r.dur, a = ease(clamp((G.time - r.t0) / 1.5, 0, 1)), px = dep[0] + (tx + .3 - dep[0]) * a, py = dep[1] + (ty + .3 - dep[1]) * a;
+    defer(vdepth(tx, ty) + .05, () => { billboard(px, py, () => evTruck(0, 0, tx + .3 - dep[0], r.kind)); billboard(tx, ty, () => evRing(0, -.5, p, r.kind === 'fire' ? '\u{1F692}' : r.kind === 'snow' ? '\u{1F9F9}' : '\u{1F527}')); });
+  }
+}
+/* ---- drawing for the new events ---- */
+function evPathArrow(L, amp, col, foot){
+  const n = Math.floor(L.len * 3), t = evReduced() ? 0 : now;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = col; ctx.globalAlpha = .5; ctx.lineWidth = foot ? .5 : .42; ctx.setLineDash([.35, .35]);
+  ctx.beginPath(); for (let k = 0; k <= n; k++) { const p = evLinePos(L, k / n, amp); if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); } ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalAlpha = .9; ctx.lineWidth = .09;
+  for (let k = 0; k < L.len / 1.6; k++) { const u = ((k * 1.6 + (t * 1.2) % 1.6) / L.len); if (u > .97) continue; const p = evLinePos(L, u, amp), q = evLinePos(L, Math.min(1, u + .02), amp), a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(-.16, -.2); ctx.lineTo(.12, 0); ctx.lineTo(-.16, .2); ctx.stroke(); ctx.restore(); }
+  const e = evLinePos(L, 1, amp), e2 = evLinePos(L, .97, amp), ea = Math.atan2(e[1] - e2[1], e[0] - e2[0]);
+  ctx.fillStyle = col; ctx.globalAlpha = .95; ctx.save(); ctx.translate(e[0], e[1]); ctx.rotate(ea); ctx.beginPath(); ctx.moveTo(.5, 0); ctx.lineTo(-.15, -.45); ctx.lineTo(-.15, .45); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.restore();
+}
+function evFunnel(x, y){
+  const t = evReduced() ? 0 : now;
+  defer(vdepth(x, y) + .03, () => billboard(x, y, () => {
+    ctx.scale(1.35, 1.35); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, .02, .42, .11, 0, 0, 7); ctx.fill();
+    for (let k = 0; k < 8; k++) { const f = k / 7, yy = -.08 - f * 1.2, rw = .1 + f * .5, sw = Math.sin(t * 7 + k * .9) * (.03 + f * .06);
+      ctx.fillStyle = k % 2 ? '#aab5c0' : '#cdd5dc'; ctx.beginPath(); ctx.ellipse(sw, yy, rw, .075 + f * .035, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(60,70,85,.3)'; ctx.lineWidth = .015; ctx.stroke(); }
+    const fx = Math.sin(t * 7 + 6.3) * .08;
+    ctx.fillStyle = '#fff'; for (const ex of [-.14, .14]) { ctx.beginPath(); ctx.arc(fx + ex, -1.02, .07, 0, 7); ctx.fill(); } ctx.fillStyle = '#2b3440'; for (const ex of [-.14, .14]) { ctx.beginPath(); ctx.arc(fx + ex + .015, -1.0, .035, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = '#2b3440'; ctx.lineWidth = .03; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(fx, -.92, .1, .2, Math.PI - .2); ctx.stroke(); ctx.lineCap = 'butt';
+    for (let j = 0; j < 8; j++) { const a = t * 5 + j * .8, rr = .22 + (j % 3) * .12 + j * .02, py = -.2 - j * .15 + Math.sin(a) * .04; ctx.fillStyle = j % 2 ? '#7fae4b' : '#8a6a42'; ctx.beginPath(); ctx.ellipse(Math.cos(a) * rr, py, .045, .025, a, 0, 7); ctx.fill(); }
+  }));
+}
+function evDino(x, y, dir, ph){
+  const lift = i => Math.max(0, Math.sin(ph + i * Math.PI)) * .13;
+  defer(vdepth(x, y) + .03, () => billboard(x, y, () => {
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(0, .03, .75, .16, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.scale((dir < 0 ? -1 : 1) * 1.5, 1.5);
+    ctx.fillStyle = '#3f9a55'; ctx.beginPath(); ctx.moveTo(-.3, -.42); ctx.lineTo(-.72, -.22); ctx.lineTo(-.28, -.3); ctx.fill();                     // tail
+    for (let i = 0; i < 2; i++) { ctx.fillStyle = '#4fae64'; ctx.fillRect(-.22 + i * .3, -.26 - lift(i), .13, .26 + lift(i) - .0); ctx.fillStyle = '#2f7d45'; ctx.fillRect(-.24 + i * .3, -.04 - lift(i), .17, .05); }
+    ctx.fillStyle = '#58b368'; ctx.beginPath(); ctx.ellipse(0, -.46, .42, .28, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#b6e3a8'; ctx.beginPath(); ctx.ellipse(.06, -.4, .28, .16, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#f08a2e'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-.28 + k * .16, -.68 + Math.abs(k - 1.5) * .04); ctx.lineTo(-.2 + k * .16, -.82 + Math.abs(k - 1.5) * .04); ctx.lineTo(-.12 + k * .16, -.68 + Math.abs(k - 1.5) * .04); ctx.fill(); }
+    ctx.fillStyle = '#58b368'; ctx.beginPath(); ctx.ellipse(.36, -.7, .13, .2, -.3, 0, 7); ctx.fill();                                                 // neck
+    ctx.beginPath(); ctx.ellipse(.46, -.9, .22, .17, 0, 0, 7); ctx.fill();                                                                               // head
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(.5, -.95, .065, 0, 7); ctx.fill(); ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(.52, -.95, .032, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#2b5a35'; ctx.lineWidth = .025; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(.54, -.88, .07, .2, Math.PI - .5); ctx.stroke();
+    ctx.fillStyle = '#f08a2e'; ctx.beginPath(); ctx.arc(.4, -.82, .02, 0, 7); ctx.fill(); ctx.restore();
+  }));
+}
+function evFlame(x, y, s, k){
+  const t = evReduced() ? 0 : now, fl = 1 + Math.sin(t * 9 + k * 2.1) * .12;
+  ctx.fillStyle = '#e8541f'; ctx.beginPath(); ctx.moveTo(-.16 * s, 0); ctx.quadraticCurveTo(-.2 * s, -.22 * s * fl, 0, -.5 * s * fl); ctx.quadraticCurveTo(.22 * s, -.2 * s * fl, .16 * s, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.moveTo(-.09 * s, 0); ctx.quadraticCurveTo(-.12 * s, -.14 * s * fl, 0, -.32 * s * fl); ctx.quadraticCurveTo(.13 * s, -.12 * s * fl, .09 * s, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff2a8'; ctx.beginPath(); ctx.ellipse(0, -.05 * s, .04 * s, .07 * s, 0, 0, 7); ctx.fill();
+}
+function evDraw2(vx0, vy0, vx1, vy1){
+  const E = G.ev, c = E.cur, t = evReduced() ? 0 : now, vis = (x, y) => x > vx0 - 2 && x < vx1 + 2 && y > vy0 - 2 && y < vy1 + 2;
+  // sea wall (bought, waiting for the flood)
+  if (E.prep.wall) for (const i of E.wallTiles) { const x = ix(i) + .5, y = iy(i) + .5; if (!vis(x, y)) continue;
+    for (const n of neighbors4(i)) if (G.terrain[n] === 1) { const dx = ix(n) - ix(i), dy = iy(n) - iy(i); ctx.save(); ctx.translate(x + dx * .5, y + dy * .5); ctx.rotate(dx ? Math.PI / 2 : 0); ctx.fillStyle = '#b9b2a8'; ctx.fillRect(-.45, -.07, .9, .14); ctx.strokeStyle = '#7d766d'; ctx.lineWidth = .02; ctx.strokeRect(-.45, -.07, .9, .14); ctx.restore(); } }
+  // warning signs on the map
+  if (c && !c.fired) {
+    const k = clamp((c.fireAt - G.time) / EV_TYPES[c.type].warn, 0, 1), pul = .6 + .4 * Math.sin(t * 8);
+    if (c.type === 'tornado' && c.line) evPathArrow(c.line, c.amp, '#e5484d', false);
+    if (c.type === 'kaiju' && c.line) evPathArrow(c.line, 0, '#e8862e', true);
+    if (c.type === 'sinkhole' && c.tile >= 0) { const x = ix(c.tile) + .5, y = iy(c.tile) + .5 + Math.sin(t * 30) * .01 * (evReduced() ? 0 : 1); ctx.strokeStyle = `rgba(229,72,77,${pul})`; ctx.lineWidth = .06; ctx.beginPath(); ctx.ellipse(x, y, .34, .26, 0, 0, 7); ctx.stroke(); }
+    if (c.type === 'meteor') for (const q of (c.craters || [])) { const x = ix(q.t) + .5, y = iy(q.t) + .5; ctx.strokeStyle = `rgba(229,72,77,${pul})`; ctx.lineWidth = .05; ctx.beginPath(); ctx.arc(x, y, .3 + (1 - k) * .1, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - .18, y); ctx.lineTo(x + .18, y); ctx.moveTo(x, y - .18); ctx.lineTo(x, y + .18); ctx.stroke(); }
+    if (c.type === 'wildfire' && c.fire) for (const [j, p] of c.fire.pts.entries()) defer(vdepth(p.x, p.y) + .02, () => billboard(p.x, p.y, () => { for (let m = 0; m < 3; m++) { const a = ((t * .6 + m / 3 + j * .2) % 1); ctx.fillStyle = `rgba(110,110,115,${.55 * (1 - a)})`; ctx.beginPath(); ctx.arc(Math.sin(a * 6 + m) * .06, -.3 - a * .6, .06 + a * .12, 0, 7); ctx.fill(); } }));
+  }
+  // tornado + kaiju bodies
+  if (c && c.fired && (c.type === 'tornado' || c.type === 'kaiju') && c.line) {
+    const u = clamp((G.time - c.fireAt) / c.pd, 0, 1), p = evLinePos(c.line, u, c.amp);
+    if (u < 1) { if (c.type === 'tornado') { evFunnel(p[0], p[1]); evPathArrow(c.line, c.amp, 'rgba(229,72,77,.45)', false); } else { evDino(p[0], p[1], c.line.bx - c.line.ax >= 0 ? 1 : -1, G.time * 3.2); } }
+  }
+  for (const s of E.stomps) { const a = (G.time - s.t) / 1.2; if (a > 1 || a < 0) continue; defer(vdepth(s.x, s.y) + .04, () => billboard(s.x, s.y, () => { for (let m = 0; m < 5; m++) { const ang = m * 1.26, r = .1 + a * .45; ctx.fillStyle = `rgba(190,170,140,${.7 * (1 - a)})`; ctx.beginPath(); ctx.arc(Math.cos(ang) * r, -.08 - a * .2 + Math.sin(ang) * r * .3, .09 + a * .08, 0, 7); ctx.fill(); } })); }
+  // outage: dark heads + plug
+  if (E.out) for (const tt of E.out.saved) { if (G.occ[tt] !== 1) continue; const x = ix(tt) + .5, y = iy(tt) + .5, D = G.drive < 0 ? -1 : 1; if (!vis(x, y)) continue;
+    for (const m of (G.adj.get(tt) || [])) { const dx = ix(m) - ix(tt), dy = iy(m) - iy(tt), len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, sl = len > 1.2 ? .4 : .37, hx = x + ux * (sl + .08) + uy * .4 * D, hy = y + uy * (sl + .08) - ux * .4 * D;
+      defer(vdepth(hx, hy), () => billboard(hx, hy, () => { ctx.fillStyle = '#6a7076'; ctx.fillRect(-.012, -.4, .024, .4); ctx.fillStyle = '#8b9299'; ctx.strokeStyle = '#555c63'; ctx.lineWidth = .02; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.07, -.62, .14, .24, .04) : ctx.rect(-.07, -.62, .14, .24); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#a9afb5'; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, -.57 + k * .08, .026, 0, 7); ctx.fill(); } })); }
+    defer(vdepth(x, y) + .02, () => billboard(x, y, () => evEmo('\u{1F50C}', 0, -.75 - (evReduced() ? 0 : Math.abs(Math.sin(now * 3 + tt)) * .04), .22))); }
+  // snowy roads
+  for (const [tt] of E.snow) { const x = ix(tt) + .5, y = iy(tt) + .5; if (!vis(x, y)) continue;
+    ctx.lineCap = 'round'; ctx.globalAlpha = .95; ctx.strokeStyle = '#f4f9fd'; ctx.lineWidth = .4;
+    for (const m of (G.adj.get(tt) || [])) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo((ix(m) + .5 + x) / 2, (iy(m) + .5 + y) / 2); ctx.stroke(); }
+    ctx.fillStyle = '#f4f9fd'; ctx.beginPath(); ctx.arc(x, y, .24, 0, 7); ctx.fill(); ctx.fillStyle = '#cfe0ee'; for (const [ox, oy, r] of [[-.12, .08, .06], [.1, -.06, .05], [.04, .14, .04]]) { ctx.beginPath(); ctx.arc(x + ox, y + oy, r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+    defer(vdepth(x, y), () => billboard(x, y, () => { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#b8cde0'; ctx.lineWidth = .02; ctx.beginPath(); ctx.ellipse(-.18, -.05, .15, .09, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(.2, -.03, .1, .06, 0, Math.PI, 0); ctx.fill(); ctx.stroke(); })); }
+  // wildfire
+  for (const f of E.fires) { const k = clamp((f.dmgAt - G.time) / 15, 0, 1);
+    for (const [j, p] of f.pts.entries()) { if (!vis(p.x, p.y)) continue; ctx.fillStyle = `rgba(255,140,40,${.22 + .08 * Math.sin(t * 9 + j)})`; ctx.beginPath(); ctx.arc(p.x, p.y, .55, 0, 7); ctx.fill();
+      defer(vdepth(p.x, p.y) + .02, () => billboard(p.x, p.y, () => { evFlame(0, 0, 1.2, j); evFlame(.16, .03, .7, j + 3); })); }
+    const [hx, hy] = nodePos(f.h.i); defer(vdepth(hx, hy) + .03, () => billboard(hx, hy, () => { ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.beginPath(); ctx.arc(0, -.95, .14, 0, 7); ctx.fill(); ctx.strokeStyle = '#e5484d'; ctx.lineWidth = .04; ctx.beginPath(); ctx.arc(0, -.95, .12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke(); evEmo('\u{1F525}', 0, -.95, .17); })); }
+  for (const a of E.ash) if (vis(a.x, a.y)) { ctx.fillStyle = 'rgba(50,40,35,.55)'; ctx.beginPath(); ctx.ellipse(a.x, a.y + .03, .17, .1, 0, 0, 7); ctx.fill(); }
+  // meteors, craters, ponds and decorations
+  for (const q of E.craters) { const x = ix(q.t) + .5, y = iy(q.t) + .5, dt = G.time - q.t0; if (G.occ[q.t] !== 0 || !vis(x, y)) continue;
+    if (dt < 0) { const u = clamp((dt + .8) / .8, 0, 1); if (u > 0 && !evReduced()) defer(vdepth(x, y) + .05, () => billboard(x, y, () => { const h = (1 - u) * 3.2; ctx.fillStyle = 'rgba(255,170,60,.5)'; ctx.beginPath(); ctx.moveTo(-.08, -h); ctx.lineTo(.5, -h - .8); ctx.lineTo(.08, -h); ctx.fill(); ctx.fillStyle = '#f08a2e'; ctx.beginPath(); ctx.arc(0, -h, .13, 0, 7); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(0, -h, .07, 0, 7); ctx.fill(); })); continue; }
+    if (dt < 1) { ctx.fillStyle = `rgba(255,240,200,${.8 * (1 - dt)})`; ctx.beginPath(); ctx.arc(x, y, .3 + dt * .6, 0, 7); ctx.fill(); }
+    if (!q.done) { const heat = clamp(1 - dt / 18, 0, 1); ctx.fillStyle = '#6f5a47'; ctx.beginPath(); ctx.ellipse(x, y, .36, .26, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#2d2119'; ctx.beginPath(); ctx.ellipse(x, y + .02, .26, .17, 0, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(255,${110 + heat * 40 | 0},40,${.9 * heat})`; ctx.lineWidth = .05; ctx.beginPath(); ctx.ellipse(x, y + .02, .3, .2, 0, 0, 7); ctx.stroke();
+      if (heat > .1) defer(vdepth(x, y), () => billboard(x, y, () => { for (let m = 0; m < 2; m++) { const a = ((t * .5 + m / 2) % 1); ctx.fillStyle = `rgba(120,120,125,${.4 * (1 - a) * heat})`; ctx.beginPath(); ctx.arc(Math.sin(a * 5 + m) * .05, -.1 - a * .5, .06 + a * .1, 0, 7); ctx.fill(); } })); }
+    else if (q.kind === 'pond') { ctx.fillStyle = '#c8b58f'; ctx.beginPath(); ctx.ellipse(x, y, .4, .3, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#5db7e8'; ctx.beginPath(); ctx.ellipse(x, y, .32, .23, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(x - .09, y - .06, .08, .03, -.3, 0, 7); ctx.fill(); }
+    else if (q.kind === 'rock') defer(vdepth(x, y), () => billboard(x, y, () => { ctx.fillStyle = '#9aa1a8'; ctx.beginPath(); ctx.ellipse(-.08, -.08, .17, .12, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#b9c0c7'; ctx.beginPath(); ctx.ellipse(.12, -.05, .11, .08, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#7ec3f0'; ctx.beginPath(); ctx.arc(-.1, -.2, .035, 0, 7); ctx.fill(); }));
+    else defer(vdepth(x, y), () => billboard(x, y, () => { ctx.fillStyle = '#6fbf5b'; ctx.beginPath(); ctx.ellipse(0, -.03, .3, .09, 0, 0, 7); ctx.fill(); [['#ff8fb1', -.14], ['#ffd34d', .02], ['#9a7bff', .16]].forEach(([col, ox], m) => { ctx.strokeStyle = '#3f8f3a'; ctx.lineWidth = .02; ctx.beginPath(); ctx.moveTo(ox, -.03); ctx.lineTo(ox, -.16 - m * .02); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ox, -.18 - m * .02, .055, 0, 7); ctx.fill(); }); })); }
+  // heatwave ice cream
+  if (E.fest && E.fest.ice && c && c.type === 'heatwave') { const d = E.fest.d, px = d.x + 1, py = d.y + 1; defer(vdepth(px, py) + .01, () => billboard(px, py, () => evEmo('\u{1F366}', 0, -.75 - (evReduced() ? 0 : Math.abs(Math.sin(now * 4)) * .06), .3))); }
+}
+function evDepot(){ const E = G.ev; if (!E.depot) { const r = G.rect; E.depot = [r.x + .5, r.y + r.h - .5]; } return E.depot; }
+
+/* ---- screen layer: HUD, banner, repair prompt, rain, shake (outside the sim) ---- */
+const evUi = {};
+function evUiEnsure(){
+  if (evUi.ready) return; evUi.ready = true;
+  const st = document.createElement('style'); st.textContent = `
+  #evHud{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:3;display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:13px;font-weight:700;pointer-events:none}
+  #evHud .chip{padding:6px 12px;min-height:0;gap:8px}
+  #evHud .coin.pop{animation:evpop .4s}
+  @keyframes evpop{40%{transform:scale(1.25)}}
+  #evBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 124px);transform:translateX(-50%);z-index:9;background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:18px;padding:10px 18px;font-size:19px;font-weight:800;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.18);pointer-events:none;max-width:88vw;text-align:center}
+  #evPop{position:fixed;z-index:20;background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.2);font-size:14px;min-width:150px}
+  #evPop button{font:inherit;font-weight:700;padding:8px 12px;border-radius:12px;border:0;background:var(--accent,#e5622b);color:#fff;cursor:pointer}
+  #evPop button[disabled]{background:#9a9a9a;cursor:default}
+  #evFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+  #evPrepBtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 160px);z-index:4;font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:14px;border:2px solid var(--panel-line);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--panel-line);cursor:pointer}
+  #evPrep{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 200px);z-index:12;width:min(300px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.2);font-size:13px}
+  #evPrep .row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+  #evPrep .ic{font-size:26px}
+  #evPrep .tg{font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--accent,#e5622b);color:#fff;margin-left:4px}
+  #evPrep button{font:inherit;font-weight:700;padding:7px 10px;border-radius:12px;border:0;background:var(--accent,#e5622b);color:#fff;cursor:pointer}
+  #evPrep button[disabled]{background:#9a9a9a;cursor:default}
+  `; document.head.appendChild(st);
+  const mk = (id, tag) => { const e = document.createElement(tag || 'div'); e.id = id; e.hidden = true; document.body.appendChild(e); return e; };
+  evUi.hud = mk('evHud'); evUi.banner = mk('evBanner'); evUi.pop = mk('evPop'); evUi.prepBtn = mk('evPrepBtn', 'button'); evUi.prep = mk('evPrep'); evUi.prepBtn.textContent = '\u{1F6E0}\u{FE0F} Prepare'; evUi.prepBtn.onclick = () => { evUi.prep.hidden = !evUi.prep.hidden; evUi.prepKey = ''; }; evUi.fx = mk('evFx', 'canvas'); evUi.fx.setAttribute('aria-hidden', 'true'); cv.insertAdjacentElement('afterend', evUi.fx);
+  evUi.hud.innerHTML = '<div class="chip"><span class="coin" id="evCoin">\u{1FA99} 0</span><span id="evProg"></span></div><div class="chip" id="evNext" style="font-weight:600"></div>';
+  let down = null;
+  cv.addEventListener('pointerdown', e => { down = {x: e.clientX, y: e.clientY, t: performance.now(), n: ptrs.size}; });
+  cv.addEventListener('pointerup', e => { if (!down || !evAlive() || G.modal || !sheet.hidden) { down = null; return; } const d = down; down = null;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9 || performance.now() - d.t > 600 || d.n > 1 || ptrs.size > 1) return; evTap(e.clientX, e.clientY); });
+  document.addEventListener('pointerdown', e => { if (evUi.pop && !evUi.pop.hidden && !evUi.pop.contains(e.target) && e.target !== cv) evUi.pop.hidden = true; }, true);
+  evUi.loop = () => { requestAnimationFrame(evUi.loop); try { evUiFrame(); } catch (err) { if (!evUi.warned) { evUi.warned = true; console.error(err); } } };
+  requestAnimationFrame(evUi.loop);
+}
+function evTarget(px, py){
+  const c = cam(), [wx, wy] = s2w(c, px, py), E = G.ev; let best = null, bd = .8;
+  for (const [t, b] of E.brk) { const d = Math.hypot(ix(t) + .5 - wx, iy(t) + .5 - wy); if (d < bd) { bd = d; best = {kind: 'road', t}; } }
+  for (const h of G.houses) if (h.dmg) { const [x, y] = nodePos(h.i), d = Math.hypot(x - wx, y - wy); if (d < bd) { bd = d; best = {kind: 'house', h}; } }
+  for (const [t] of E.snow) { const d = Math.hypot(ix(t) + .5 - wx, iy(t) + .5 - wy); if (d < bd) { bd = d; best = {kind: 'snow', t}; } }
+  for (const f of E.fires) for (const p of f.pts) { const d = Math.hypot(p.x - wx, p.y - wy + .2) - .15; if (d < bd) { bd = d; best = {kind: 'fire', f}; } }
+  return best;
+}
+function evTap(px, py){
+  const T = evTarget(px, py); if (!T) return;
+  const E = G.ev, ref = T.kind === 'road' || T.kind === 'snow' ? T.t : T.kind === 'fire' ? T.f : T.h, cost = evCost(T.kind, ref), busy = E.reps.some(r => r.kind === T.kind && r.ref === ref);
+  const bk = T.kind === 'road' ? E.brk.get(T.t).kind : '', title = T.kind === 'house' ? 'Damaged house' : T.kind === 'snow' ? 'Snowy road' : T.kind === 'fire' ? 'Fire!' : bk === 'tree' ? 'Fallen tree' : bk === 'sink' ? 'Sinkhole' : 'Cracked road';
+  const act = T.kind === 'snow' ? 'Call the snowplow' : T.kind === 'fire' ? 'Call a fire truck' : 'Repair';
+  const pop = evUi.pop, ok = E.coins >= cost;
+  pop.innerHTML = `<b>${title}</b>` + (busy ? '<span>Repair crew is on the way…</span>' : `<button id="evGo" ${ok ? '' : 'disabled'}>${ok ? `${act} \u{1FA99}${cost}` : `Need \u{1FA99}${cost}`}</button>`);
+  pop.hidden = false; pop.style.left = clamp(px - 80, 8, innerWidth - 190) + 'px'; pop.style.top = clamp(py - 90, 70, innerHeight - 120) + 'px';
+  const go = pop.querySelector('#evGo'); if (go && ok) go.onclick = () => { if (evAlive()) evStartRepair(T.kind, ref); pop.hidden = true; };
+  clearTimeout(evUi.popT); evUi.popT = setTimeout(() => { pop.hidden = true; }, 7000);
+}
+function evUiFrame(){
+  const on = evAlive() && !(G.cfg.kind !== 'events');
+  for (const k of ['hud', 'fx', 'prepBtn']) if (evUi[k]) evUi[k].hidden = !on;
+  if (!on) { evUi.banner.hidden = true; evUi.pop.hidden = true; evUi.prep.hidden = true; cv.style.transform = ''; return; }
+  const E = G.ev, left = Math.max(0, Math.ceil(E.next - G.time)), c = E.cur;
+  const coin = evUi.hud.querySelector('#evCoin'), txt = '\u{1FA99} ' + E.coins; if (coin.textContent !== txt) { coin.textContent = txt; coin.classList.remove('pop'); void coin.offsetWidth; coin.classList.add('pop'); }
+  evUi.hud.querySelector('#evProg').textContent = `· Events ${Math.min(E.done, E.N)}/${E.N}` + (E.bonus ? ` · ⭐${E.bonus}` : '');
+  evUi.hud.querySelector('#evNext').textContent = c ? `${EV_TYPES[c.type].icon} ${EV_TYPES[c.type].name}${G.time < c.fireAt ? ' in ' + Math.ceil(c.fireAt - G.time) + '…' : ''}` : E.started >= E.N ? 'Last event done. Keep repairing!' : `Next event in ${left} s`;
+  const b = E.banner; if (b && G.time < b.until) { evUi.banner.textContent = b.text; evUi.banner.hidden = false; } else evUi.banner.hidden = true;
+  // shake the board (never with reduced motion)
+  const sh = !evReduced() && G.time < E.shakeUntil; cv.style.transform = sh ? `translate(${Math.sin(performance.now() / 20) * 4}px, ${Math.cos(performance.now() / 17) * 3}px)` : '';
+  // prepare panel (between events only)
+  if (!evUi.prep.hidden) { const key = JSON.stringify([E.prep, !!c, E.coins]);
+    if (evUi.prepKey !== key) { evUi.prepKey = key;
+      evUi.prep.innerHTML = '<b>Prepare for the next event</b>' + Object.entries(EV_PREP).map(([k, P]) => { const own = E.prep[k], dis = own || !!c || E.coins < P.cost;
+        return `<div class="row"><span class="ic">${P.icon}</span><span><b>${P.name}</b>${P.tier === 'plus' ? '<span class="tg">Plus</span>' : ''}<br><span class="small">${P.desc}</span></span><button data-ev="${k}" ${dis ? 'disabled' : ''}>${own ? 'Ready' : '\u{1FA99}' + P.cost}</button></div>`; }).join('') + (c ? '<span class="small">Wait until the event is over.</span>' : '');
+      evUi.prep.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { if (evAlive()) evBuy(b.dataset.ev); }); } }
+  // storm: darker light, clouds, rain
+  const f = evUi.fx, dpr2 = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+  if (f.width !== Math.round(w * dpr2)) { f.width = Math.round(w * dpr2); f.height = Math.round(h * dpr2); }
+  const g = f.getContext('2d'); g.setTransform(dpr2, 0, 0, dpr2, 0, 0); g.clearRect(0, 0, w, h);
+  const sk = E.stormUntil > 0 ? clamp(Math.min((G.time - E.stormFrom) / 3, (E.stormUntil - G.time) / 3), 0, 1) : 0;
+  if (sk > 0) {
+    g.fillStyle = `rgba(28,38,66,${.3 * sk})`; g.fillRect(0, 0, w, h);
+    const t = performance.now() / 1000;
+    for (let i = 0; i < 6; i++) { const x = ((t * (evReduced() ? 0 : 14) + i * w / 4) % (w + 400)) - 200, y = 30 + (i % 3) * 38; g.fillStyle = `rgba(70,80,100,${.55 * sk})`; g.beginPath(); g.ellipse(x, y, 130, 34, 0, 0, 7); g.ellipse(x + 70, y + 8, 90, 28, 0, 0, 7); g.ellipse(x - 70, y + 10, 80, 26, 0, 0, 7); g.fill(); }
+    g.strokeStyle = `rgba(190,215,240,${.55 * sk})`; g.lineWidth = 1.4; g.beginPath();
+    const n = evReduced() ? 40 : 120;
+    for (let i = 0; i < n; i++) { const sx = (i * 97.3) % w, sy = ((i * 53.7) + (evReduced() ? 0 : t * 520 * (.8 + (i % 5) * .08))) % (h + 40) - 20; g.moveTo(sx, sy); g.lineTo(sx - 4, sy + 14); }
+    g.stroke();
+  }
+  // new events: screen tint and weather
+  if (c && ['blizzard', 'heatwave', 'outage', 'tornado'].includes(c.type)) {
+    const until = c.type === 'outage' && E.out ? E.out.until : c.end, k = clamp(Math.min((G.time - c.t0) / 2, (until - G.time) / 2), 0, 1), t = performance.now() / 1000, rd = evReduced();
+    if (c.type === 'blizzard') { g.fillStyle = `rgba(225,238,252,${.3 * k})`; g.fillRect(0, 0, w, h); g.fillStyle = `rgba(255,255,255,${.9 * k})`; const n = rd ? 40 : 130;
+      for (let i = 0; i < n; i++) { const sx = (((i * .6180339) % 1) * (w + 40) + (rd ? 0 : Math.sin(t * .8 + i) * 30 + t * 40) + w + 40) % (w + 40) - 20, sy = ((((i * .7548777) % 1) * (h + 20)) + (rd ? 0 : t * (120 + (i % 4) * 30))) % (h + 20) - 10; g.beginPath(); g.arc(sx, sy, 1.5 + (i % 3) * .8, 0, 7); g.fill(); } }
+    else if (c.type === 'heatwave') { g.fillStyle = `rgba(255,170,60,${.14 * k})`; g.fillRect(0, 0, w, h); g.font = '54px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'right'; g.fillText('\u{2600}\u{FE0F}', w - 14, 110 + (rd ? 0 : Math.sin(t * 2) * 4)); }
+    else if (c.type === 'outage') { const warn = G.time < c.fireAt, a = warn ? (rd ? .12 : (Math.sin(t * 16) > .2 ? .3 : .02)) : .34 * k; g.fillStyle = `rgba(8,10,28,${a})`; g.fillRect(0, 0, w, h); }
+    else { g.fillStyle = `rgba(120,115,95,${.22 * k})`; g.fillRect(0, 0, w, h); }
+  }
+}
+
+/* ---- test hook (only with ?llsimtest) ---- */
+if (window.__LL) window.__LL.ev = {
+  start: (seed, id, n) => { evBegin(ALL_CITIES().find(c => c.id === (id || 'seattle')), seed | 0, n || 6); return true; },
+  force: type => evStartEvent(type), coins: n => { G.ev.coins += n; }, repair: (kind, ref) => evStartRepair(kind, kind === 'house' ? G.houses[ref] : kind === 'fire' ? G.ev.fires[ref] : ref), buy: evBuy,
+  state: () => { const E = G.ev; return {time: +G.time.toFixed(2), score: G.score, coins: E.coins, spent: E.spent, bonus: E.bonus, started: E.started, done: E.done, next: E.next, cur: E.cur && E.cur.type, brk: [...E.brk.keys()].sort((a, b) => a - b), pend: E.pendBrk.length, dmg: G.houses.filter(h => h.dmg).map(h => h.i), snow: [...E.snow.keys()].sort((a, b) => a - b), fires: E.fires.length, out: E.out ? E.out.saved.length : 0, lights: G.lights.size, craters: E.craters.map(q => q.t + q.kind[0] + (q.done ? '!' : '')), prep: JSON.stringify(E.prep), hist: E.hist.join(','), stomps: E.stomps.length, hid: E.hidT.size, reps: E.reps.length, hap: +G.hap.toFixed(2), cars: G.cars.length, houses: G.houses.length, closed: [...G.closed.keys()].sort((a, b) => a - b), log: E.log}; },
+  hash: () => { const s = JSON.stringify(window.__LL.ev.state()) + ':' + G.cars.map(c => c.id + ',' + c.seg + ',' + c.s.toFixed(3)).join(';'); let h = 0; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h; },
+  build: (tiles, ends) => { for (const t of tiles) { if (G.occ[t] === 0) G.occ[t] = 1; } for (let k = 0; k + 1 < tiles.length; k++) connect(tiles[k], tiles[k + 1]); for (const [a, b] of (ends || [])) connect(a, b); },
+  face: h => faceTile(G.houses[h]), ents: () => G.dests.map(d => entsOf(d)), free: t => G.occ[t] === 0 && G.terrain[t] === 0 && inRect(G.rect, t), nb4: t => neighbors4(t),
+  tap: (px, py) => evTap(px, py), target: (px, py) => evTarget(px, py), over: () => evEnd(false), win: () => evEnd(true), ui: () => evUiFrame()
+};
+/* ===== end EVENTS MODE ===== */
 })();
 </script>
 
