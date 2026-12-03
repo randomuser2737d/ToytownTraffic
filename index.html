@@ -92,7 +92,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ed-sep{width:1px;height:28px;background:var(--panel-line)}
 #hint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 78px);transform:translateX(-50%);background:var(--panel);color:var(--ink);border:1px solid var(--panel-line);box-shadow:0 10px 30px rgba(0,0,0,.18);padding:12px 12px 12px 14px;border-radius:16px;font-size:13px;width:min(440px, calc(100% - 32px));display:flex;gap:12px;align-items:center;animation:hintIn .35s ease-out}
 #hint[hidden],#statsChip[hidden]{display:none!important}
-#compass{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:3;display:flex;align-items:center;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;box-shadow:0 4px 0 var(--panel-line),0 8px 18px rgba(0,0,0,.10)}
+#compass{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:0;display:flex;align-items:center;gap:4px;padding:4px;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;box-shadow:0 4px 0 var(--panel-line),0 8px 18px rgba(0,0,0,.10)}
 #compass[hidden]{display:none!important}
 #compass button{position:relative;width:38px;height:38px;border-radius:14px;border:1px solid var(--panel-line);background:var(--land);color:var(--ink);font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--panel-line);padding:0;touch-action:manipulation}
 #compass button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--panel-line)}
@@ -757,7 +757,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.4.5';
+var APP_VERSION = 'v0.5.0';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -3174,9 +3174,9 @@ function removeRoad(t){
   graphChanged(); sfx('erase'); buzz('erase');
 }
 cv.addEventListener('contextmenu', e => e.preventDefault());
-const ptrs = new Map(); let gesture = null, camDrag = null;
+const ptrs = new Map(); let gesture = null, camDrag = null; const SP = {held: false, used: false}; const ZMIN = 0.5, ZMAX = 5;
 // finish a rotate / tilt gesture: snap the turn to the nearest quarter (animated) and remember the tilt
-function camSettle(){ if (VW.dTh == null && VW.dTl == null) return; viewSync(); viewGo(Math.round(VW.th/(Math.PI/2)), VW.tl); }
+function camSettle(){ if (VW.dTh == null && VW.dTl == null) return; viewSync(); VW.th0 = VW.th1 = VW.th; VW.tl0 = VW.tl1 = VW.tl; VW.t0 = -9; VW.dTh = VW.dTl = null; VW.pth = null; if (Math.abs(VW.om) < 0.15) { VW.om = 0; viewSave(); } else VW.om = clamp(VW.om, -6, 6); } // free spin: no snap, the glide eases out in viewStep
 function camDragMove(e){
   const d = camDrag, dx = e.clientX - d.x, dy = e.clientY - d.y;
   if (!d.axis) { if (Math.hypot(dx, dy) < 6) return; d.axis = Math.abs(dx) >= Math.abs(dy) ? 'rot' : 'tilt'; }
@@ -3187,32 +3187,34 @@ function camDragEnd(e){
   if (d.axis) camSettle(); else if (d.btn === 2 && e.type === 'pointerup' && !G.over && !G.modal) { pushUndo(); eraseAt(tileAt(e.clientX, e.clientY)); }
 }
 function baseMid(){ const t = G.camTo; return t.top + (ch - t.top - t.bot)/2; }
+const softZ = z => z < ZMIN ? Math.max(ZMIN*0.7, ZMIN - (ZMIN - z)*0.5) : z > ZMAX ? Math.min(ZMAX*1.25, ZMAX + (z - ZMAX)*0.4) : z; // soft limits: a little rubber-band past the ends, then it eases back
 function setZoom(z, fx, fy, pxFixed){
   const v = G.view, my = baseMid();
   const bx = cw/2 + (fx - v.px - cw/2)/v.z, by = my + (fy - v.py - my)/v.z;
-  v.z = clamp(z, 1, 4);
+  v.z = softZ(z);
   const tx = pxFixed ? pxFixed[0] : fx, ty = pxFixed ? pxFixed[1] : fy;
   v.px = tx - cw/2 - (bx - cw/2)*v.z; v.py = ty - my - (by - my)*v.z;
-  if (v.z === 1 && !pxFixed) { v.px = 0; v.py = 0; }
+  if (v.z === 1 && !pxFixed && v.zt == null) { v.px = 0; v.py = 0; }
   v.px = clamp(v.px, -cw*v.z, cw*v.z); v.py = clamp(v.py, -ch*v.z, ch*v.z);
 }
-cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); setZoom(G.view.z * Math.exp(-e.deltaY*0.0015), e.clientX, e.clientY); }, {passive:false});
+function zoomBy(f, fx, fy){ if (!G) return; const v = G.view; v.zt = clamp((v.zt != null ? v.zt : v.z)*f, ZMIN, ZMAX); v.za = [fx, fy]; }
+cv.addEventListener('wheel', e => { if (!G) return; e.preventDefault(); zoomBy(Math.exp(-e.deltaY*(e.deltaMode === 1 ? 0.04 : 0.0015)), e.clientX, e.clientY); }, {passive:false});
 cv.addEventListener('pointerdown', e => {
   audGesture();
   if (!G || G.over || G.modal) return;
   cv.setPointerCapture(e.pointerId);
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
-  if (ptrs.size === 1 && (e.button === 2 || (e.button === 0 && e.altKey && e.pointerType === 'mouse'))) { // right-drag / Alt+drag: look around (a right-click without a drag still erases)
+  VW.om = 0; if (ptrs.size === 1 && (e.button === 2 || (e.button === 0 && e.altKey && e.pointerType === 'mouse'))) { // right-drag / Alt+drag: look around (a right-click without a drag still erases)
     camDrag = {id: e.pointerId, x: e.clientX, y: e.clientY, btn: e.button, th0: VW.th, tl0: VW.tl, axis: null}; return; }
   if (ptrs.size === 2) {
     if (stroke && stroke.mode !== 'mway' && stroke.mode !== 'ferry' && stroke.mode !== 'metro' && G.undo.length) applyRoadState(G.undo.pop());
-    stroke = null; G.mwPreview = null; G.bp = null;
+    stroke = null; G.mwPreview = null; G.bp = null; G.view.zt = null; VW.om = 0;
     const [p1, p2] = [...ptrs.values()];
     gesture = {d0: Math.hypot(p1.x-p2.x, p1.y-p2.y) || 1, mx: (p1.x+p2.x)/2, my: (p1.y+p2.y)/2, z0: G.view.z, px0: G.view.px, py0: G.view.py, a0: Math.atan2(p2.y-p1.y, p2.x-p1.x), aPrev: Math.atan2(p2.y-p1.y, p2.x-p1.x), aSum: 0, th0: VW.th, tl0: VW.tl, mode: null};
     return;
   }
   if (ptrs.size > 2) return;
-  if (e.button === 1) { gesture = {pan: true, x: e.clientX, y: e.clientY, px0: G.view.px, py0: G.view.py}; return; }
+  if (e.button === 1 || (SP.held && e.button === 0 && e.pointerType === 'mouse')) { SP.used = true; gesture = {pan: true, x: e.clientX, y: e.clientY, px0: G.view.px, py0: G.view.py}; return; }
   const touch = isTouchPtr(e);
   let t = tileAt(e.clientX, e.clientY);
   const mode = (e.button === 2) ? 'erase' : tool;
@@ -3479,21 +3481,28 @@ function endPtr(e){
   stroke = null;
 }
 cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
-el0('cmpL').onclick = () => viewTurn(-1); el0('cmpR').onclick = () => viewTurn(1); el0('cmpN').onclick = () => viewReset();
+el0('cmpL').onclick = () => viewTurn(-0.5); el0('cmpR').onclick = () => viewTurn(0.5); el0('cmpN').onclick = () => viewReset();
 function updateCompass(){
   const c = document.getElementById('compass'); if (!c) return; const on = !!G && !G.replay && !G.over && !document.getElementById('top').hidden;
   if (c.hidden === on) c.hidden = !on; if (!on) return;
   document.getElementById('cmpNeedle').setAttribute('transform', `rotate(${(VW.th*180/Math.PI).toFixed(1)} 20 20)`);
 }
+addEventListener('keyup', e => {
+  if (e.key==='q'||e.key==='Q') { if (VW.keys < 0) VW.keys = 0; } if (e.key==='e'||e.key==='E') { if (VW.keys > 0) VW.keys = 0; }
+  if (e.key===' ') { const was = SP.held && !SP.used; SP.held = false; if (was && G && !G.over && !G.plan) setSpeed(G.speed===0?1:0); }
+});
+addEventListener('blur', () => { VW.keys = 0; SP.held = false; });
 addEventListener('keydown', e => {
   if (!G || G.over) return;
   if ((e.ctrlKey || e.metaKey) && (e.key==='z'||e.key==='Z')) { doUndo(); e.preventDefault(); return; }
   if (e.key==='Escape' && G.plan) { endPlan(false); return; }
-  if (e.key===' ') { if (!G.plan) setSpeed(G.speed===0?1:0); e.preventDefault(); }
+  if (e.key===' ') { if (!e.repeat) { SP.held = true; SP.used = false; } e.preventDefault(); } // space toggles pause on release unless it was used for a pan-drag
   if (e.key==='1') setSpeed(1); if (e.key==='2') setSpeed(2);
   if (e.key==='x'||e.key==='X') setTool(tool==='erase'?'draw':'erase'); // (E is now rotate-view)
-  if (e.key==='q'||e.key==='Q') viewTurn(-1);
-  if (e.key==='e'||e.key==='E') viewTurn(1);
+  if (e.key==='q'||e.key==='Q') { if (!e.ctrlKey && !e.metaKey) VW.keys = -1; } // held: smooth spin, with a glide on release
+  if (e.key==='e'||e.key==='E') { if (!e.ctrlKey && !e.metaKey) VW.keys = 1; }
+  if (e.key==='+'||e.key==='='||e.key==='NumpadAdd') zoomBy(1.3, cw/2, ch/2);
+  if (e.key==='-'||e.key==='_'||e.key==='NumpadSubtract') zoomBy(1/1.3, cw/2, ch/2);
   if (e.key==='r'||e.key==='R') setTool('round');
   if (e.key==='d'||e.key==='D') setTool('draw');
   if (e.key==='f'||e.key==='F') { G.view = {z:1, px:0, py:0}; }
@@ -3610,24 +3619,39 @@ let ISO_B = ISO_A*TILT0, LIFT = 1/(2*ISO_B); // ISO_B follows the tilt (pitch); 
 // screen = (ox, oy) + s * M * (x, y), M = [m0 m1; m2 m3] = [A*(c-s), -A*(s+c); B*(c+s), B*(c-s)] with c = cos th, s = sin th. At th = 0 this is the classic iso view.
 // VDX/VDY = world vector pointing toward the camera (screen-down); depth along the view = VDX*x + VDY*y. LFX/LFY = world shift per unit height (straight up on screen).
 const VW = {th0: 0, th1: 0, tl0: TILT0, tl1: TILT0, t0: -9, dTh: null, dTl: null, th: 0, tl: TILT0};
-let VC = 1, VS = 0, VDX = 1, VDY = 1, LFX = -LIFT, LFY = -LIFT, VQ = 0;
-VW.th0 = VW.th1 = (SET.vq|0)*Math.PI/2; VW.tl0 = VW.tl1 = SET.vt || TILT0;
+let VC = 1, VS = 0, VDX = 1, VDY = 1, LFX = -LIFT, LFY = -LIFT, V8 = 0, VA = 0; // V8 / VA: nearest of 8 view directions (index, radians) for cached layers that bake in a direction
+VW.om = 0; VW.pth = null; VW.keys = 0; VW.lastT = null;
+VW.th0 = VW.th1 = (() => { try { const a = JSON.parse(localStorage.getItem(SET_KEY)).va; if (isFinite(a)) return +a; } catch(e) {} return (SET.vq|0)*Math.PI/2; })(); VW.tl0 = VW.tl1 = SET.vt || TILT0;
 function viewSync(){
   const k = ease(clamp((now - VW.t0)/0.3, 0, 1));
   const th = VW.dTh != null ? VW.dTh : VW.th0 + (VW.th1 - VW.th0)*k, tl = VW.dTl != null ? VW.dTl : VW.tl0 + (VW.tl1 - VW.tl0)*k;
   VW.th = th; VW.tl = tl; ISO_B = ISO_A*tl; LIFT = 1/(2*ISO_B);
   VC = Math.cos(th); VS = Math.sin(th); VDX = VC + VS; VDY = VC - VS; LFX = -LIFT*VDX; LFY = -LIFT*VDY;
-  VQ = ((Math.round(th/(Math.PI/2)) % 4) + 4) % 4; // quarter used to key the cached layers that bake in a shading direction
+  V8 = ((Math.round(th/(Math.PI/4)) % 8) + 8) % 8; VA = V8*Math.PI/4; // nearest of 8 directions: keys the cached layers that bake in a shading direction (changes at most every 45 degrees)
 }
+// once per frame: drag velocity, held Q/E, inertia glide, smooth zoom tween, over-zoom spring-back
+function viewStep(dt){
+  if (!G) return; viewSync(); const animating = now - VW.t0 < 0.3 && VW.th0 !== VW.th1;
+  if (VW.dTh != null) { if (VW.pth != null) VW.om += ((VW.dTh - VW.pth)/Math.max(dt, 0.004) - VW.om)*0.35; VW.pth = VW.dTh; }
+  else {
+    VW.pth = null;
+    if (VW.keys && !animating) { const tgt = VW.keys*2.0; VW.om += (tgt - VW.om)*Math.min(1, dt*8); VW.th0 = VW.th1 = VW.th + VW.om*dt; VW.t0 = -9; }
+    else if (Math.abs(VW.om) > 0.02 && !animating) { VW.th0 = VW.th1 = VW.th + VW.om*dt; VW.t0 = -9; VW.om *= Math.exp(-dt*3.2); if (Math.abs(VW.om) <= 0.02) { VW.om = 0; viewSave(); } }
+    else if (animating) VW.om = 0;
+  }
+  const v = G.view; if (v.zt != null) { const f = Math.min(1, dt*12); setZoom(v.z*Math.pow(v.zt/v.z, f), v.za[0], v.za[1]); if (Math.abs(v.zt/v.z - 1) < 0.002) v.zt = null; }
+  else if (!gesture && (v.z < ZMIN - .001 || v.z > ZMAX + .001)) setZoom(v.z + (clamp(v.z, ZMIN, ZMAX) - v.z)*Math.min(1, dt*10), cw/2, ch/2);
+}
+function viewSave(){ SET.vq = ((Math.round(VW.th1/(Math.PI/2)) % 4) + 4) % 4; SET.va = +(((VW.th1 % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI)).toFixed(4); SET.vt = +VW.tl1.toFixed(3); saveSet(); }
 const vdepth = (x, y) => VDX*x + VDY*y;
-const vrot = (x, y) => { const c = [1,0,-1,0][VQ], s = [0,1,0,-1][VQ]; return [c*x + s*y, -s*x + c*y]; }; // a view-frame offset (e.g. "down-right") as a world offset, for the current quarter
-function viewGo(q, tl, instant){ // animate to q quarter turns (integer, unwrapped) and tilt tl
-  viewSync(); VW.th0 = VW.th; VW.tl0 = VW.tl; VW.th1 = q*Math.PI/2; VW.tl1 = clamp(tl, TILT_MIN, TILT_MAX); VW.t0 = instant ? -9 : now; VW.dTh = VW.dTl = null;
-  SET.vq = ((q % 4) + 4) % 4; SET.vt = +VW.tl1.toFixed(3); saveSet();
+const vrot = (x, y) => { const c = Math.cos(VA), s = Math.sin(VA); return [c*x + s*y, -s*x + c*y]; }; // a view-frame offset (e.g. "down-right") as a world offset, for the current quarter
+function viewGo(q, tl, instant){ // animate to q quarter turns (any real number, unwrapped) and tilt tl
+  viewSync(); VW.th0 = VW.th; VW.tl0 = VW.tl; VW.th1 = q*Math.PI/2; VW.tl1 = clamp(tl, TILT_MIN, TILT_MAX); VW.t0 = instant ? -9 : now; VW.dTh = VW.dTl = null; VW.om = 0; VW.pth = null;
+  viewSave();
 }
-const viewQ = () => Math.round(VW.th1/(Math.PI/2));
-const viewTurn = dq => viewGo(viewQ() + dq, VW.tl1);
-const viewReset = () => viewGo(4*Math.round(viewQ()/4), TILT0);
+const viewQ = () => VW.th1/(Math.PI/2);
+const viewTurn = dq => viewGo(viewQ() + dq, VW.tl1); // dq in quarter turns (the buttons pass +-0.5 = 45 degrees)
+const viewReset = () => { viewSync(); viewGo(4*Math.round(VW.th/(2*Math.PI)), TILT0); }; // north = the nearest multiple of 360
 const w2s = (c, x, y) => [c.ox + c.s*(c.m[0]*x + c.m[1]*y), c.oy + c.s*(c.m[2]*x + c.m[3]*y)];
 const s2w = (c, px, py) => { const m = c.m, u = (px - c.ox)/c.s, v = (py - c.oy)/c.s, det = m[0]*m[3] - m[1]*m[2]; return [(m[3]*u - m[1]*v)/det, (m[0]*v - m[2]*u)/det]; };
 function camGoal(){
@@ -3842,7 +3866,7 @@ function buildTrees(){
     const tl = []; oc.list = tl; let ti = 0;
     const tree = (x, y, r, c1, c2) => {
       if (P.flat) { g.fillStyle = 'rgba(0,0,0,.07)'; g.beginPath(); g.arc(x+.05, y+.07, .17, 0, 7); g.fill(); g.fillStyle = c1; g.beginPath(); g.arc(x, y, .16, 0, 7); g.fill(); if (hash(Math.round(x*40+y*400)) & 1) { g.beginPath(); g.arc(x+.22, y+.12, .11, 0, 7); g.fill(); } return; }
-      g.fillStyle = `rgba(0,0,0,${.12*P.shade})`; { const [ox_, oy_] = vrot(.06, .12); g.beginPath(); g.ellipse(x + ox_, y + oy_, VQ & 1 ? r*.6 : r*.95, VQ & 1 ? r*.95 : r*.6, 0, 0, 7); g.fill(); }
+      g.fillStyle = `rgba(0,0,0,${.12*P.shade})`; { const [ox_, oy_] = vrot(.06, .12); g.beginPath(); g.ellipse(x + ox_, y + oy_, r*.95, r*.6, -VA, 0, 7); g.fill(); }
       tl.push({x, y, r, c1, c2, i: ti}); // iso: only the ground shadow is cached; trunk + canopy are drawn upright per frame in pass 2
     };
     for (let i=0;i<N;i++) {
@@ -3959,7 +3983,7 @@ function drawHouse(h){
     const [fx, fy] = DIRS[h.face||0], diag = fx && fy, tw = h.turned ? Math.max(0, 1 - (now - h.turned)*4) : 0;
     const th = Math.atan2(fy, fx) - Math.PI/2, sc = 1 + tw*0.15;
     ctx.save(); ctx.translate(x, y); ctx.rotate(th); ctx.scale(sc, sc);
-    const nPark = Math.min(h.idle + (h.rest||0), 4), spr = k >= 1 ? houseSprite(col, diag, h.apt, nPark) : null;
+    const nPark = Math.min(h.idle + (h.rest||0), 4), spr = k >= 1 ? houseSprite(col, diag, h.apt, P.flat ? nPark : 0) : null;
     if (spr) ctx.drawImage(spr, -HS_R, -HS_R, HS_R*2, HS_R*2);
     else {
       const reach = diag ? 0.66 : 0.5;
@@ -3973,6 +3997,9 @@ function drawHouse(h){
     // the block itself is an upright toy block drawn in pass 2 (after cars); its centre sits 0.12 tiles behind the house node along the facing
     const bx = x + 0.12*Math.sin(th)*sc, by = y - 0.12*Math.cos(th)*sc;
     if (!P.flat) defer(vdepth(bx, by), () => drawHouseBlock(h, bx, by, k*sc, col));
+    if (!P.flat && k >= 1) { const sp = [[-0.1, 0.22], [0.1, 0.22], [-0.1, 0.52], [0.1, 0.52]], ct = Math.cos(th), st2 = Math.sin(th);
+      for (let p = 0; p < nPark; p++) { const wx = x + sc*(sp[p][0]*ct - sp[p][1]*st2), wy = y + sc*(sp[p][0]*st2 + sp[p][1]*ct), pa = th + Math.PI/2;
+        defer(vdepth(wx, wy), () => { ctx.globalAlpha = 1; car3(wx, wy, pa, col, {hl: .16, hw: .095, hb: .06, hc: .06, cab: [-.08, .07]}); }); } }
 }
 // a toy house: darker walls (two visible faces) under a little hip roof, or a taller flat-roofed block for apartments
 function drawHouseBlock(h, bx, by, z, col){
@@ -4031,6 +4058,7 @@ function toyCar(col, L, Wd, rad, roof){
   ctx.fillStyle = shade(col, -.1); rr(-L*0.36, -Wd*0.5, L*0.52, Wd, 0.025); ctx.fill();                    // roof panel
 }
 function drawParked(col, n){
+  if (!pal().flat) return; // 3D themes draw parked cars as real boxes in pass 2 (see drawHouse)
   const spots = [[-0.1, 0.22], [0.1, 0.22], [-0.1, 0.52], [0.1, 0.52]];
   for (let p=0; p<n; p++) {
     const [cx2, cy2] = spots[p];
@@ -4117,6 +4145,32 @@ function drawVehicle(car){
     ctx.fillStyle = 'rgba(255,240,180,.35)'; ctx.beginPath(); ctx.moveTo(0.19,-0.07); ctx.lineTo(0.42,-0.13); ctx.lineTo(0.42,0.13); ctx.lineTo(0.19,0.07); ctx.closePath(); ctx.fill();
   }
 }
+
+// 3D vehicle: body box + cabin box, windows, wheels, lamps; all in world space so it is right at any spin and tilt
+function drawVehicle3(car, px, py, ang){
+  const col = car.color >= 0 ? CAR_COLORS[car.color] : '#f4f7f8';
+  if (car.kind === 'truck') {
+    const c = Math.cos(ang), s = Math.sin(ang), z0 = 0.03;
+    shadowHull([[px + c*.28 - s*.12, py + s*.28 + c*.12], [px + c*.28 + s*.12, py + s*.28 - c*.12], [px - c*.28 + s*.12, py - s*.28 - c*.12], [px - c*.28 - s*.12, py - s*.28 + c*.12]], 0.2, .2*pal().shade);
+    const near = (-s*VDX + c*VDY) > 0 ? 1 : -1;
+    for (const a of [-.17, .05, .2]) wheel3(px, py, c, s, a, -near*.12, .042);
+    prism(px, py, c, s, -.28, .1, -.12, .12, z0, .19, '#e9edf0', {top: '#f4f7f8', ol: '#7d8b96'});
+    prism(px, py, c, s, .12, .28, -.11, .11, z0, .14, '#7d8b96', {top: '#8c9aa5', win: [null, [.15, .85, .35, .85], null, [.15, .85, .35, .85]]});
+    for (const a of [-.17, .05, .2]) wheel3(px, py, c, s, a, near*.12, .042);
+    return;
+  }
+  const st = car.kind === 'amb' ? 'classic' : (store.carStyle || 'classic'), amb = car.kind === 'amb';
+  const sp = st === 'van' ? {hl: .23, hw: .11, hb: .075, hc: .085, cab: [-.19, .13]} : st === 'sport' ? {hl: .2, hw: .1, hb: .055, hc: .05, cab: [-.1, .08]} : st === 'retro' ? {hl: .19, hw: .11, hb: .07, hc: .075, cab: [-.1, .09], roof: shade(col, -.15)} : {hl: .19, hw: .11, hb: .07, hc: .07, cab: [-.1, .08]};
+  if (amb) { sp.roof = '#f4f7f8'; sp.hc = .08; sp.cab = [-.13, .1]; }
+  const q = car3(px, py, ang, col, sp, st), c = q.c, s = q.s, L = sp.hl, Wd = sp.hw, zl = 0.075, fr = c*VDX + s*VDY > 0, rr0 = -c*VDX - s*VDY > 0;
+  if (amb) { const on = Math.floor(now*6) % 2, zt = 0.03 + sp.hb + sp.hc;
+    prism(px, py, c, s, -.03, .01, -.09, -.01, zt, zt + .03, on ? '#e5484d' : '#3e7bfa', {lw: .008}); prism(px, py, c, s, -.03, .01, .01, .09, zt, zt + .03, on ? '#3e7bfa' : '#e5484d', {lw: .008}); }
+  // lamps on the near end faces and sides
+  if (car.stuck > 0.25 || (car.brk && car.state !== 'unload')) { if (rr0) { ctx.globalAlpha = car.stuck > 0.25 ? Math.min(1, car.stuck*2) : 0.9; lamp3(px, py, c, s, -L, -Wd*.6, zl, .022, '#ff3b30'); lamp3(px, py, c, s, -L, Wd*.6, zl, .022, '#ff3b30'); ctx.globalAlpha = 1; } }
+  if (car.ind && car.state !== 'unload' && Math.floor(now*3.2 + (car.id%5)*0.13) % 2 === 0) { const sd = car.ind > 0 ? Wd : -Wd; lamp3(px, py, c, s, L - .02, sd, zl, .022, '#ffb02e'); lamp3(px, py, c, s, -L + .02, sd, zl, .022, '#ffb02e'); }
+  if (NIGHT() && fr) { lamp3(px, py, c, s, L, -Wd*.6, zl, .028, '#fff3b8'); lamp3(px, py, c, s, L, Wd*.6, zl, .028, '#fff3b8'); }
+  else if (NIGHT()) { lamp3(px, py, c, s, L - .01, -Wd*.9, zl, .02, '#fff3b8'); lamp3(px, py, c, s, L - .01, Wd*.9, zl, .02, '#fff3b8'); }
+}
 function drawWeather(){
   if (!G || G.weather === 'clear') return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4172,12 +4226,63 @@ function extrude(x0, y0, x1, y1, h, col, o){
   o = o || {}; const ex = h*LFX, ey = h*LFY, P = pal(), side1 = o.sideE || shade(col, -.22), side2 = o.sideS || shade(col, -.36), olc = o.ol || OL(P, col, -.42);
   const sx = VDX > 0 ? 1 : -1, sy = VDY > 0 ? 1 : -1, fx = sx > 0 ? x1 : x0, fy = sy > 0 ? y1 : y0; // the x face and y face that look toward the camera
   ctx.lineJoin = 'round';
-  if (!o.noShadow) { const sdx = -ex*.5 + .06*VDX, sdy = -ey*.5 + .06*VDY, l = x0 + Math.min(.06*VDX, sdx), r = x1 + Math.max(.06*VDX, sdx), t = y0 + Math.min(.06*VDY, sdy), b = y1 + Math.max(.06*VDY, sdy);
-    ctx.fillStyle = `rgba(0,0,0,${.2*P.shade})`; ctx.beginPath(); ctx.rect(l, t, r - l, b - t); ctx.fill(); }
+  if (!o.noShadow) shadowHull([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], h*(o.sl || 0.55), .2*P.shade);
   ctx.lineWidth = o.lw || 0.02; ctx.strokeStyle = olc;
   ctx.fillStyle = sideBlend(side2, side1, sideT(sx, 0)); ctx.beginPath(); ctx.moveTo(fx, y0); ctx.lineTo(fx, y1); ctx.lineTo(fx + ex, y1 + ey); ctx.lineTo(fx + ex, y0 + ey); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = sideBlend(side2, side1, sideT(0, sy)); ctx.beginPath(); ctx.moveTo(x0, fy); ctx.lineTo(x1, fy); ctx.lineTo(x1 + ex, fy + ey); ctx.lineTo(x0 + ex, fy + ey); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = col; ctx.beginPath(); ctx.rect(x0 + ex, y0 + ey, x1 - x0, y1 - y0); ctx.fill(); ctx.stroke();
+}
+
+// ---- fixed world light: shadows fall along LSX,LSY (world units per unit of height) whatever the view angle ----
+const LSX = 0.62, LSY = 0.44;
+// a contact shadow: the convex hull of a footprint and the same footprint pushed along the light by `len`, so it always touches the base
+function shadowHull(pts, len, a){
+  const dx = LSX*len, dy = LSY*len, q = [];
+  for (const p of pts) { q.push([p[0], p[1]], [p[0] + dx, p[1] + dy]); }
+  q.sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+  const cr = (o, u, v) => (u[0]-o[0])*(v[1]-o[1]) - (u[1]-o[1])*(v[0]-o[0]), lo = [], up = [];
+  for (const p of q) { while (lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = q.length-1; i >= 0; i--) { const p = q[i]; while (up.length >= 2 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+  lo.pop(); up.pop(); const h = lo.concat(up); if (h.length < 3) return;
+  ctx.fillStyle = `rgba(0,0,0,${a})`; ctx.beginPath(); ctx.moveTo(h[0][0], h[0][1]); for (let i = 1; i < h.length; i++) ctx.lineTo(h[i][0], h[i][1]); ctx.closePath(); ctx.fill();
+}
+// an oriented box in world space (heading c,s; local box [a0,a1]x[b0,b1], heights z0..z1): draws the camera-facing sides then the top. wins: optional window colours drawn on each side face.
+function prism(cx, cy, c, s, a0, a1, b0, b1, z0, z1, col, o){
+  o = o || {}; const P = pal(), ex0 = z0*LFX, ey0 = z0*LFY, ex1 = z1*LFX, ey1 = z1*LFY;
+  const X = (a, b) => cx + c*a - s*b, Y = (a, b) => cy + s*a + c*b;
+  const px = [X(a0,b0), X(a1,b0), X(a1,b1), X(a0,b1)], py = [Y(a0,b0), Y(a1,b0), Y(a1,b1), Y(a0,b1)];
+  const nx = [s, c, -s, -c], ny = [-c, s, c, s]; // outward normals of edges 0->1, 1->2, 2->3, 3->0
+  const sE = o.sideE || shade(col, -.22), sS = o.sideS || shade(col, -.36), olc = o.ol || OL(P, col, -.45);
+  ctx.lineJoin = 'round'; ctx.lineWidth = o.lw || 0.012; ctx.strokeStyle = olc;
+  for (let i = 0; i < 4; i++) {
+    if (nx[i]*VDX + ny[i]*VDY <= 0.001) continue;
+    const j = (i + 1) & 3, fc = (o.faceCol && o.faceCol[i]) || sideBlend(sS, sE, sideT(nx[i], ny[i]));
+    ctx.fillStyle = fc; ctx.beginPath(); ctx.moveTo(px[i] + ex0, py[i] + ey0); ctx.lineTo(px[j] + ex0, py[j] + ey0); ctx.lineTo(px[j] + ex1, py[j] + ey1); ctx.lineTo(px[i] + ex1, py[i] + ey1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (o.win && o.win[i]) { const w = o.win[i], tt = sideT(nx[i], ny[i]), u0 = w[0], u1 = w[1], v0 = w[2], v1 = w[3];
+      const L = (t, vv) => [px[i] + (px[j]-px[i])*t + ex0 + (ex1-ex0)*vv, py[i] + (py[j]-py[i])*t + ey0 + (ey1-ey0)*vv];
+      const A = L(u0, v0), B = L(u1, v0), C = L(u1, v1), D = L(u0, v1);
+      ctx.fillStyle = sideBlend('#8fb7c9', '#cfe9f4', tt); ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.closePath(); ctx.fill(); }
+  }
+  ctx.fillStyle = o.top || col; ctx.beginPath(); ctx.moveTo(px[0] + ex1, py[0] + ey1); ctx.lineTo(px[1] + ex1, py[1] + ey1); ctx.lineTo(px[2] + ex1, py[2] + ey1); ctx.lineTo(px[3] + ex1, py[3] + ey1); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+// a wheel: an upright disc in the car's side plane, so it is a correct ellipse at any angle and tilt
+function wheel3(cx, cy, c, s, a, b, r){
+  ctx.save(); ctx.transform(c*r, s*r, LFX*r, LFY*r, cx + c*a - s*b + r*LFX, cy + s*a + c*b + r*LFY);
+  ctx.fillStyle = '#2b2d33'; ctx.beginPath(); ctx.arc(0, 0, 1, 0, 7); ctx.fill(); ctx.restore();
+}
+// a small round lamp on a car (a tiny world disc lifted to height z)
+function lamp3(cx, cy, c, s, a, b, z, r, col){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx + c*a - s*b + z*LFX, cy + s*a + c*b + z*LFY, r, 0, 7); ctx.fill(); }
+// 3D toy car at world (px,py), heading ang. spec: {hl, hw, hb (body height), cab:[a0,a1], hc (cabin height), roof}
+function car3(px, py, ang, col, sp, st){
+  const P = pal(), c = Math.cos(ang), s = Math.sin(ang), hl = sp.hl, hw = sp.hw, z0 = 0.03, hb = z0 + (sp.hb || 0.07), hc = hb + (sp.hc || 0.07);
+  shadowHull([[px + c*hl - s*hw, py + s*hl + c*hw], [px + c*hl + s*hw, py + s*hl - c*hw], [px - c*hl + s*hw, py - s*hl - c*hw], [px - c*hl - s*hw, py - s*hl + c*hw]], hc*0.8, .2*P.shade);
+  const near = (-s*VDX + c*VDY) > 0 ? 1 : -1, wr = 0.04, wa = hl*0.58;
+  for (const sg of [-near]) { wheel3(px, py, c, s, wa, sg*hw, wr); wheel3(px, py, c, s, -wa, sg*hw, wr); } // far side first (mostly hidden)
+  prism(px, py, c, s, -hl, hl, -hw, hw, z0, hb, col, {top: shade(col, .08)});
+  if (sp.cab) { const w = sp.win || [[.1, .9, .2, .85], [.12, .88, .2, .85], [.1, .9, .2, .85], [.12, .88, .2, .85]]; // windows on every cabin face; the tint is lighter on the lit sides
+    prism(px, py, c, s, sp.cab[0], sp.cab[1], -hw*0.84, hw*0.84, hb, hc, col, {top: sp.roof || shade(col, -.1), win: w, faceCol: null, lw: 0.01}); }
+  for (const sg of [near]) { wheel3(px, py, c, s, wa, sg*hw, wr); wheel3(px, py, c, s, -wa, sg*hw, wr); }
+  return {c, s};
 }
 // ---- small drawing additions: shop icons, wish bubbles, resident faces, thought bubbles ----
 const EMO_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -4268,7 +4373,7 @@ function render(){
   ctx.save(); ctx.beginPath(); if (P.flat) ctx.rect(-2, -2, W+4, H+4); else ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); // flat look: land shows (fogged) outside the buildable area
   // ---- terrain: land base, soft-edged water and hills, trees ----
   ctx.fillStyle = P.land; if (vis) ctx.fillRect(vx0 - (vx0 ? 0 : .5), vy0 - (vy0 ? 0 : .5), vw + (vx0 ? 0 : .5) + (vx1 < W ? 0 : .5), vh + (vy0 ? 0 : .5) + (vy1 < H ? 0 : .5));
-  const tkey = G.city.id + P.id + TH.dark + 'v' + VQ; // hill sides / tree shadows bake in the view direction: rebuilt once per quarter-turn
+  const tkey = G.city.id + P.id + TH.dark + 'v' + V8; // hill sides / tree shadows bake in the view direction: rebuilt only when the nearest of 8 directions changes
   if (G.terrKey !== tkey) { G.terr = buildTerrain(); G.terrKey = tkey; }
   { let occSum = 0; for (let i=0;i<N;i++) if (G.occ[i]) occSum += i*7 + G.occ[i];
     const tk = occSum + ':' + G.weather + ':' + tkey;
@@ -4530,11 +4635,11 @@ function render(){
     }
     if (lvl >= 3) { const t = sz*0.24; ctx.fillStyle = dkC; ctx.fillRect(cx+sz*0.3, cy-sz*0.7, t, t); ctx.strokeRect(cx+sz*0.3, cy-sz*0.7, t, t); }
     // rooftop sign board on two posts (white face with a colour stripe)
-    if (d.color >= 0) { const bw = 0.9, bh = 0.2, bx2 = cx-bw/2, by2 = cy+sz*0.58 - 0.05;
-      ctx.fillStyle = OL(P, col, -.42); ctx.fillRect(bx2+0.1, by2+bh-0.02, 0.05, 0.12); ctx.fillRect(bx2+bw-0.15, by2+bh-0.02, 0.05, 0.12);
-      ctx.fillStyle = '#fff7e3'; ctx.fillRect(bx2, by2, bw, bh); ctx.lineWidth = 0.022; ctx.strokeRect(bx2, by2, bw, bh);
-      ctx.fillStyle = col; ctx.fillRect(bx2+0.05, by2+0.06, bw*0.55, bh-0.12); ctx.fillStyle = '#c9bfa3'; for (let q=0;q<3;q++) ctx.fillRect(bx2+bw*0.65+q*0.07, by2+0.05, 0.04, bh-0.1);
-    }
+    if (d.color >= 0) { const sgx = cx + eX + sz*0.55*VDX/Math.hypot(VDX, VDY)*1.0, sgy = cy + eY + sz*0.55*VDY/Math.hypot(VDX, VDY)*1.0, ocol = OL(P, col, -.42), ga = ctx.globalAlpha;
+      billboard(sgx - eX, sgy - eY, () => { ctx.globalAlpha = ga; const bw = 0.62, bh = 0.17, y1 = -(hgt + 0.1);
+        ctx.fillStyle = ocol; ctx.fillRect(-bw/2 + 0.07, y1, 0.04, 0.1); ctx.fillRect(bw/2 - 0.11, y1, 0.04, 0.1);
+        ctx.fillStyle = '#fff7e3'; ctx.fillRect(-bw/2, y1 - bh, bw, bh); ctx.lineWidth = 0.02; ctx.strokeStyle = ocol; ctx.strokeRect(-bw/2, y1 - bh, bw, bh);
+        ctx.fillStyle = col; ctx.fillRect(-bw/2 + 0.04, y1 - bh + 0.045, bw*0.55, bh - 0.09); ctx.fillStyle = '#c9bfa3'; for (let q=0;q<3;q++) ctx.fillRect(bw*0.18 + q*0.06, y1 - bh + 0.04, 0.035, bh - 0.08); }); }
     if (lvl >= 2) { ctx.fillStyle = '#fff'; ctx.strokeStyle = OL(P, col, -.5); ctx.lineWidth = 0.016; for (let q=0;q<lvl-1;q++) { const sx = cx + sz*0.74 - q*0.2, sy = cy - sz*0.78; ctx.beginPath(); for (let a=0;a<10;a++) { const rr2 = a%2 ? 0.035 : 0.08, an = -Math.PI/2 + a*Math.PI/5; ctx.lineTo(sx + Math.cos(an)*rr2, sy + Math.sin(an)*rr2); } ctx.closePath(); ctx.fill(); ctx.stroke(); } }
     }
     if (d.color === -2) {
@@ -4550,16 +4655,14 @@ function render(){
       const capN = CAP - 1 + ((d.level||1)-1)*2, slots = Math.max(capN, d.pins), per = slots > 8 ? 5 : 4;
       ctx.lineJoin = 'round';
       for (let p=d.pins; p<capN; p++) { const px = cx - (per-1)*0.16 + (p%per)*0.32, py = cy - 0.34 + Math.floor(p/per)*0.34; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 0.03; ctx.setLineDash([0.05,0.05]); ctx.strokeRect(px-0.11, py-0.11, 0.22, 0.22); ctx.setLineDash([]); }
+      const crates = [];
       for (let p=0; p<d.pins; p++) {
         const px = cx - (per-1)*0.16 + (p%per)*0.32, py = cy - 0.34 + Math.floor(p/per)*0.34;
         const bounce = (p === d.pins-1 && d.pinAt) ? Math.max(0, 1 - (now - d.pinAt)*3) : 0, zs = 1 + 0.5*bounce, yy = py - bounce*0.14, hh = 0.11*zs;
         const top = p >= capN ? '#ffb3ae' : p < d.claimed ? '#cdbf9c' : '#fff3d0';
-        ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(px-hh+0.05, py-hh+0.06, hh*2, hh*2);
-        ctx.fillStyle = shade(top, -.35); ctx.fillRect(px-hh+0.03, yy-hh+0.05, hh*2, hh*2);                  // crate side
-        ctx.fillStyle = top; ctx.fillRect(px-hh, yy-hh, hh*2, hh*2);                                             // crate lid
-        ctx.strokeStyle = shade(top, -.5); ctx.lineWidth = 0.02; ctx.strokeRect(px-hh, yy-hh, hh*2, hh*2);
-        ctx.strokeStyle = shade(top, -.35); ctx.lineWidth = 0.025; ctx.beginPath(); ctx.moveTo(px-hh, yy); ctx.lineTo(px+hh, yy); ctx.moveTo(px, yy-hh); ctx.lineTo(px, yy+hh); ctx.stroke();
+        crates.push({px, py, hh, top, bounce, w: vdepth(px, py)});
       }
+      crates.sort((u, v) => u.w - v.w); for (const q of crates) { ctx.globalAlpha = k; extrude(q.px - q.hh, q.py - q.hh, q.px + q.hh, q.py + q.hh, q.hh*1.5 + q.bounce*0.14, q.top, {lw: 0.016, sl: .8, sideE: shade(q.top, -.2), sideS: shade(q.top, -.36), ol: shade(q.top, -.5)}); }
       ctx.restore();
     }
     if (d.color >= 0) drawShopIcon(d, cx, cy, P.flat ? 0.1 : (0.5 + 0.2*(lvl-1))*(0.4 + 0.6*k) + (lvl >= 2 ? 0.45 : 0.3) + 0.0);
@@ -4636,7 +4739,7 @@ function render(){
     const onFerry = car.seg < car.path.length-1 && car.state !== 'unload' && isFerry(car.path[car.seg], car.path[car.seg+1]);
     if (onFerry) { ctx.fillStyle = '#f4f7f8'; ctx.beginPath(); ctx.moveTo(-0.3,-0.17); ctx.lineTo(0.22,-0.17); ctx.lineTo(0.34,0); ctx.lineTo(0.22,0.17); ctx.lineTo(-0.3,0.17); ctx.closePath(); ctx.fill(); }
     if (G.nightK > 0.12 && !onFerry) { const g = ctx.createRadialGradient(0.2, 0, 0.02, 0.45, 0, 0.55); g.addColorStop(0, `rgba(255,236,170,${G.nightK})`); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0.12, 0); ctx.lineTo(0.95, -0.32); ctx.lineTo(0.95, 0.32); ctx.closePath(); ctx.fill(); }
-    drawVehicle(car);
+    if (P.flat) drawVehicle(car); else { const cpx = px, cpy = py, ca = car.ra; defer(vdepth(cpx, cpy), () => { ctx.globalAlpha = 1; drawVehicle3(car, cpx, cpy, ca); }); }
     ctx.restore();
     if (car.dv || car.kind === 'out') drawCarIcon(car, px, py);
     if (car.stuck > 6 && car.state !== 'unload' && !car.kind) JAM_BUB.push(px, py);
@@ -5051,7 +5154,7 @@ function showHome(){ try { vxHush(); } catch (e) {}
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
     ${pollHTML()}
   </div>`);
@@ -5547,7 +5650,7 @@ setInterval(() => {
 // ---------- loop ----------
 let last = performance.now()/1000;
 function frame(ts){
-  now = ts/1000; const rdt = Math.min(0.05, now - last); last = now; if (G) G.fdt = rdt;
+  now = ts/1000; const rdt = Math.min(0.05, now - last); last = now; if (G) G.fdt = rdt; try { viewStep(rdt); } catch(e) {}
   requestAnimationFrame(frame);
   try {
     if (G && !G.over && isDuel() && G.cfg.duel && G.cfg.duel.live) {
@@ -5564,7 +5667,7 @@ function frame(ts){
     render(); updateHud();
   } catch (err) { if (!frame.warned) { frame.warned = true; console.error(err); } }
 }
-if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id) => newGame({kind:"classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
+if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, tileXY: (x, y) => w2s(cam(), x + .5, y + .5), cam: () => cam(), step: n => { for (let i = 0; i < n; i++) viewStep(1/60); }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id) => newGame({kind:"classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
 if (window.__LL) window.__LL.view = { go: (q, t, instant) => viewGo(q, t === undefined ? VW.tl1 : t, instant), VW, turn: dq => viewTurn(dq) };
 resize(); now = performance.now()/1000;
 window.claude?.hot?.snapshot?.(() => ({ save: serialize() }));
@@ -5609,7 +5712,7 @@ function wirePoll(){
 
 
 // ---- What's new popup (shown only when MAJOR or MINOR changed) ----
-const WHATS_NEW = {"0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
+const WHATS_NEW = {"0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
 function showWhatsNew(){
   let last = null; const cur = String(APP_VERSION).replace(/^v/, '');
   try { last = localStorage.getItem('toytown.seenVer'); } catch (e) {}
