@@ -688,6 +688,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 
 <div id="top" class="strip" hidden>
   <div class="chip hud-menu"><button id="menuBtn" class="tool" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="cityTxt"><div id="cityName" class="city">Seattle</div><div id="cityMeta" class="small">USA · drives right</div></div></div>
+  <div class="chip" id="tgtChip" hidden style="position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2;font-size:13px;font-weight:700"></div>
   <div class="chip" id="statsChip" hidden style="position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;min-width:190px;z-index:2"></div>
   <div class="hud-speed" role="group" aria-label="Game speed">
     <button class="tool" data-speed="0" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>pause</span></button>
@@ -757,7 +758,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.5.0';
+var APP_VERSION = 'v0.5.1';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -2940,14 +2941,18 @@ function showOver(d, extra){
     ${statsLine()}
     ${PLUS() ? weekChart() : ''}
     ${extra}
+    <p id="chRes" style="font-weight:700" hidden></p>
     <div class="btnrow">
       ${PLUS() && !G.usedSecond && !G.city.practice && G.cfg.kind !== 'duel' && G.cfg.kind !== 'daily' && G.cfg.kind !== 'weekly' ? '<button class="btn primary" id="second">Second chance</button>' : ''}
       <button class="btn primary" id="again">Play again</button>
       <button class="btn" id="endless">Keep building (Endless)</button>
       <button class="btn" id="watch">Watch replay</button>
+      ${canChallenge() ? `<button class="btn" id="chBtn">${G.cfg.tgt ? '🏁 Challenge back' : '🏁 Challenge a friend'}</button>` : ''}
+      <button class="btn" id="shareTown">📸 Share my town</button>
       <button class="btn" id="toMenu">Cities</button>
       <button class="btn" id="toHome">🏠 Home</button>
     </div></div>`, true);
+  wireShare(true);
   el('bottom').hidden = true; el('hint').hidden = true;
   const cc = sheetCard.querySelector('#copyCode'); if (cc) cc.onclick = () => { const t = sheetCard.querySelector('#codeTxt').textContent; navigator.clipboard?.writeText(t).then(() => toast('Code copied'), () => { const r = document.createRange(); r.selectNodeContents(sheetCard.querySelector('#codeTxt')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Code selected. Copy it with Ctrl+C.'); }) ?? toast('Select the code to copy it'); };
   sheetCard.querySelector('#again').onclick = () => newGame(G.tourNext || (G.cfg.kind === 'tour' ? {...G.cfg, tourIdx:0, tourTotal:0, city: CITIES.find(c=>c.id===G.cfg.tourIds[0])} : G.cfg));
@@ -4833,6 +4838,7 @@ function updateStats(){
 function updateHud(){
   updateStats();
   if (!G) return;
+  { const tc = el('tgtChip'), t = G.cfg && G.cfg.tgt; if (tc) { tc.hidden = !t; if (t) { const m = '🏁 Target: ' + t; if (tc.textContent !== m) tc.textContent = m; } } }
   if (photo) { return; }
   const hint = el('hint');
   const step = tutStep();
@@ -5135,6 +5141,79 @@ function ttTown(){
 const lvCard = (id, title, tag, desc, bullets, emoji, cols) => `<button class="mode" data-lvmode="${id}"><img class="mode-art" alt="" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 112'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${cols[0]}'/><stop offset='1' stop-color='${cols[1]}'/></linearGradient></defs><rect width='300' height='112' fill='url(#g)'/><text x='150' y='78' font-size='64' text-anchor='middle'>${emoji}</text></svg>`)}">
       <span class="mode-body"><span class="mode-row"><span class="mode-title">${title}</span><span class="tag">${tag}</span></span><span class="mode-desc">${desc}</span>
       <span class="mode-list">${bullets.map(b => `<span>${b}</span>`).join('')}</span></span></button>`;
+/* ---- word of mouth: challenge links and the town picture ---- */
+let PEND_CH = null;
+const CH_NAME = /^[A-Za-z0-9_-]{1,16}$/;
+function b64uEnc(o){ return btoa(JSON.stringify(o)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function parseChallenge(raw){
+  try {
+    if (typeof raw !== 'string' || raw.length < 4 || raw.length > 400 || !/^[A-Za-z0-9_-]+$/.test(raw)) return null;
+    let b = raw.replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+    const o = JSON.parse(atob(b)); if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    const city = CITIES.find(c => c.id === o.c); if (typeof o.c !== 'string' || !city) return null;
+    const seed = o.s, sc = o.sc; if (!Number.isInteger(seed) || seed < 1 || seed > 0x7fffffff) return null;
+    if (!Number.isInteger(sc) || sc < 0 || sc > 999999) return null;
+    return {city, seed, ed: o.m === 'classic' ? 'classic' : 'plus', sc, n: typeof o.n === 'string' && CH_NAME.test(o.n) ? o.n : 'A friend'};
+  } catch (e) { return null; }
+}
+function readChallenge(){
+  const u = new URL(location.href); if (!u.searchParams.has('ch')) return;
+  PEND_CH = parseChallenge(u.searchParams.get('ch'));
+  u.searchParams.delete('ch'); try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {}
+}
+function myNick(){ try { const p = window.LLOnline && LLOnline.profile && LLOnline.profile(), n = p && p.nickname; return typeof n === 'string' && CH_NAME.test(n) ? n : 'A friend'; } catch (e) { return 'A friend'; } }
+function canChallenge(){ return !!(G && G.cfg.kind === 'classic' && !G.endless && !G.endlessRun && !G.city.practice && !G.city.custom && CITIES.includes(G.city) && !(G.cfg.mods && G.cfg.mods.length) && Number.isInteger(G.cfg.seed) && G.cfg.seed > 0); }
+function challengeLink(){ return location.origin + location.pathname + '?ch=' + b64uEnc({c: G.city.id, s: G.cfg.seed, m: EDITION, sc: G.score, n: myNick()}); }
+async function doChallenge(){
+  if (!canChallenge()) return; const url = challengeLink(), text = `Can you beat my ${G.score} in Toytown Traffic (${G.city.name})? 🚗`;
+  if (navigator.share) { try { await navigator.share({title: 'Toytown Traffic', text, url}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Challenge link copied. Send it to a friend.', 3000); }
+  catch (e) { window.prompt('Copy this challenge link', text + ' ' + url); }
+}
+function townCard(){
+  const W2 = 1080, H2 = 1350, c = document.createElement('canvas'); c.width = W2; c.height = H2; const x = c.getContext('2d');
+  const wood = '#b9783f', woodD = '#8f5428', panel = '#fff6e2', ink = '#4b2e17', muted = '#8a694a', acc = '#ef8a2a', stitch = 'rgba(160,100,48,.55)', ff = 'Lexend, system-ui, sans-serif';
+  x.fillStyle = wood; x.fillRect(0, 0, W2, H2); x.fillStyle = 'rgba(70,36,12,.12)'; for (let i = 0; i < H2; i += 38) x.fillRect(0, i, W2, 3);
+  x.fillStyle = woodD; x.beginPath(); x.roundRect(30, 38, W2 - 60, H2 - 60, 36); x.fill(); x.fillStyle = panel; x.beginPath(); x.roundRect(30, 30, W2 - 60, H2 - 60, 36); x.fill();
+  x.setLineDash([14, 10]); x.lineWidth = 3; x.strokeStyle = stitch; x.beginPath(); x.roundRect(52, 52, W2 - 104, H2 - 104, 26); x.stroke(); x.setLineDash([]);
+  const px = 80, py = 80, pw = W2 - 160, ph = 800; x.save(); x.beginPath(); x.roundRect(px, py, pw, ph, 22); x.clip();
+  const sw = cv.width, sh = cv.height, k = Math.max(pw / sw, ph / sh), dw = sw * k, dh = sh * k; x.fillStyle = '#f8e8c6'; x.fillRect(px, py, pw, ph);
+  try { x.drawImage(cv, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh); } catch (e) {} x.restore();
+  x.lineWidth = 6; x.strokeStyle = woodD; x.beginPath(); x.roundRect(px, py, pw, ph, 22); x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.fillStyle = ink; x.font = `800 84px ${ff}`; x.fillText('Toytown Traffic', W2 / 2, 990);
+  x.fillStyle = acc; x.font = `700 46px ${ff}`; x.fillText(G.city.name, W2 / 2, 1055);
+  x.fillStyle = ink; x.font = `600 44px ${ff}`; x.fillText(`${G.score} deliveries · season ${G.week}`, W2 / 2, 1125);
+  x.fillStyle = muted; x.font = `500 34px ${ff}`; x.fillText('Can you build a happier town?', W2 / 2, 1195);
+  x.fillStyle = woodD; x.font = `600 32px ${ff}`; x.fillText((location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, ''), W2 / 2, 1262);
+  return c;
+}
+async function doShareTown(){
+  if (!G) return;
+  try {
+    const c = townCard(), blob = await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('png')), 'image/png')), name = `toytown-${G.city.id}.png`;
+    const file = new File([blob], name, {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file], title: 'Toytown Traffic', text: `My town in Toytown Traffic (${G.city.name}) 🚗`}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Town picture saved', 2500);
+  } catch (e) { toast('Could not make the picture'); }
+}
+function wireShare(end){
+  const t = sheetCard.querySelector('#shareTown'); if (t) t.onclick = doShareTown;
+  if (!end) return;
+  const b = sheetCard.querySelector('#chBtn'); if (b) b.onclick = doChallenge;
+  const t0 = G.cfg.tgt, r = sheetCard.querySelector('#chRes');
+  if (t0 && r) { const d = t0 - G.score; r.hidden = false; r.textContent = G.score > t0 ? `You beat ${G.cfg.chFrom || 'A friend'}! 🎉` : d === 0 ? `Tied with ${G.cfg.chFrom || 'A friend'}! One more to beat it.` : `So close! ${d} to go`; }
+}
+function showChallengeCard(){
+  const box = sheetCard.querySelector('#chHome'); if (!box) return; box.textContent = '';
+  const c = PEND_CH; if (!c) return;
+  const d = document.createElement('div'); d.className = 'stack'; d.style.cssText = 'padding:14px;border-radius:18px;background:var(--tt-panel,#fff6e2);border:2px dashed var(--tt-stitch,#a06430);margin-bottom:10px;gap:8px';
+  const h = document.createElement('div'); h.style.fontWeight = '800'; h.textContent = `🏁 ${c.n} scored ${c.sc} on ${c.city.name}. Beat it!`;
+  const row = document.createElement('div'); row.className = 'btnrow'; const go = document.createElement('button'); go.className = 'btn primary'; go.id = 'chPlay'; go.textContent = 'Play'; const no = document.createElement('button'); no.className = 'btn'; no.id = 'chNo'; no.textContent = 'Not now';
+  go.onclick = () => { const p = PEND_CH; PEND_CH = null; if (!p) return; if (p.ed !== EDITION) setEdition(p.ed); closeSheet(); newGame({kind: 'classic', city: p.city, mods: [], seed: p.seed, tgt: p.sc, chFrom: p.n}); };
+  no.onclick = () => { PEND_CH = null; box.textContent = ''; };
+  row.append(go, no); d.append(h, row); box.append(d);
+}
 function showHome(){ try { vxHush(); } catch (e) {}
   if (/[#&]pair=/.test(location.hash || '') && !showHome.paired) { showHome.paired = true; OPEN.add('Sign-in and devices'); setTimeout(() => showOnline(), 0); }
   menuOpen = null;
@@ -5145,6 +5224,7 @@ function showHome(){ try { vxHush(); } catch (e) {}
       <span class="mode-body"><span class="mode-row"><span class="mode-title">${title}</span>${tag}</span><span class="mode-desc">${desc}</span>
       <span class="mode-list">${bullets.map(b => `<span>${b}</span>`).join('')}</span></span></button>`;
   showSheet(`<div class="stack home">
+    <div id="chHome"></div>
     <div class="tt-top"><div class="tt-hero">${ttMascot()}<h1 class="tt-title">Toytown <span>Traffic</span></h1><p class="tt-sub">Build roads for a tiny toy town. Deliver pizza, post and groceries, and keep every resident smiling.</p></div>${ttTown()}</div>
     <div class="modes">
       ${card('classic', 'Classic', '<span class="tag">Simple</span>', 'Cozy town building: roads, deliveries, happy residents, bridges, tunnels and smart traffic lights.', ['18 real cities', 'Daily and weekly challenges', 'Replays and photo mode'])}
@@ -5154,11 +5234,12 @@ function showHome(){ try { vxHush(); } catch (e) {}
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
     ${pollHTML()}
   </div>`);
   wirePoll();
+  showChallengeCard();
   sheetCard.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { setEdition(b.dataset.mode); SET.lastMode = b.dataset.mode; saveSet(); showMenu(); });
   sheetCard.querySelectorAll('[data-lvmode]').forEach(b => b.onclick = () => b.dataset.lvmode === 'story' ? showStory() : showPuzzles());
   const ob = sheetCard.querySelector('[data-online]'); if (ob) ob.onclick = () => showOnline();
@@ -5243,7 +5324,7 @@ function showMenu(paused){ try { vxHush(); } catch (e) {}
     </button>`;
   showSheet(`<div class="stack">
     <div class="menu-head">${paused ? '' : '<button class="btn" id="homeBtn" aria-label="Back to home">← Home</button>'}<div><div class="small">Toytown Traffic</div><h2>${PLUS() ? 'Plus' : 'Classic'}</h2></div></div>
-    ${paused ? '<div class="btnrow"><button class="btn primary" id="resume">Resume</button><button class="btn" id="photo">Photo mode</button></div>' : ''}
+    ${paused ? '<div class="btnrow"><button class="btn primary" id="resume">Resume</button><button class="btn" id="photo">Photo mode</button><button class="btn" id="shareTown">📸 Share my town</button></div>' : ''}
     ${savedCity ? `<div class="btnrow"><button class="btn primary" id="cont">Continue ${savedCity.name} · season ${saved.week} · ${saved.score} deliveries</button></div>` : ''}
     <div class="small">Cities · tap one for its options</div><div class="grid2">${cityCards}</div>
     ${drop('Daily and weekly challenges', `<div class="grid2">${chCard(daily, dRec, 'Daily puzzle')}${chCard(weekly, wRec, 'Weekly challenge')}</div>${monthPlan()}
@@ -5257,6 +5338,7 @@ function showMenu(paused){ try { vxHush(); } catch (e) {}
     ${drop('How to play', `<p class="hint">${HELP}</p>`)}
   </div>`);
   if (paused) sheetCard.querySelector('#resume').onclick = () => { closeSheet(); G.modal = false; if (G.cfg.duel && G.cfg.duel.live) el('oppStrip').hidden = false; };
+  if (paused) wireShare(false);
   if (paused) sheetCard.querySelector('#photo').onclick = () => { closeSheet(); photoMode(true); };
   const cont = sheetCard.querySelector('#cont'); if (cont) cont.onclick = () => { if (!restore(saved)) { clearSave(); showMenu(); } };
   sheetCard.querySelector('#unlockForm').onsubmit = e => { e.preventDefault(); if (redeemCode(sheetCard.querySelector('#unlockIn').value)) { toast('Code accepted! Everything is unlocked.', 3000); sfx('sparkle'); applyTheme(); showMenu(paused); } else LLHooks.error(sheetCard.querySelector('#unlockIn').value.trim() ? "That code doesn't work" : 'Type a code first'); };
@@ -5736,6 +5818,7 @@ function showWhatsNew(){
 }
 
 const boot = data => {
+  try { readChallenge(); } catch (e) { PEND_CH = null; }
   if (data && data.save && restore(data.save)) { if (!G.pending) { G.modal = false; setSpeed(0); toast('Game updated. Press play to keep going.', 3000); } }
   else showHome();
 };
