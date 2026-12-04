@@ -66,7 +66,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tool.zero:not(.on){opacity:.38}
 .tool .cnt{position:absolute;top:1px;right:1px;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:600;display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .tool.on .cnt{background:var(--accent-ink);color:var(--accent)}
-@media (max-width:480px){ .tools{align-items:center} .tool{min-width:36px!important;padding:4px 3px!important} .tool > span:not(.cnt){display:none} .tools{gap:2px} .tool:has(.cnt){min-height:44px} }
+@media (max-width:480px){ .tools{align-items:center} .tool{min-width:36px!important;padding:4px 3px!important} .tool > span:not(.cnt):not(.ico){display:none} .tools{gap:2px} .tool:has(.cnt){min-height:44px} }
 .tool.low .cnt{background:#f2b311;color:#2a1f00}
 .tool.bump .cnt{animation:bump .6s ease-out}
 @keyframes bump{30%{transform:scale(1.5)}}
@@ -97,6 +97,14 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #compass button{position:relative;width:38px;height:38px;border-radius:14px;border:1px solid var(--panel-line);background:var(--land);color:var(--ink);font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 0 var(--panel-line);padding:0;touch-action:manipulation}
 #compass button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--panel-line)}
 #compass #cmpN{width:46px;height:46px;border-radius:50%}
+#compass .cmp-sep{width:1px;align-self:stretch;margin:4px 2px;background:var(--panel-line)}
+#compass .tool{min-width:0!important;min-height:0!important;flex-direction:column;gap:0}
+#compass .tool svg{width:20px;height:20px}
+#compass .tool > span{display:none}
+#compass .tool.on{background:var(--accent);color:var(--accent-ink);border-color:transparent;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 55%,#000)}
+#compass .tool[hidden]{display:none}
+#compass:has(#trafBtn[hidden]) .cmp-sep{display:none}
+
 #compass #cmpN svg{width:34px;height:34px}
 #compass #cmpN b{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font:700 10px var(--display);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:1px 5px;pointer-events:none}
 @media (max-width:700px){#compass{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)}}
@@ -254,7 +262,8 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .heart{flex:none;width:20px;height:18px;--p:70%;background:linear-gradient(to top,#e5484d var(--p),var(--panel-line) var(--p));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21 3 12C-1 8 1 1 7 1c2.3 0 4 1.2 5 3 1-1.800 2.700-3 5-3 6 0 8 7 4 11z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21 3 12C-1 8 1 1 7 1c2.3 0 4 1.2 5 3 1-1.800 2.700-3 5-3 6 0 8 7 4 11z'/%3E%3C/svg%3E") center/contain no-repeat}
 .heart.low{animation:hrtLow .9s ease-in-out infinite}
 @keyframes hrtLow{50%{transform:scale(1.18)}}
-.hap b{font:700 12px var(--body);font-variant-numeric:tabular-nums;color:var(--muted);min-width:2ch}
+.hap b{font:700 12px var(--body);font-variant-numeric:tabular-nums;color:var(--muted);flex:none}.hap b::after{content:'%'}
+.hud-score .scorebox{display:flex;flex-direction:column;align-items:flex-start}.slbl{font-size:9.5px;line-height:1;margin-top:2px;letter-spacing:.05em}
 .daybar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 2px),var(--panel) 0) 0 0/calc(100% / 7) 100% repeat-x}
 /* dock */
 #bottom{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);flex-wrap:nowrap}
@@ -276,13 +285,14 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .tools .sep{margin:6px 2px;flex:none;align-self:stretch}
 @media (max-width:480px){
   .tools .tool{width:46px;min-width:46px!important;height:50px;min-height:50px!important}
-  .tools .tool > span:not(.cnt){display:none}
+  .tools .tool > span:not(.cnt):not(.ico){display:none}
   .tools .tool svg,.tools .tool:has(.cnt) svg{width:24px;height:24px}
   .hud-menu{padding-right:4px}.hud-menu .cityTxt{display:none}
   #top{gap:6px}.hud-speed .tool{width:44px}
   .hud-score{padding:6px 10px;gap:8px;flex:1 1 0}
   .hud-score .score{font-size:24px}
   .wk-row .small{max-width:none;flex:1}
+  #weekLbl{display:none} .hap .small{display:none}
   .daybar{min-width:0}
 }
 @media (min-width:481px){ #top{justify-content:space-between} .hud-score{min-width:220px} }
@@ -290,7 +300,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 #tip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;font-weight:500;padding:6px 10px;border-radius:10px;white-space:nowrap;transform:translateX(-50%);opacity:0;transition:opacity .12s}
 #tip.show{opacity:1}#tip kbd{font:600 11px var(--body);margin-left:6px;padding:1px 5px;border-radius:5px;background:color-mix(in srgb,var(--bg) 25%,transparent)}
 /* toasts + banners share one slot under the top HUD */
-#toast,#errBar{top:calc(env(safe-area-inset-top,0px) + 72px);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.22);font-size:14px;line-height:1.35;width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box}
+#toast,#errBar{top:calc(var(--hudB,72px) + 10px);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.22);font-size:14px;line-height:1.35;width:max-content;max-width:min(440px,calc(100% - 32px));box-sizing:border-box}
 #toast{z-index:50;white-space:normal;text-align:center;font-weight:500;padding:10px 16px;transform:translate(-50%,-6px);transition:opacity .22s,transform .22s;border:1px solid color-mix(in srgb,var(--bg) 22%,transparent)}
 #toast.show{transform:translate(-50%,0)}
 #errBar{background:#c73333;border:1px solid rgba(255,255,255,.22)}
@@ -334,8 +344,9 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .tools .tool:has(.cnt){padding-top:0!important}
 .tools .tool .cnt{top:2px;right:1px;font-size:12px;height:18px;min-width:20px}
 @media (max-width:480px){
-  .tools .tool{width:52px;min-width:52px!important;height:58px;min-height:58px!important}
-  .tools .tool > span.lbl{display:block!important}
+  .tools .tool{width:46px;min-width:46px!important;max-width:46px;height:56px;min-height:56px!important}
+  .tools .tool > span.lbl{display:block!important;font-size:10.5px!important;overflow:hidden;max-width:46px}
+  .tools{gap:2px!important;padding:5px!important}
   .dockwrap{width:100%}
 }
 .wk-sub{font-size:12px;line-height:1.2;color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -365,6 +376,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 /* upgrade tray: the city keeps running, slowly, while you choose */
 #tray{position:fixed;z-index:12;left:0;right:0;margin:0 auto;width:min(700px,calc(100% - 20px));bottom:calc(env(safe-area-inset-bottom,0px) + 92px);box-sizing:border-box;background:var(--panel);border:2px solid var(--accent);border-radius:20px;padding:8px 10px 10px;box-shadow:0 10px 34px rgba(0,0,0,.28)}
 #tray[hidden]{display:none}
+#sheet{z-index:22}
 #tray.in{animation:trayIn .4s cubic-bezier(.2,.9,.25,1.05)}
 @keyframes trayIn{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
 .tr-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
@@ -531,6 +543,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .sheet .upg-ico,.sheet .reveal-ico{box-shadow:0 4px 0 var(--tt-accent-d);border-radius:18px}
 .sheet .upg-n,.sheet .upg-name{font-weight:700}
 #tray{background:linear-gradient(180deg,var(--tt-wood),var(--tt-wood-d));border:3px solid var(--tt-wood-d);border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.28),0 16px 30px rgba(0,0,0,.35);outline:2px dashed rgba(255,225,180,.45);outline-offset:-8px;padding:12px 14px 14px}
+#tray .tr-head .small{color:rgba(255,240,210,.82);font-weight:700;line-height:1.2;margin-bottom:3px}
 #tray .tr-head b{color:#fff4dc;font-weight:600;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 #tray .tr-timer{color:#fff4dc}
 #tray .tr-timer .bg{stroke:rgba(255,235,200,.3)}
@@ -686,6 +699,13 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 
 .poll{margin-top:6px;padding:14px;border-radius:6px;background:#fffdf6;color:#4b2e17;outline:2px dashed rgba(160,100,48,.45);outline-offset:-6px;box-shadow:0 5px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;gap:8px}
 .poll h3{margin:0;font-family:var(--display);font-size:18px}
+.poll h3 .small{font-family:var(--body)}
+.pr-row{display:flex;flex-direction:column;gap:3px}
+.pr-l{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600}
+.pr-l b{white-space:nowrap;flex:none}
+.pr-bar{height:12px;border-radius:7px;background:rgba(160,100,48,.18);overflow:hidden}
+.pr-bar i{display:block;height:100%;border-radius:7px;background:var(--tt-accent,#e07a4f)}
+.pr-row.win .pr-l{color:var(--tt-accent-d,#b9560f)}
 .poll .pv{font:inherit;font-weight:600;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--tt-line);background:var(--tt-btn);color:inherit;text-align:left;cursor:pointer;box-shadow:0 4px 0 var(--tt-edge)}
 .poll .pv:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tt-edge)}
 .poll .pv.on{border-color:var(--tt-accent,#e07a4f);background:rgba(224,122,79,.14)}
@@ -716,13 +736,16 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .sk-n.lock .sk-i{background:#d9cdb8;border-color:#a89a82;box-shadow:0 4px 0 #bfb29a;filter:grayscale(.6);opacity:.8}
 .sk-n.sel .sk-i{outline:3px solid var(--tt-ink,#4b2e17);outline-offset:2px}
 .sk-ck{position:absolute;top:-4px;right:calc(50% - 28px);width:18px;height:18px;border-radius:50%;background:#fff;color:var(--tt-leaf-d,#3d8a34);font-size:12px;font-weight:800;display:grid;place-items:center;border:2px solid var(--tt-leaf-d,#3d8a34)}
-.sk-nm{font-size:10.5px;line-height:1.1;text-align:center;max-width:76px;font-weight:600}
+.sk-nm{font-size:12px;line-height:1.15;text-align:center;max-width:84px;font-weight:600}
+.sk-n.lock .sk-nm{opacity:.6}
+#tray .sk-btns .btn.sk-later{flex:0 1 auto;background:none;box-shadow:none;border:0;text-decoration:underline;color:var(--tt-ink,#4b2e17);font-size:14px;min-height:40px}
+#tray .sk-btns #skBuy:not([disabled]),#tray .sk-btns #skGo{background:var(--tt-accent,#ef8a2a);color:#fff;border-color:var(--tt-accent-d,#b9560f);box-shadow:0 4px 0 var(--tt-accent-d,#b9560f);font-weight:700}
 .sk-info{margin-top:8px;background:var(--tt-panel,#fff6e2);border:2px solid var(--tt-line,rgba(130,80,35,.3));border-radius:16px;padding:8px 10px;color:var(--tt-ink,#4b2e17)}
 .sk-it{display:flex;gap:10px;align-items:flex-start}.sk-big{font-size:28px;line-height:1}
 .sk-tag{font-size:11px;font-weight:700;background:var(--tt-land,#f8e8c6);border-radius:8px;padding:1px 7px;color:var(--tt-accent-d,#b9560f)}
 .sk-d{font-size:13px;line-height:1.3;margin-top:2px}.sk-why{font-size:12px;font-weight:700;color:var(--tt-accent-d,#b9560f);margin-top:2px}
 .sk-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.sk-btns .btn{flex:1 1 140px}.sk-btns .btn[disabled]{opacity:.45}
-@media (max-width:420px){.sk-i{width:38px;height:38px;font-size:19px}.sk-nm{font-size:9.5px;max-width:60px}.sk-cols{gap:4px}}
+@media (max-width:420px){.sk-i{width:38px;height:38px;font-size:19px}.sk-nm{font-size:10.5px;max-width:62px}.sk-cols{gap:4px}}
 @media (prefers-reduced-motion:no-preference){.sk-n.avail .sk-i{animation:skPulse 1.8s ease-in-out infinite}}
 @keyframes skPulse{50%{box-shadow:0 4px 0 var(--tt-accent-d,#b9560f),0 0 0 7px rgba(239,138,42,.12)}}
 </style>
@@ -733,14 +756,14 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 
 <div id="top" class="strip" hidden>
   <div class="chip hud-menu"><button id="menuBtn" class="tool" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="cityTxt"><div id="cityName" class="city">Seattle</div><div id="cityMeta" class="small">USA · drives right</div></div></div>
-  <div class="chip" id="tgtChip" hidden style="position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:2;font-size:13px;font-weight:700"></div>
-  <div class="chip" id="statsChip" hidden style="position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 72px);flex-direction:column;align-items:flex-start;gap:2px;font-size:12px;min-width:190px;z-index:2"></div>
+  <div class="chip side-card" id="tgtChip" hidden style="position:fixed;left:12px;top:calc(var(--hudB,72px) + 10px);z-index:2;font-size:13px;font-weight:700"></div>
+  <div class="side-card" id="statsChip" hidden role="region" aria-label="Live stats"></div>
   <div class="hud-speed" role="group" aria-label="Game speed">
     <button class="tool" data-speed="0" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>pause</span></button>
     <button class="tool on" data-speed="1" aria-label="Normal speed"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg><span>1×</span></button>
     <button class="tool" data-speed="2" aria-label="Double speed"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span>2×</span></button>
   </div>
-  <div class="chip hud-score"><div class="scorebox"><div class="score" id="score">0</div><span class="splus" id="scorePlus" aria-hidden="true"></span></div><div class="week"><div class="wk-row"><span class="city" id="dayLbl">Mon</span><span class="small" id="todClk" title="Time of day"></span><span class="small" id="weekLbl">Season 1</span></div><div class="daybar" aria-hidden="true"><i id="dayFill"></i></div><div class="hap" id="hapBox" title="Town happiness"><span class="heart" id="hapHeart" role="img" aria-label="Town happiness"></span><b id="hapNum">70</b><span class="small" id="scoreLbl">deliveries</span></div><div class="wk-sub" id="wkSub" hidden></div></div></div>
+  <div class="chip hud-score"><div class="scorebox"><div class="score" id="score">0</div><span class="small slbl" id="scoreLbl">deliveries</span><span class="splus" id="scorePlus" aria-hidden="true"></span></div><div class="week"><div class="wk-row"><span class="city" id="dayLbl">Mon</span><span class="small" id="todClk" title="Time of day"></span><span class="small" id="weekLbl">Season 1</span></div><div class="daybar" title="Each block is one day. 7 days make a season, and every season you get an upgrade." aria-hidden="true"><i id="dayFill"></i></div><div class="hap" id="hapBox" title="Town happiness"><span class="heart" id="hapHeart" role="img" aria-label="Town happiness"></span><b id="hapNum">70</b><span class="small">happy</span></div><div class="wk-sub" id="wkSub" hidden></div></div></div>
 </div>
 
 <div id="bottom" class="strip" hidden>
@@ -750,14 +773,11 @@ p{margin:0;line-height:1.5;color:var(--muted)}
     <button class="tool" data-tool="erase" aria-label="Erase roads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 20h12M5 15l8-8 6 6-6 6H9z"/></svg><span class="lbl">erase</span></button>
     <button class="tool" data-tool="round" aria-label="Place roundabout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><span class="lbl">round</span><span class="cnt" id="nRound">0</span></button>
     <button class="tool" data-tool="light" aria-label="Place traffic light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="16" rx="3"/><circle cx="12" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="13" r="1.6"/><path d="M12 18v4"/></svg><span class="lbl">light</span><span class="cnt" id="nLight">0</span></button>
-    <button class="tool" data-tool="officer" hidden aria-label="Call the traffic officer" title="Traffic officer (Plus, once per game): tap a crossing. For 20 s he waves traffic through: lights are ignored, one approach at a time (the busiest first), and jams around him get cleared."><span aria-hidden="true" style="font-size:19px;line-height:1">&#128659;</span><span class="lbl">officer</span></button>
+    <button class="tool" data-tool="officer" hidden aria-label="Call the traffic officer" title="Traffic officer (Plus, once per game): tap a crossing. For 20 s he waves traffic through: lights are ignored, one approach at a time (the busiest first), and jams around him get cleared."><span class="ico" aria-hidden="true" style="font-size:20px;line-height:1">&#128659;</span><span class="lbl">officer</span></button>
     <button class="tool" data-tool="ferry" aria-label="Build ferry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h16l-2.5 5h-11z"/><path d="M8 14V9h7l2 5"/><path d="M2 21c2 0 2-1 4-1s2 1 4 1 2-1 4-1 2 1 4 1 2-1 4-1"/></svg><span class="lbl">ferry</span><span class="cnt" id="nFerry">0</span></button>
     <button class="tool" data-tool="metro" aria-label="Build metro line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="3" width="12" height="14" rx="4"/><path d="M6 11h12"/><circle cx="9.5" cy="14" r="1" fill="currentColor"/><circle cx="14.5" cy="14" r="1" fill="currentColor"/><path d="M8 21l2-4M16 21l-2-4"/></svg><span class="lbl">metro</span><span class="cnt" id="nMetro">0</span></button>
     <button class="tool" data-tool="mway" aria-label="Build motorway"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 19 L21 5"/><path d="M5 21 L23 7" opacity=".4"/><circle cx="3" cy="19" r="2" fill="currentColor"/><circle cx="21" cy="5" r="2" fill="currentColor"/></svg><span class="lbl">motor</span><span class="cnt" id="nMway">0</span></button>
     <button class="tool" id="planBtn" aria-label="Planning mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3" /><path d="M3 22h18" stroke-dasharray="2 3"/></svg><span class="lbl">plan</span></button>
-    <button class="tool" id="trafBtn" aria-label="Traffic view" title="Traffic view: busy roads glow yellow to red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18c4-8 6-8 9-4s5 4 9-6"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/><circle cx="17" cy="11" r="1.5" fill="currentColor"/></svg><span class="lbl">traffic</span></button>
-    <button class="tool" id="statsBtn" aria-label="Live stats" title="Live stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">stats</span></button>
-    <button class="tool" id="nightBtn" aria-label="Day and night" title="Day and night cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="lbl">night</span></button>
     <button class="tool" id="undoBtn" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="lbl">undo</span></button>
     <div class="sep"></div>
     <div class="tool" aria-label="Bridges left" title="Bridges left: drag a road from the shore across water to the far shore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10h18M5 10v8M19 10v8M5 14c3-4 11-4 14 0"/></svg><span class="lbl">bridge</span><span class="cnt" id="nBridge">0</span></div>
@@ -766,11 +786,15 @@ p{margin:0;line-height:1.5;color:var(--muted)}
   </div>
 </div>
 
-<div id="planBar" hidden><span>Planning · city paused</span><button class="btn" id="planCancel">Cancel plan</button><button class="btn primary" id="planBuild">Build plan</button></div>
-<div id="compass" hidden role="group" aria-label="Camera view">
+<div id="planBar" hidden><span>✏️ Planning · city paused</span><button class="btn" id="planCancel">Cancel plan</button><button class="btn primary" id="planBuild">Build plan</button></div>
+<div id="compass" hidden role="group" aria-label="View">
   <button id="cmpL" type="button" aria-label="Turn view left (Q)" title="Turn view left (Q)">&#10226;</button>
   <button id="cmpN" type="button" aria-label="Reset view and tilt" title="Reset view and tilt. Turn: Q / E, right-drag or two-finger twist. Tilt: right-drag up and down or two-finger drag"><svg viewBox="0 0 40 40" aria-hidden="true"><g id="cmpNeedle"><path d="M20 4 L26 21 L20 18 L14 21 Z" fill="#e5484d"/><path d="M20 36 L26 21 L20 18 L14 21 Z" fill="currentColor" opacity=".35"/></g><circle cx="20" cy="20" r="2.2" fill="var(--panel)"/></svg><b>N</b></button>
   <button id="cmpR" type="button" aria-label="Turn view right (E)" title="Turn view right (E)">&#10227;</button>
+  <span class="cmp-sep" aria-hidden="true"></span>
+  <button class="tool" id="trafBtn" aria-label="Traffic view" title="Traffic view: busy roads glow yellow to red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 18c4-8 6-8 9-4s5 4 9-6"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/><circle cx="17" cy="11" r="1.5" fill="currentColor"/></svg><span class="lbl">traffic</span></button>
+  <button class="tool" id="statsBtn" aria-label="Live stats" title="Live stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="lbl">stats</span></button>
+  <button class="tool" id="nightBtn" aria-label="Day and night" title="Day and night cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span class="lbl">night</span></button>
 </div>
 <div id="hint" hidden></div>
 <div id="tray" hidden role="group" aria-label="Season upgrade"></div>
@@ -804,7 +828,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.9.0';
+var APP_VERSION = 'v0.11.1';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -844,7 +868,7 @@ const isNightP = p => p >= 0.92 || p < 0.24, isSchoolP = p => p >= 0.29 && p < 0
 // world tint keyframes: [p, r, g, b, tint alpha, night level]
 const LIGHT = [[0,12,22,64,.52,1],[.2,16,30,80,.46,.9],[.27,255,170,110,.2,.3],[.36,255,222,170,.1,.05],[.46,255,255,255,0,0],[.62,255,255,255,0,0],[.72,255,190,90,.17,0],[.82,255,140,70,.24,.15],[.9,70,60,140,.38,.7],[.96,12,22,64,.5,1],[1,12,22,64,.52,1]];
 const _LT = {r:0,g:0,b:0,a:0,n:0};
-function lightAt(p){ let k = 1; while (k < LIGHT.length-1 && p > LIGHT[k][0]) k++; const A = LIGHT[k-1], B = LIGHT[k], f = Math.max(0, Math.min(1, (p-A[0])/(B[0]-A[0])));
+function lightAt(p){ if (document.body.classList.contains('tt-on')) p = 0.45; let k = 1; while (k < LIGHT.length-1 && p > LIGHT[k][0]) k++; const A = LIGHT[k-1], B = LIGHT[k], f = Math.max(0, Math.min(1, (p-A[0])/(B[0]-A[0])));
   _LT.r = A[1]+(B[1]-A[1])*f; _LT.g = A[2]+(B[2]-A[2])*f; _LT.b = A[3]+(B[3]-A[3])*f; _LT.a = A[4]+(B[4]-A[4])*f; _LT.n = A[5]+(B[5]-A[5])*f; return _LT; }
 // ---- road types: 0 street (the classic road), 1 dirt, 2 avenue, 3 boulevard
 const RT_NAMES = ['Street', 'Dirt road', 'Avenue', 'Boulevard'], RT_COST = [1, 0.5, 2, 2], RT_SPD = [1, 0.7, 1.25, 1.1], RT_TAG = ['\u2B1C', '\u{1F7EB}', '\u2B1B', '\u{1F333}'];
@@ -1655,7 +1679,7 @@ function newGame(cfg, bare){ try { vxHush(); } catch (e) {} clearGameUI(false); 
   document.getElementById('top').hidden = false; document.getElementById('bottom').hidden = false;
   document.getElementById('cityName').textContent = city.name + ({daily:' · Daily', weekly:' · Weekly', expert:' · Expert', challenge:' · Challenge', sandbox:' · Sandbox', tour:` · Tour ${(cfg.tourIdx||0)+1}/${(cfg.tourIds||[]).length}`, duel:' · Duel'}[cfg.kind] || '');
   document.getElementById('cityMeta').textContent = (cfg.kind==='classic' || cfg.kind==='expert' || cfg.kind==='hard' || cfg.kind==='sandbox') ? `${city.country} · drives ${city.drive}` : cfg.kind==='challenge' ? `${cfg.chName} · goal ${cfg.goal}` : cfg.kind==='tour' ? `Tour total so far: ${cfg.tourTotal||0}` : cfg.mods.map(m=>m.name).join(' · ') + ((cfg.kind==='daily' || cfg.kind==='weekly') && cfg.goal ? ` · goal ${cfg.goal}` : '');
-  if (G) G.plan = null; el('planBar').hidden = true; el('planBtn').classList.remove('on');
+  document.body.classList.remove('planning'); if (G) G.plan = null; el('planBar').hidden = true; el('planBtn').classList.remove('on');
   for (const sel of ['[data-tool=officer]','[data-tool=ferry]','[data-tool=metro]','#planBtn','#trafBtn','#statsBtn','#nightBtn']) document.querySelector(sel).hidden = !PLUS();
   setSpeed(1); setTool('draw'); closeSheet();
   el('syncWait').hidden = true;
@@ -3157,7 +3181,7 @@ function showSkillTree(){
           <div class="sk-s"><i class="${skOwned(g('B')) ? 'on' : ''}"></i><i class="${skOwned(g('C')) ? 'on' : ''}"></i></div>
           <div class="sk-r2">${node(g('D'))}${node(g('E'))}</div></div></div>`; }).join('')}</div>
       <div class="sk-info">${n ? `<div class="sk-it"><span class="sk-big">${n.ico}</span><div><b>${n.name}</b> <span class="sk-tag">${n.kind === 'buff' ? 'permanent' : 'one-time'}</span><div class="sk-d">${n.desc}</div><div class="sk-why">${why}</div></div></div>` : `<div class="sk-d">${why}</div>`}
-        <div class="sk-btns"><button class="btn primary" id="skBuy" type="button"${can ? '' : ' disabled'}>Spend point</button>${pts > 0 ? `<button class="btn" id="skSave" type="button">Save ${bank} point${bank > 1 ? 's' : ''} for later</button>` : '<button class="btn primary" id="skGo" type="button">Continue</button>'}</div></div>
+        <div class="sk-btns"><button class="btn primary" id="skBuy" type="button"${can ? '' : ' disabled'}>${n && can ? `Get ${n.name} · 1 ⭐` : 'Get it · 1 ⭐'}</button>${pts > 0 ? `<button class="btn sk-later" id="skSave" type="button" title="Keep ${bank > 1 ? 'these points' : 'this point'} for next season">Save ${bank > 1 ? 'points' : 'point'} for later</button>` : '<button class="btn primary" id="skGo" type="button">Continue</button>'}</div></div>
       ${pend.willExpand ? '<div class="t-foot">The city grows after you choose.</div>' : ''}`;
     tray.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { sel = b.dataset.sk; sfx('tock'); render(); });
     const bb = tray.querySelector('#skBuy'); if (bb) bb.onclick = () => { if (G.pending !== pend || !skBuy(sel)) return; if (pend.pts < 1 || !skLeft()) { if (pend.pts > 0) { G.skBank = 0; } finish(); } else render(); };
@@ -3410,8 +3434,8 @@ document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(
   db.addEventListener('click', () => { if (tool === 'draw') { curRT = (curRT + 1) % 4; paint(); toast(RT_NAMES[curRT] + ': ' + RT_INFO[curRT], 1800); } }, true); paint(); }
 document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => setSpeed(+b.dataset.speed));
 document.getElementById('undoBtn').onclick = () => doUndo();
-function startPlan(){ if (!G || G.over || G.modal || G.plan) return; if (isDuel()) { toast('Planning mode pauses the city, so it is off in duels'); return; } G.plan = {snap: roadState(), speed: G.speed || 1, roads: new Set()}; for (let i=0;i<N;i++) if (G.occ[i]===1) G.plan.roads.add(i); G.speed = 0; document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed===0)); el('planBar').hidden = false; el('planBtn').classList.add('on'); }
-function endPlan(build){ if (!G || !G.plan) return; const p = G.plan; if (!build) applyRoadState(p.snap); G.plan = null; el('planBar').hidden = true; el('planBtn').classList.remove('on'); setSpeed(p.speed); toast(build ? 'Plan built' : 'Plan canceled'); }
+function startPlan(){ if (!G || G.over || G.modal || G.plan) return; document.body.classList.add('planning'); if (isDuel()) { toast('Planning mode pauses the city, so it is off in duels'); return; } G.plan = {snap: roadState(), speed: G.speed || 1, roads: new Set()}; for (let i=0;i<N;i++) if (G.occ[i]===1) G.plan.roads.add(i); G.speed = 0; document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('on', +b.dataset.speed===0)); el('planBar').hidden = false; el('planBtn').classList.add('on'); }
+function endPlan(build){ document.body.classList.remove('planning'); if (!G || !G.plan) return; const p = G.plan; if (!build) applyRoadState(p.snap); G.plan = null; el('planBar').hidden = true; el('planBtn').classList.remove('on'); setSpeed(p.speed); toast(build ? 'Plan built' : 'Plan canceled'); }
 for (const [id, k, msg] of [['trafBtn','traf','Traffic view'],['statsBtn','stats','Live stats'],['nightBtn','night','Day and night']]) {
   const b = document.getElementById(id); b.classList.toggle('on', !!SET[k]);
   b.onclick = () => { SET[k] = !SET[k]; saveSet(); b.classList.toggle('on', SET[k]); toast(`${msg} ${SET[k] ? 'on' : 'off'}`); };
@@ -5398,13 +5422,20 @@ function tutStep(){
   return k < TUT.length && TUT[k].when() ? k : -1;
 }
 function updateStats(){
-  const c = el('statsChip'), on = PLUS() && SET.stats && G && !G.over; c.hidden = !on; if (!on) return;
+  const c = el('statsChip'), on = PLUS() && SET.stats && G && !G.over; c.hidden = !on; document.body.classList.toggle('stats-on', !!on); syncHudB(); if (!on) return;
   if (now - (updateStats.t || 0) < 0.5) return; updateStats.t = now;
   const log = (G.tripLog || []).filter(([t]) => G.time - t <= 45), perWeek = log.length, avg = log.length ? log.reduce((a, [, d]) => a + d, 0) / log.length : 0;
   const driving = G.cars.filter(x => x.state !== 'unload').length, busiest = G.dests.filter(d => d.color >= 0).sort((a,b) => b.pins - a.pins)[0];
   const jam = G.queue ? [...G.queue.values()].reduce((a, v) => a + v, 0) : 0;
-  c.innerHTML = `<b style="font-size:11px;letter-spacing:.06em;color:var(--muted)">LIVE</b><span>${perWeek} trip${perWeek === 1 ? '' : 's'} in the last season</span><span>Average trip ${avg.toFixed(1)} s · ${driving} car${driving === 1 ? '' : 's'} driving</span><span>${jam ? jam + (jam === 1 ? ' car' : ' cars') + ' waiting in traffic' : 'Traffic flowing'}</span>${busiest ? `<span>Busiest: <b style="color:${CAR_COLORS[busiest.color]}">${COLOR_NAMES[busiest.color]}</b> (${busiest.pins} waiting)</span>` : ''}`;
+  const it = (v, l, cls = '') => `<div class="sc-i ${cls}"><b>${v}</b><span>${l}</span></div>`;
+  const html = `<div class="sc-h"><span class="dot" aria-hidden="true"></span>Live stats<button type="button" class="sc-x" data-scx aria-label="Hide live stats" title="Hide live stats">✕</button></div><div class="sc-g">`
+    + it(perWeek, 'trips this season') + it(avg.toFixed(1) + ' s', 'average trip') + it(driving, 'cars driving') + it(jam || '0', jam ? 'stuck in traffic' : 'traffic flowing', jam > 4 ? 'bad' : '')
+    + (busiest && busiest.pins ? `<div class="sc-i sc-w ${busiest.pins > 6 ? 'bad' : ''}"><b style="color:${CAR_COLORS[busiest.color]}">${COLOR_NAMES[busiest.color]}</b><span>busiest shop · ${busiest.pins} waiting</span></div>` : '') + `</div>`;
+  if (c._h !== html) { c._h = html; c.innerHTML = html; const x = c.querySelector('[data-scx]'); if (x) x.onclick = () => { SET.stats = false; saveSet(); el('statsBtn').classList.remove('on'); updateStats.t = 0; updateStats(); }; }
 }
+// where the top HUD really ends (it wraps on small screens), so side cards and toasts sit just below it
+function syncHudB(force){ const n = performance.now(); if (!force && n - (syncHudB.t || 0) < 400) return; syncHudB.t = n; const t = document.getElementById('top'); if (!t) return; const b = Math.round(t.getBoundingClientRect().bottom); if (b > 0 && b !== syncHudB.v) { syncHudB.v = b; document.documentElement.style.setProperty('--hudB', b + 'px'); } }
+addEventListener('resize', () => syncHudB(true));
 function updateHud(){
   updateStats();
   if (!G) return;
@@ -5814,7 +5845,7 @@ function showHome(){ try { vxHush(); } catch (e) {} clearGameUI(true);
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.9.0</b> · Smarter cars, a traffic officer (Plus), a bit more forgiving, and Hard mode (Plus) on each map after gold.</li><li><b>0.8.6</b> · One traffic light now shows one signal pole, not one on every road.</li><li><b>0.8.5</b> · Events mode: trees block roads, and you can only repair while a disaster is happening. Upgrade tree: one-time upgrades (road bundles, lights, bridges…) can be bought again.</li><li><b>0.8.4</b> · Updated credits.</li><li><b>0.8.3</b> · New trailer page.</li><li><b>0.8.2</b> · Houses sit firmly on the ground with a soft shadow, parked cars wait on the driveway instead of poking into the house, and cars leave from the driveway instead of out of the walls.</li><li><b>0.8.1</b> · Bread is easier to see on shop roofs, and a clear message shows if a moderator pauses your chat.</li><li><b>0.8.0</b> · Daily and weekly challenges never repeat within 2 years, each has a goal, and a story friend welcomes you at the start and cheers you on at the end.</li><li><b>0.7.2</b> · Roundabouts work like real ones: cars give way to traffic already going round, only enter when their exit is clear, and no longer jam the circle. Leaving a game now clears the upgrade choice and other game panels from the home screen.</li><li><b>0.7.1</b> · Every shop now shows its own goods (pizza boxes, letters, flowers…) and each city has its own shops, like sushi in Tokyo and bread in Paris.</li><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.11.1</b> · Poll results show vote counts and handle ties.</li><li><b>0.11.0</b> · New vote: should we have Admin Abuse events? Plus the results of the last poll for everyone to see.</li><li><b>0.10.2</b> · New moderators get a message in the game telling them to accept the moderator rules.</li><li><b>0.10.1</b> · Main menu: shorter on phones (small pictures beside each mode), easier-to-read text, a neater tutorial banner.</li><li><b>0.10.0</b> · Cleaner screen: live stats in a tidy card under the score, traffic/stats/night buttons next to the camera buttons, a toolbar that fits on phones, clearer upgrade buttons.</li><li><b>0.9.1</b> · Fixes: the menu no longer opens under the upgrade tree, a clearer score card (deliveries and % happy), the officer button shows on phones, a smaller tutorial bubble on phones, and no night during the tutorial.</li><li><b>0.9.0</b> · Smarter cars, a traffic officer (Plus), a bit more forgiving, and Hard mode (Plus) on each map after gold.</li><li><b>0.8.6</b> · One traffic light now shows one signal pole, not one on every road.</li><li><b>0.8.5</b> · Events mode: trees block roads, and you can only repair while a disaster is happening. Upgrade tree: one-time upgrades (road bundles, lights, bridges…) can be bought again.</li><li><b>0.8.4</b> · Updated credits.</li><li><b>0.8.3</b> · New trailer page.</li><li><b>0.8.2</b> · Houses sit firmly on the ground with a soft shadow, parked cars wait on the driveway instead of poking into the house, and cars leave from the driveway instead of out of the walls.</li><li><b>0.8.1</b> · Bread is easier to see on shop roofs, and a clear message shows if a moderator pauses your chat.</li><li><b>0.8.0</b> · Daily and weekly challenges never repeat within 2 years, each has a goal, and a story friend welcomes you at the start and cheers you on at the end.</li><li><b>0.7.2</b> · Roundabouts work like real ones: cars give way to traffic already going round, only enter when their exit is clear, and no longer jam the circle. Leaving a game now clears the upgrade choice and other game panels from the home screen.</li><li><b>0.7.1</b> · Every shop now shows its own goods (pizza boxes, letters, flowers…) and each city has its own shops, like sushi in Tokyo and bread in Paris.</li><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
     ${pollHTML()}
   </div>`);
@@ -5906,7 +5937,7 @@ function showMenu(paused){ try { vxHush(); } catch (e) {}
     </button>`;
   showSheet(`<div class="stack">
     <div class="menu-head">${paused ? '' : '<button class="btn" id="homeBtn" aria-label="Back to home">← Home</button>'}<div><div class="small">Toytown Traffic</div><h2>${PLUS() ? 'Plus' : 'Classic'}</h2></div></div>
-    ${paused ? '<div class="btnrow"><button class="btn primary" id="resume">Resume</button><button class="btn" id="photo">Photo mode</button><button class="btn" id="shareTown">📸 Share my town</button></div>' : ''}
+    ${paused ? '<div class="btnrow pm-row"><button class="btn primary" id="resume">▶ Resume</button><button class="btn" id="photo">Photo mode</button><button class="btn" id="shareTown">📸 Share my town</button></div>' : ''}
     ${savedCity ? `<div class="btnrow"><button class="btn primary" id="cont">Continue ${savedCity.name} · season ${saved.week} · ${saved.score} deliveries</button></div>` : ''}
     <div class="small">Cities · tap one for its options</div><div class="grid2">${cityCards}</div>
     ${drop('Daily and weekly challenges', `<div class="grid2">${chCard(daily, dRec, 'Daily puzzle')}${chCard(weekly, wRec, 'Weekly challenge')}</div>${monthPlan()}
@@ -6509,6 +6540,57 @@ const ttCss = document.createElement('style'); ttCss.textContent = `
 @keyframes ttGlow{50%{outline-color:transparent}}
 body.tt-on #lvBar,body.tt-on #hint{display:none!important}
 #ttConf{position:fixed;inset:0;z-index:40;pointer-events:none}
+/* ---- main menu polish ---- */
+.tt-card p{color:#fff;opacity:.92}
+.tt-card .btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.mode-desc{font-size:15px}.mode-list{font-size:14px}
+@media (max-width:560px){
+  .tt-card{padding:12px 14px;gap:6px}.tt-card h2{font-size:20px}.tt-card p{font-size:14.5px}
+  .tt-card .btnrow .btn{font-size:16px;padding:9px 14px;min-height:42px}.tt-card .btnrow #ttGo{flex:1}
+  .tt-dio{display:none}
+  .tt-sub{font-size:14.5px}
+  /* mode cards: a small picture on the left, words on the right, so the list is short */
+  .sheet .modes .mode{flex-direction:row;align-items:stretch;gap:0;padding:8px}
+  .sheet .modes .mode .mode-art{width:92px;min-width:92px;height:auto;min-height:92px;border-radius:4px}
+  .sheet .modes .mode .mode-body{padding:4px 8px 4px 12px;gap:4px}
+  .sheet .modes .mode .mode-title{font-size:22px}
+  .sheet .modes .mode .mode-desc{font-size:13.5px;line-height:1.35}
+  .sheet .modes .mode .mode-list{display:none}
+  .sheet .modes .mode .tag{top:10px;right:10px;font-size:10px}
+}
+
+.pm-row{display:grid!important;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px}
+@media (max-width:560px){.pm-row{grid-template-columns:1fr 1fr}.pm-row #resume{grid-column:1/-1}.pm-row .btn{width:100%}}
+/* ---- side cards: one shared look for the panels at the sides of the map ---- */
+.side-card{background:var(--panel);color:var(--ink);border:1px solid var(--panel-line);border-radius:18px;box-shadow:0 4px 0 var(--panel-line),0 8px 18px rgba(0,0,0,.10);box-sizing:border-box}
+#statsChip{position:fixed;right:12px;top:calc(var(--hudB,72px) + 10px);z-index:2;width:236px;padding:8px 10px 10px;font-size:13px}
+#statsChip .sc-h{display:flex;align-items:center;gap:6px;margin:0 0 6px;font:700 13px var(--display);color:var(--ink)}
+#statsChip .sc-h .dot{width:8px;height:8px;border-radius:50%;background:#2fae5a;box-shadow:0 0 0 3px color-mix(in srgb,#2fae5a 25%,transparent);animation:scDot 1.6s ease-in-out infinite}
+@keyframes scDot{50%{opacity:.35}}
+#statsChip .sc-x{margin-left:auto;width:28px;height:28px;border:0;border-radius:9px;background:var(--land);color:var(--muted);font:700 14px var(--body);cursor:pointer;display:grid;place-items:center}
+#statsChip .sc-x:hover{color:var(--ink)}
+#statsChip .sc-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#statsChip .sc-i{background:var(--land);border-radius:12px;padding:6px 8px;min-width:0}
+#statsChip .sc-i b{display:block;font:700 17px var(--display);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#statsChip .sc-i span{display:block;font-size:10.5px;color:var(--muted);letter-spacing:.03em;line-height:1.2}
+#statsChip .sc-i.bad b{color:#d13b3b}
+#statsChip .sc-w{grid-column:1/-1}
+#tgtChip{padding:8px 12px;min-height:0}
+@media (prefers-reduced-motion: reduce){#statsChip .sc-h .dot{animation:none}}
+@media (max-width:560px){
+  #statsChip{left:10px;right:10px;width:auto;padding:6px 8px 8px}
+  #statsChip .sc-g{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #statsChip .sc-w{grid-column:1/-1;display:flex;align-items:baseline;gap:6px}#statsChip .sc-w b{flex:none}
+  #statsChip .sc-i{padding:4px 6px}#statsChip .sc-i b{font-size:14px}#statsChip .sc-i span{font-size:9.5px}
+  #statsChip .sc-h{margin-bottom:4px;font-size:12px}#statsChip .sc-x{width:24px;height:24px}
+  body.stats-on #evHud,body.stats-on #tgtChip{top:calc(var(--hudB,72px) + 92px)}
+  #planBar{left:10px;right:10px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:space-between;padding:6px 8px;gap:6px}
+  #planBar span{font-size:12.5px;font-weight:700;flex:1;min-width:0}
+  #planBar .btn{min-height:38px;padding:6px 10px;font-size:13.5px;white-space:nowrap}
+}
+body.planning #compass{display:none!important}
+
+@media (max-width:560px){#ttTut{padding:8px 10px;gap:5px;border-radius:16px;top:calc(env(safe-area-inset-top,0px) + 60px)}#ttTut .lv-tx{font-size:16px!important;line-height:1.25!important}#ttTut .lv-bub b{font-size:12px}#ttTut .lv-av,#ttTut .lv-face{width:36px!important;height:36px!important;font-size:22px!important}#ttTut .ttr .btn{font-size:13px;padding:5px 10px;min-height:34px}#ttTut .ttdots i{height:6px}}
 .tt-card{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:var(--accent);color:var(--accent-ink);border:0;text-align:left}
 .tt-card h2{margin:0;font-size:26px}.tt-card p{margin:0;font-size:18px}.tt-card .btnrow .btn{font-size:20px;padding:12px 20px}
 .tt-sug{outline:4px solid var(--accent);animation:ttGlow 1.2s ease-in-out infinite}.tt-sug::after{content:"Start here";position:absolute;top:8px;right:8px;background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:10px;padding:3px 10px}
@@ -6585,13 +6667,36 @@ if (window.__LL) window.__LL.tut = { get S(){ return TT; }, start: ttStart, go: 
 // ===== end TUTORIAL ISLAND =====
 
 // ---- Idea poll (one vote per device and per account; fixed options only) ----
-const POLL = {id:'next-2026-12', q:'Vote: what should we add next?', options:['Events mode (earthquakes, storms, repairs)','Daily streak + coin shop','Real parks, schools and clinics','Friend leaderboards + share your town','Build pop animations and confetti']};
+const POLL = {id:'admin-abuse-2026-12', single:true, q:'Vote: should we have Admin Abuse events?',
+  about:'An Admin Abuse event is a short surprise party run by the game owner for everyone playing at that moment: things like rainbow cars, double-speed traffic, giant houses or a parade. Nobody gets banned, muted or loses anything. It is just for fun.',
+  options:['Yes, sounds fun!','Maybe, but only once in a while','No thanks']};
+// finished polls: everyone can see how many people picked each option (never who voted)
+const PAST_POLLS = [{id:'next-2026-12', q:'What should we add next?', options:['Events mode (earthquakes, storms, repairs)','Daily streak + coin shop','Real parks, schools and clinics','Friend leaderboards + share your town','Build pop animations and confetti']}];
 function pollDevId(){
   try { let d = localStorage.getItem('toytown.devId'); if (d && /^[0-9a-f]{32}$/.test(d)) return d;
     d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('toytown.devId', d); return d; } catch (e) { return null; }
 }
-function pollHTML(){ return `<div class="poll" id="pollCard"><h3>${POLL.q}</h3><div class="stack" id="pollBody" style="gap:8px"></div></div>`; }
+function pollHTML(){ return `<div class="poll" id="pollCard"><h3>${POLL.q}</h3>${POLL.about ? `<p class="hint" style="margin:0">${POLL.about}</p>` : ''}<div class="stack" id="pollBody" style="gap:8px"></div></div>`
+  + PAST_POLLS.map(p => `<div class="poll past" data-past="${p.id}"><h3><span class="small">Last poll results</span><br>${p.q}</h3><div class="stack pr-body" style="gap:8px"><p class="hint" style="margin:0">Loading results…</p></div></div>`).join(''); }
+async function wirePastPolls(){
+  const sb = window.LLOnline && LLOnline.sb;
+  for (const p of PAST_POLLS) {
+    const box = sheetCard.querySelector(`[data-past="${p.id}"] .pr-body`); if (!box) continue;
+    if (!sb || navigator.onLine === false) { box.innerHTML = '<p class="hint" style="margin:0">Results need internet.</p>'; continue; }
+    let r; try { r = await sb.rpc('idea_poll_results', {p_poll: p.id}); } catch (e) { r = null; }
+    if (!box.isConnected) continue;
+    const d = r && !r.error && r.data;
+    if (!d || !Array.isArray(d.counts)) { box.innerHTML = '<p class="hint" style="margin:0">Results are not out yet.</p>'; continue; }
+    const rows = p.options.map((o, i) => ({o, n: +d.counts[i] || 0})).sort((a, b) => b.n - a.n), best = rows[0].n, top = Math.max(1, best), v = +d.voters || 0;
+    const winners = best ? rows.filter(x => x.n === best) : [], short = x => x.o.split(' (')[0].toLowerCase();
+    const verdict = !v ? 'Nobody voted in this poll.' : winners.length === 1 ? ' The winner was ' + short(winners[0]) + '.' : ' It was a tie between ' + winners.map(short).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
+    box.innerHTML = rows.map(x => { const pc = v ? Math.round(x.n / v * 100) : 0, w = winners.length === 1 && x === winners[0];
+      return `<div class="pr-row${w ? ' win' : ''}"><div class="pr-l"><span>${w ? '\u{1F3C6} ' : ''}${x.o}</span><b>${x.n} ${x.n === 1 ? 'vote' : 'votes'}</b></div><div class="pr-bar"><i style="width:${(x.n / top * 100).toFixed(1)}%"></i></div></div>`; }).join('')
+      + `<p class="hint" style="margin:0">${v ? `${v} ${v === 1 ? 'player' : 'players'} voted, and could pick more than one.` : ''}${verdict}</p>`;
+  }
+}
 function wirePoll(){
+  wirePastPolls();
   const body = sheetCard.querySelector('#pollBody'); if (!body) return;
   const key = 'toytown.vote.' + POLL.id; let mine = null;
   try { const v = localStorage.getItem(key); if (v) mine = JSON.parse(v); } catch (e) {}
@@ -6601,13 +6706,14 @@ function wirePoll(){
   if (mine !== null) return thanks();
   if (!sb || navigator.onLine === false) return offline();
   const pick = new Set();
-  body.innerHTML = '<p class="hint" style="margin:0">Pick as many as you like, then send your vote. You can only vote once.</p>' +
-    POLL.options.map((o, i) => `<button class="pv" type="button" data-pv="${i}" aria-pressed="false">☐ ${o}</button>`).join('') +
+  const box0 = POLL.single ? '○ ' : '☐ ', box1 = POLL.single ? '● ' : '☑ ';
+  body.innerHTML = `<p class="hint" style="margin:0">${POLL.single ? 'Pick one answer' : 'Pick as many as you like'}, then send your vote. You can only vote once.</p>` +
+    POLL.options.map((o, i) => `<button class="pv" type="button" data-pv="${i}" aria-pressed="false">${box0}${o}</button>`).join('') +
     '<button class="btn primary" type="button" id="pvSend" disabled>Send my vote</button>';
   const send = body.querySelector('#pvSend');
   body.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => {
-    const i = parseInt(b.dataset.pv, 10); if (pick.has(i)) pick.delete(i); else pick.add(i);
-    const on = pick.has(i); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); b.textContent = (on ? '☑ ' : '☐ ') + POLL.options[i];
+    const i = parseInt(b.dataset.pv, 10); if (pick.has(i)) pick.delete(i); else { if (POLL.single) pick.clear(); pick.add(i); }
+    body.querySelectorAll('[data-pv]').forEach(x => { const j = parseInt(x.dataset.pv, 10), on = pick.has(j); x.setAttribute('aria-pressed', String(on)); x.classList.toggle('on', on); x.textContent = (on ? box1 : box0) + POLL.options[j]; });
     send.disabled = !pick.size;
   });
   send.onclick = async () => {
@@ -6624,7 +6730,7 @@ function wirePoll(){
 
 
 // ---- What's new popup (shown only when MAJOR or MINOR changed) ----
-const WHATS_NEW = {"0.9.0": {"title": "Smarter cars and a traffic officer", "lines": ["Cars pick less busy roads, wait less at crossings, and untangle jams on their own", "Plus: call a \u{1F693} traffic officer once per game to clear a jammed crossing", "A little more forgiving: houses wait longer before getting grumpy", "Plus: Hard mode for every map once you win gold there. The post office sends its own trucks and houses change what they want", "Tutorial: learn how houses and shops send cars both ways", "Events mode: trees block roads, and you can only repair during a disaster", "Upgrade tree: one-time upgrades can be bought again"]}, "0.8.0": {"title": "Fresh challenges every day", "lines": ["Daily and weekly challenges never repeat for at least 2 years", "Every challenge now has a goal to aim for", "A friend from story mode welcomes you at the start and cheers you on at the end", "Roundabouts work like real ones now: cars give way to traffic already going round", "Every shop shows its own goods, and each city has its own shops (sushi in Tokyo, bread in Paris)", "Going back to the home screen no longer leaves game panels behind"]}, "0.7.0": {"title": "Story grows to 10 chapters", "lines": ["Story chapters 4, 5 and 6 to play, with new friends Juno, Gus and Tess. Chapters 7 to 10 are coming soon.", "A thank-you cutscene at the end of every chapter, and a big finale with credits", "Upgrade skill tree: Roads, Traffic and Town branches", "Events mode: tornado, power outage, blizzard, heatwave, wildfire, sinkhole, meteors and a giant toy dino", "Prepare for disasters: sea wall, generator and snowplow depot", "Friend leaderboards, a Friend Cup and challenge buttons for friends", "The coin shop is resting for now. Your coins are still saved."]}, "0.6.0": {"title": "Events, a coin shop and a tutorial", "lines": ["Events mode: earthquakes, storms, floods, festivals and marathons. Earn coins and repair your town.", "Daily streak with coin rewards and streak freezes.", "Coin shop: car paint jobs and new board themes.", "Tutorial Island: learn the game in one minute with Mayor Pip.", "Challenge a friend and share a picture of your town."]}, "0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
+const WHATS_NEW = {"0.11.0": {"title": "A new vote", "lines": ["Vote on the home screen: should we have Admin Abuse events (short surprise parties for everyone playing)?", "See how the last poll turned out"]}, "0.10.0": {"title": "A cleaner screen", "lines": ["Live stats is now a tidy card under your score, with a \u2715 to hide it", "The traffic, stats and day/night buttons moved next to the camera buttons", "The toolbar fits on phones without scrolling", "Upgrade tree: bigger names and a clear \"Get it\" button", "Planning mode has a neat bar on phones"]}, "0.9.0": {"title": "Smarter cars and a traffic officer", "lines": ["Cars pick less busy roads, wait less at crossings, and untangle jams on their own", "Plus: call a \u{1F693} traffic officer once per game to clear a jammed crossing", "A little more forgiving: houses wait longer before getting grumpy", "Plus: Hard mode for every map once you win gold there. The post office sends its own trucks and houses change what they want", "Tutorial: learn how houses and shops send cars both ways", "Events mode: trees block roads, and you can only repair during a disaster", "Upgrade tree: one-time upgrades can be bought again"]}, "0.8.0": {"title": "Fresh challenges every day", "lines": ["Daily and weekly challenges never repeat for at least 2 years", "Every challenge now has a goal to aim for", "A friend from story mode welcomes you at the start and cheers you on at the end", "Roundabouts work like real ones now: cars give way to traffic already going round", "Every shop shows its own goods, and each city has its own shops (sushi in Tokyo, bread in Paris)", "Going back to the home screen no longer leaves game panels behind"]}, "0.7.0": {"title": "Story grows to 10 chapters", "lines": ["Story chapters 4, 5 and 6 to play, with new friends Juno, Gus and Tess. Chapters 7 to 10 are coming soon.", "A thank-you cutscene at the end of every chapter, and a big finale with credits", "Upgrade skill tree: Roads, Traffic and Town branches", "Events mode: tornado, power outage, blizzard, heatwave, wildfire, sinkhole, meteors and a giant toy dino", "Prepare for disasters: sea wall, generator and snowplow depot", "Friend leaderboards, a Friend Cup and challenge buttons for friends", "The coin shop is resting for now. Your coins are still saved."]}, "0.6.0": {"title": "Events, a coin shop and a tutorial", "lines": ["Events mode: earthquakes, storms, floods, festivals and marathons. Earn coins and repair your town.", "Daily streak with coin rewards and streak freezes.", "Coin shop: car paint jobs and new board themes.", "Tutorial Island: learn the game in one minute with Mayor Pip.", "Challenge a friend and share a picture of your town."]}, "0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
 function showWhatsNew(){
   let last = null; const cur = String(APP_VERSION).replace(/^v/, '');
   try { last = localStorage.getItem('toytown.seenVer'); } catch (e) {}
@@ -7330,17 +7436,17 @@ const evUi = {};
 function evUiEnsure(){
   if (evUi.ready) return; evUi.ready = true;
   const st = document.createElement('style'); st.textContent = `
-  #evHud{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:3;display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:13px;font-weight:700;pointer-events:none}
+  #evHud{position:fixed;left:12px;top:calc(var(--hudB,72px) + 10px);z-index:3;display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:13px;font-weight:700;pointer-events:none}
   #evHud .chip{padding:6px 12px;min-height:0;gap:8px}
   #evHud .coin.pop{animation:evpop .4s}
   @keyframes evpop{40%{transform:scale(1.25)}}
-  #evBanner{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 124px);transform:translateX(-50%);z-index:9;background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:18px;padding:10px 18px;font-size:19px;font-weight:800;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.18);pointer-events:none;max-width:88vw;text-align:center}
+  #evBanner{position:fixed;left:50%;top:calc(var(--hudB,72px) + 62px);transform:translateX(-50%);z-index:9;background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:18px;padding:10px 18px;font-size:19px;font-weight:800;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.18);pointer-events:none;max-width:88vw;text-align:center}
   #evPop{position:fixed;z-index:20;background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.2);font-size:14px;min-width:150px}
   #evPop button{font:inherit;font-weight:700;padding:8px 12px;border-radius:12px;border:0;background:var(--accent,#e5622b);color:#fff;cursor:pointer}
   #evPop button[disabled]{background:#9a9a9a;cursor:default}
   #evFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-  #evPrepBtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 160px);z-index:4;font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:14px;border:2px solid var(--panel-line);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--panel-line);cursor:pointer}
-  #evPrep{position:fixed;left:12px;top:calc(env(safe-area-inset-top,0px) + 200px);z-index:12;width:min(300px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.2);font-size:13px}
+  #evPrepBtn{position:fixed;left:12px;top:calc(var(--hudB,72px) + 98px);z-index:4;font:inherit;font-size:13px;font-weight:800;padding:7px 14px;border-radius:14px;border:2px solid var(--panel-line);background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--panel-line);cursor:pointer}
+  #evPrep{position:fixed;left:12px;top:calc(var(--hudB,72px) + 142px);z-index:12;width:min(300px,calc(100vw - 24px));background:var(--panel);color:var(--ink);border:2px solid var(--panel-line);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 0 var(--panel-line),0 12px 24px rgba(0,0,0,.2);font-size:13px}
   #evPrep .row{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
   #evPrep .ic{font-size:26px}
   #evPrep .tg{font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:var(--accent,#e5622b);color:#fff;margin-left:4px}
