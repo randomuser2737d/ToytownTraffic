@@ -408,8 +408,18 @@
       const {data} = await sb.auth.getSession();
       await setSession(data && data.session);
       if (S.user) { syncProgress(); startPresence(); startInbox(); loadFriends().then(loadMissed).then(loadGroups).catch(() => {}); }
+      else countVisit();
     } catch (e) {}
   })();
+  // visitor count for the staff dashboard: at most once a day per device, only for people who are NOT signed in.
+  // Sends nothing personal: a random device id that never leaves this browser except as a salted hash on the server.
+  function countVisit(){
+    try {
+      const day = new Date().toISOString().slice(0, 10); if (localStorage.getItem('toytown.visitDay') === day) return;
+      let d = localStorage.getItem('toytown.devId'); if (!d || !/^[0-9a-f]{32}$/.test(d)) { d = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('toytown.devId', d); }
+      sb.rpc('log_visit', {p_device: d}).then(r => { if (r && !r.error) localStorage.setItem('toytown.visitDay', day); }, () => {});
+    } catch (e) {}
+  }
   try {
     sb.auth.onAuthStateChange((ev, session) => {
       if (session) setTimeout(rtAuth, 0); // the realtime socket needs every new token
