@@ -2,7 +2,7 @@
 
 A calm road-building puzzle game for every device. Draw roads between houses and workplaces in real cities, keep the traffic moving, and see how many weeks your city can last.
 
-Made by Enoch (game design) with help from Claude (code). All code, maps and art here are original.
+Made by DragonAtomicE (game design) with help from Claude (code). All code, maps and art here are original.
 
 ## Play
 - Open the game's web address in any browser, or install it as an app (see [INSTALL.md](INSTALL.md)).
