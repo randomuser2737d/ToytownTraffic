@@ -1,5 +1,5 @@
 // Toytown Traffic service worker: lets the installed app open offline and pick up new versions.
-const VERSION = 'toytown-traffic-0.7.0';
+const VERSION = 'toytown-traffic-0.8.3';
 // both games live on the same website, so only ever touch OUR caches (names start with PREFIX)
 const PREFIX = VERSION.replace(/[0-9.]+$/, '');
 const mine = req => caches.open(VERSION).then(c => c.match(req));
@@ -14,6 +14,9 @@ self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipW
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const p0 = new URL(req.url).pathname;
+  // the trailer page and its video are not part of the app: let the browser load them normally (videos use range requests)
+  if (/\/trailer(\/|\.html$)|\.(mp4|webm)$/.test(p0)) return;
   if (req.mode === 'navigate') {
     // the page itself: try the network first so updates show up, fall back to the saved copy offline
     e.respondWith(fetch(req, {cache: 'no-store'}).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return r; })

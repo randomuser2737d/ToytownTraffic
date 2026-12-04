@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Toytown Traffic · Trailer</title>
+<meta name="description" content="A cozy toy-town traffic game. Watch the trailer, then play free in your browser.">
+<meta property="og:title" content="Toytown Traffic · Trailer">
+<meta property="og:description" content="A cozy toy-town traffic game. Free to play in your browser.">
+<meta property="og:image" content="trailer-poster.jpg">
+<link rel="icon" href="../icon-192.png">
+<style>
+  :root{--bg:#c98b52;--grain:#b97a43;--card:#fff6e6;--ink:#3b2412;--muted:#7a5636;--accent:#e8682a;--accent-ink:#fff}
+  @media (prefers-color-scheme: dark){:root{--bg:#3a2618;--grain:#33210f;--card:#2a1d13;--ink:#fbe9d2;--muted:#d1b08c;--accent:#ff8a4c;--accent-ink:#241405}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg) repeating-linear-gradient(0deg,var(--grain) 0 3px,transparent 3px 14px);color:var(--ink);
+    font:16px/1.5 "Trebuchet MS","Avenir Next","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 16px 40px}
+  .card{width:100%;max-width:980px;background:var(--card);border-radius:22px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.18),0 18px 40px rgba(0,0,0,.25)}
+  header{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+  header img{width:52px;height:52px;border-radius:14px}
+  h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.1}
+  .sub{margin:2px 0 0;color:var(--muted);font-size:15px}
+  video{width:100%;aspect-ratio:16/9;border-radius:14px;background:#000;display:block}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+  .play{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:800;font-size:18px;padding:12px 22px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .play:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .play:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  ul{margin:0;padding-left:20px;color:var(--muted)}
+  footer{margin-top:16px;color:var(--card);font-size:13px;text-align:center;opacity:.9}
+</style>
+</head>
+<body>
+  <main class="card">
+    <header>
+      <img src="../icon-192.png" alt="">
+      <div>
+        <h1>Toytown Traffic</h1>
+        <p class="sub">Build roads, keep your toy town moving, and keep everyone smiling.</p>
+      </div>
+    </header>
+    <video controls playsinline preload="metadata" poster="trailer-poster.jpg">
+      <source src="trailer.mp4" type="video/mp4">
+      Your browser can't play this video. You can still <a href="../">play the game</a>!
+    </video>
+    <div class="row">
+      <ul>
+        <li>Real game footage</li>
+        <li>Free, works in any browser and on phones</li>
+      </ul>
+      <a class="play" href="../">▶ Play free now</a>
+    </div>
+  </main>
+  <footer>Made by Enoch</footer>
+</body>
+</html>

@@ -57,7 +57,7 @@
     return all.some(f => f && f.nickname && nickNorm(f.nickname) === k && !(mine && String(f.nickname) === String(mine)));
   }
   // friendly text for errors the server raises on purpose
-  const FRIENDLY = [[/bad nickname/i, 'That nickname is not allowed. Please pick a different one.'], [/nickname taken/i, 'That nickname is taken'], [/rename limit/i, 'You changed your nickname recently. Try again later.'],
+  const FRIENDLY = [[/^muted$/i, 'A moderator paused your chat for a little while. You can still play!'], [/bad nickname/i, 'That nickname is not allowed. Please pick a different one.'], [/nickname taken/i, 'That nickname is taken'], [/rename limit/i, 'You changed your nickname recently. Try again later.'],
     [/register device/i, 'This device is not set up yet. Close and reopen Toytown Traffic, then try again.'], [/message limit/i, 'Message limit reached. Try again in a few minutes.'], [/rate limit/i, 'Slow down a little. Try again in a minute.'], [/not allowed/i, 'That is not allowed.']];
   const friendlyErr = e => { const m = e && (e.message || e.details || e.hint); if (typeof m !== 'string') return ''; for (const [re, t] of FRIENDLY) if (re.test(m)) return t; return ''; };
   function guard(btn, fn) { // rate limit: disable for 2 s

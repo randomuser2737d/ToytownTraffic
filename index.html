@@ -803,7 +803,7 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 </div>
 
 <script>
-var APP_VERSION = 'v0.7.0';
+var APP_VERSION = 'v0.8.3';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -812,6 +812,26 @@ const OW = 44, OH = 28, OX = 8, OY = 5; // maps made before version 38 were 44x2
 const CAR_COLORS = ['#e5484d', '#3e7bfa', '#eea300', '#2fa36b', '#8e5cd9', '#12a5b8'];
 const COLOR_NAMES = ['pizza', 'post office', 'grocery', 'parcels', 'bakery', 'florist']; // a "color" is now a shop type under the hood
 const SHOP_ICONS = ['\u{1F355}', '\u2709\uFE0F', '\u{1F6D2}', '\u{1F4E6}', '\u{1F956}', '\u{1F490}']; // pizza, post office, grocery, parcels, bakery, florist
+// ---- item kinds: what each shop slot sells. Purely visual (name, emoji, drawn shape); the sim only ever sees the slot index. ----
+const ITEMS = {
+  pizza:{n:'pizza', e:'\u{1F355}', c:'#f1d9a8'}, mail:{n:'post office', e:'✉️', c:'#fffaf0'}, grocery:{n:'grocery', e:'\u{1F6D2}', c:'#c99a5b'},
+  parcel:{n:'parcels', e:'\u{1F4E6}', c:'#d7b077'}, bread:{n:'bakery', e:'\u{1F956}', c:'#e2a85a'}, flowers:{n:'florist', e:'\u{1F490}', c:'#f7a8c4'},
+  coffee:{n:'coffee', e:'☕', c:'#b98a5e'}, sushi:{n:'sushi', e:'\u{1F363}', c:'#3d2b27'}, noodles:{n:'noodle', e:'\u{1F35C}', c:'#f4f1ea'},
+  tacos:{n:'taco', e:'\u{1F32E}', c:'#f1c24c'}, icecream:{n:'ice cream', e:'\u{1F366}', c:'#f6b6cf'}, books:{n:'bookshop', e:'\u{1F4DA}', c:'#4f7fd6'}, toys:{n:'toy shop', e:'\u{1F381}', c:'#e5484d'}
+};
+const ITEM_DEF = ['pizza', 'mail', 'grocery', 'parcel', 'bread', 'flowers'];
+const CITY_ITEMS = { // six slots per city, in colour order; the sim never reads this
+  seattle:['pizza','mail','grocery','coffee','bread','flowers'], amsterdam:['flowers','mail','grocery','bread','coffee','toys'], london:['pizza','mail','grocery','coffee','books','bread'],
+  cairo:['bread','mail','grocery','parcel','coffee','flowers'], bangkok:['noodles','mail','grocery','icecream','flowers','toys'], tokyo:['sushi','noodles','mail','grocery','coffee','flowers'],
+  mumbai:['pizza','mail','grocery','icecream','bread','flowers'], hongkong:['noodles','mail','grocery','coffee','bread','toys'], istanbul:['bread','mail','grocery','coffee','icecream','flowers'],
+  sydney:['pizza','mail','grocery','coffee','icecream','flowers'], sanfrancisco:['sushi','mail','grocery','coffee','bread','books'], rio:['icecream','mail','grocery','coffee','bread','flowers'],
+  newyork:['pizza','mail','grocery','coffee','bread','books'], paris:['bread','flowers','coffee','books','mail','icecream'], singapore:['noodles','mail','grocery','coffee','icecream','flowers'],
+  seoul:['noodles','mail','grocery','coffee','books','flowers'], capetown:['pizza','mail','grocery','parcel','bread','flowers'], toronto:['coffee','mail','grocery','pizza','bread','books'],
+  mexicocity:['tacos','mail','grocery','icecream','bread','flowers'], rome:['pizza','mail','grocery','coffee','icecream','flowers']
+};
+let ITEM_K = ITEM_DEF.slice();
+function setItems(cfg){ const c = cfg && cfg.city, story = cfg && (cfg.kind === 'story' || cfg.kind === 'puzzle'), set = !story && c && CITY_ITEMS[c.id] || ITEM_DEF;
+  for (let i = 0; i < 6; i++) { const it = ITEMS[set[i]]; ITEM_K[i] = set[i]; COLOR_NAMES[i] = it.n; SHOP_ICONS[i] = it.e; } }
 // town happiness (0-100): residents' wishes wait, jams hurt, quick deliveries heal
 const DELIV_SLOW = 1/0.65, WAIT_OK = 22, WAIT_BAD = 44, HAP_START = 70, OVER_HIT = 6, OUT_K = 0.55;
 // time of day (a day is 1/7 of a season): night is quiet, the evening is busiest
@@ -1294,9 +1314,62 @@ function genChallenge(kind, key){
 }
 function challengeFor(kind, at){
   const key = at || (kind==='daily' ? todayKey() : weekKey());
+  const sc = chScheduled(kind, key); if (sc) return sc;
   const hand = DEC2026[kind] && DEC2026[kind][key];
   if (hand) return {kind, key, name: hand.name, city: CITIES.find(c => c.id === hand.city), mods: hand.mods.map(id => MODS.find(m => m.id === id)), seed: hand.seed || key*31 + (kind==='daily'?3:5)};
   return genChallenge(kind, key);
+}
+// ---- from 2026-12-04 (daily) and the ISO week of 2026-12-07 (weekly): a no-repeat schedule ----
+// A puzzle is (city, set of mods, delivery goal). Walking forward from the epoch, each day takes the first seeded draw that was not used
+// in the last 730 days (weeks: 104). Same result on every device, no network. Keys before the epoch still use genChallenge above.
+const CH_EPOCH = {daily: 20261204, weekly: 202650}, CH_WIN = {daily: 730, weekly: 104}, CH_MAXI = {daily: 36600, weekly: 5300};
+const CH_GOALS = [100, 150, 200, 250, 300]; // deliveries: the game counts them, shows the goal in the top bar and cheers when it is reached
+const CH_IDS = ['diag','rainbow','busy','nobridge','rush','tight']; // easy to hard, never hardcore
+const CH_SHORT = {diag:'Grid', rainbow:'Rainbow', busy:'Busy', nobridge:'No bridges', rush:'Rush', tight:'Tight'};
+const CH_SCHED = {daily: [], weekly: []}, CH_LAST = {daily: new Map(), weekly: new Map()};
+const chIdent = (city, mods, goal) => city + '|' + [...mods].sort().join(',') + '|' + goal;
+function chCombos(kind){ const out = [], n = CH_IDS.length;
+  for (let a = 0; a < n; a++) { if (kind === 'daily') out.push([CH_IDS[a]]); for (let b = a+1; b < n; b++) { if (kind === 'daily') out.push([CH_IDS[a], CH_IDS[b]]); else { out.push([CH_IDS[a], CH_IDS[b]]); for (let c = b+1; c < n; c++) out.push([CH_IDS[a], CH_IDS[b], CH_IDS[c]]); } } }
+  return out; }
+function chIndex(kind, key){ if (kind === 'daily') return Math.round((dateOfKey(key) - dateOfKey(CH_EPOCH.daily)) / 864e5); return Math.round((dateOfKey(weekStartKey(key)) - dateOfKey(weekStartKey(CH_EPOCH.weekly))) / (7*864e5)); }
+function chKeyAt(kind, i){ if (kind === 'daily') { const d = new Date(2026, 11, 4 + i); return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate(); } return weekKey(new Date(2026, 11, 7 + 7*i)); }
+function chInfoOf(kind, key){ // theme date, difficulty level and whether it is the month finale
+  let date, weekend = false;
+  if (kind === 'daily') { date = dateOfKey(key); weekend = date.getDay() === 0 || date.getDay() === 6; } else { const mon = dateOfKey(weekStartKey(key)); date = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 3); }
+  const dim = new Date(date.getFullYear(), date.getMonth()+1, 0).getDate(), day = date.getDate(), f = (day-1)/Math.max(1, dim-1);
+  return {date, finale: kind === 'daily' ? day === dim : day + 7 > dim, level: Math.min(2, Math.round(f*2 + (weekend ? 0.6 : 0)))};
+}
+function chDraw(kind, r, inf){
+  const L = inf.level, city = CITIES[Math.floor(r()*CITIES.length)].id; let mods;
+  const A = MOD_TIERS[L][Math.floor(r()*2)], pool = MOD_TIERS.slice(0, L+1).flat().filter(x => x !== A);
+  if (kind === 'daily') mods = inf.finale ? ['rush','tight'] : (r() < (L === 0 ? 0.4 : 0.25) ? [A] : [A, pool[Math.floor(r()*pool.length)]]);
+  else { const want = inf.finale ? 3 : Math.min(pool.length + 1, (L === 2 || (L === 1 && r() < 0.5)) ? 3 : 2); mods = inf.finale ? ['rush','tight'] : [A]; const rest = (inf.finale ? CH_IDS.filter(x => x !== 'rush' && x !== 'tight') : pool).slice();
+    while (mods.length < want && rest.length) mods.push(rest.splice(Math.floor(r()*rest.length), 1)[0]); }
+  const gi = Math.min(4, Math.floor(r()*3) + (L === 0 ? 2 : L === 1 ? 1 : 0));
+  return {city, mods, goal: CH_GOALS[gi]};
+}
+function chExtend(kind, upto){
+  const S = CH_SCHED[kind], Lm = CH_LAST[kind], win = CH_WIN[kind], hands = DEC2026[kind] || {};
+  while (S.length <= upto) {
+    const i = S.length, key = chKeyAt(kind, i), free = id => !(Lm.has(id) && i - Lm.get(id) <= win), inf = chInfoOf(kind, key), hand = hands[key]; let e = null;
+    if (hand) { for (let g = 0; g < CH_GOALS.length && !e; g++) { const goal = CH_GOALS[(key % 5 + g) % 5]; if (free(chIdent(hand.city, hand.mods, goal))) e = {city: hand.city, mods: hand.mods.slice(), goal, name: hand.name, seed: hand.seed}; } if (!e) e = {city: hand.city, mods: hand.mods.slice(), goal: CH_GOALS[key % 5], name: hand.name, seed: hand.seed}; }
+    else {
+      const r = mulberry32(key*7919 + (kind === 'daily' ? 11 : 12));
+      for (let t = 0; t < 60 && !e; t++) { const c = chDraw(kind, r, inf); if (free(chIdent(c.city, c.mods, c.goal))) e = c; }
+      if (!e) { const combos = chCombos(kind), total = combos.length * CITIES.length * CH_GOALS.length, off = Math.floor(r()*total); // deterministic fallback scan
+        for (let s = 0; s < total && !e; s++) { let x = (off + s) % total; const g = x % CH_GOALS.length; x = (x - g) / CH_GOALS.length; const ci = x % CITIES.length, mi = (x - ci) / CITIES.length, c = {city: CITIES[ci].id, mods: combos[mi], goal: CH_GOALS[g]}; if (free(chIdent(c.city, c.mods, c.goal))) e = c; } }
+      const city = CITIES.find(c => c.id === e.city), th = MONTH_THEMES[inf.date.getMonth()];
+      e.mods = CH_IDS.filter(m => e.mods.includes(m));
+      e.name = (inf.finale ? 'Month finale · ' : '') + th.theme + ' · ' + city.name + ' · ' + e.mods.map(m => CH_SHORT[m]).join(' & ') + ' · Goal ' + e.goal;
+    }
+    Lm.set(chIdent(e.city, e.mods, e.goal), i); S.push(e);
+  }
+}
+function chScheduled(kind, key){
+  if (kind !== 'daily' && kind !== 'weekly') return null; if (key < CH_EPOCH[kind]) return null;
+  const i = chIndex(kind, key); if (!(i >= 0 && i <= CH_MAXI[kind]) || chKeyAt(kind, i) !== key) return null;
+  chExtend(kind, i); const e = CH_SCHED[kind][i];
+  return {kind, key, name: e.name, city: CITIES.find(c => c.id === e.city), mods: e.mods.map(id => MODS.find(m => m.id === id)), seed: e.seed || key*31 + (kind==='daily'?3:5), goal: e.goal};
 }
 // ==== DEC2026 END ====
 
@@ -1546,7 +1619,7 @@ const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 // ---------- game state ----------
 let G = null, rng = Math.random, now = 0;
 
-function newGame(cfg, bare){ try { vxHush(); } catch (e) {}
+function newGame(cfg, bare){ try { vxHush(); } catch (e) {} clearGameUI(false); setItems(cfg);
   const city = cfg.city, mods = new Set((cfg.mods||[]).map(m=>m.id));
   rng = mulberry32(cfg.seed);
   const terrain = city.gen(); for (const m of (city.marks||[])) terrain[m.y*W+m.x] = 3;
@@ -1575,7 +1648,7 @@ function newGame(cfg, bare){ try { vxHush(); } catch (e) {}
   if (!bare) { spawnDest(0, true); spawnHouse(0, true); spawnHouse(0, true); if (cfg.kind === 'sandbox') { for (const c of [1,2]) { spawnDest(c); spawnHouse(c, true); spawnHouse(c, true); } } }
   document.getElementById('top').hidden = false; document.getElementById('bottom').hidden = false;
   document.getElementById('cityName').textContent = city.name + ({daily:' · Daily', weekly:' · Weekly', expert:' · Expert', challenge:' · Challenge', sandbox:' · Sandbox', tour:` · Tour ${(cfg.tourIdx||0)+1}/${(cfg.tourIds||[]).length}`, duel:' · Duel'}[cfg.kind] || '');
-  document.getElementById('cityMeta').textContent = (cfg.kind==='classic' || cfg.kind==='expert' || cfg.kind==='sandbox') ? `${city.country} · drives ${city.drive}` : cfg.kind==='challenge' ? `${cfg.chName} · goal ${cfg.goal}` : cfg.kind==='tour' ? `Tour total so far: ${cfg.tourTotal||0}` : cfg.mods.map(m=>m.name).join(' · ');
+  document.getElementById('cityMeta').textContent = (cfg.kind==='classic' || cfg.kind==='expert' || cfg.kind==='sandbox') ? `${city.country} · drives ${city.drive}` : cfg.kind==='challenge' ? `${cfg.chName} · goal ${cfg.goal}` : cfg.kind==='tour' ? `Tour total so far: ${cfg.tourTotal||0}` : cfg.mods.map(m=>m.name).join(' · ') + ((cfg.kind==='daily' || cfg.kind==='weekly') && cfg.goal ? ` · goal ${cfg.goal}` : '');
   if (G) G.plan = null; el('planBar').hidden = true; el('planBtn').classList.remove('on');
   for (const sel of ['[data-tool=ferry]','[data-tool=metro]','#planBtn','#trafBtn','#statsBtn','#nightBtn']) document.querySelector(sel).hidden = !PLUS();
   setSpeed(1); setTool('draw'); closeSheet();
@@ -1765,6 +1838,10 @@ function connect(a, b){
 }
 const hasEdge = (a,b) => !!(G.adj.get(a) && G.adj.get(a).has(b));
 const degree = i => G.adj.get(i) ? G.adj.get(i).size : 0;
+// the tile next to a roundabout's ring is part of its entrance: the ring does the giving way, so it is never an ordinary crossing
+const armTile = n => G.round.size > 0 && !G.round.has(n) && G.occ[n] === 1 && roundOf(n) >= 0;
+// ...for cars coming straight in; traffic joining from a side road still crosses the arm tile like any crossing
+const xdeg = (n, a) => { if (!armTile(n)) return degree(n); const J = roundOf(n); return ix(a) - ix(n) === ix(n) - ix(J) && iy(a) - iy(n) === iy(n) - iy(J) ? 2 : degree(n); };
 
 function graphChanged(){
   G.gv++; G.dcache.clear();
@@ -2096,7 +2173,7 @@ function moveConflict(n, f1, t1, f2, t2){
   G.mvC.set(key, r); return r;
 }
 // ---- driving model: speeds, corners and roundabout geometry (all deterministic, shared by the simulation and drawing) ----
-const ACC = 2.2*SPEED, BRK = 3.0*SPEED, BRK_MAX = 7*SPEED, HEADWAY = 0.35, RING_R = 0.69, RA_IN = 0.4, RA_OUT = 0.6;
+const ACC = 2.2*SPEED, BRK = 3.0*SPEED, BRK_MAX = 7*SPEED, HEADWAY = 0.35, RING_R = 0.69, RA_IN = 0.4, RA_OUT = 0.6, RA_LINE = 0, RA_PRE = 0.3, RA_ANG = 0.55; // RA_ANG: how far round from an arm's axis a car joins/leaves the circle (keeps the in and out lanes apart) // RA_LINE: where a car waits to enter the ring (its nose must stay off the ring lane)
 // motorways are fast, ferries and bridges slower, metro fastest
 // road type of an edge: the slower of its two road tiles (houses and entrances have none)
 const edgeRT = (a, b) => { const ra = G.occ[a] === 1 ? G.rtype[a] : -1, rb = G.occ[b] === 1 ? G.rtype[b] : -1; if (ra < 0 && rb < 0) return 0; if (ra < 0) return rb; if (rb < 0) return ra; return RT_SPD[ra] <= RT_SPD[rb] ? ra : rb; };
@@ -2112,7 +2189,7 @@ const mod2pi = x => ((x % (2*Math.PI)) + 2*Math.PI) % (2*Math.PI);
 function ringGeo(n, from, to){
   const D = G.drive < 0 ? -1 : 1, cx = ix(n)+.5, cy = iy(n)+.5;
   const al = Math.atan2(iy(from)-iy(n), ix(from)-ix(n)), be = to >= 0 ? Math.atan2(iy(to)-iy(n), ix(to)-ix(n)) : al + Math.PI;
-  const p1 = al - 0.45*D, p2 = be + 0.45*D; let d = D > 0 ? mod2pi(p1 - p2) : mod2pi(p2 - p1); if (d < 0.25) d += 2*Math.PI;
+  const p1 = al - RA_ANG*D, p2 = be + RA_ANG*D; let d = D > 0 ? mod2pi(p1 - p2) : mod2pi(p2 - p1); if (d < 0.25) d += 2*Math.PI;
   return {cx, cy, p1, p2, d, D};
 }
 // where a car is on the ring (fraction 0..1 of its arc), or -1 if it is not on the circle itself
@@ -2123,15 +2200,57 @@ function ringT(o, n){
   if (a === n && o.seg > 0 && o.s < RA_OUT) return (1 - RA_IN + o.s) / (1 - RA_IN + RA_OUT);
   return -1;
 }
+// don't enter a roundabout when your exit is backed up: a car waiting on the ring to leave would block everyone going round
+function ringRoom(n, c, to, m){
+  if (to < 0) return true;
+  let q = 0;
+  for (const o of carsOn(n, to)) if (o !== c && o.state !== 'unload' && o.path[o.seg] === n && (o.v||0) < 0.6) q++;
+  const k = c.path.indexOf(to, c.seg), nx = k >= 0 && k + 1 < c.path.length ? c.path[k+1] : -1;
+  if (nx >= 0) for (const o of carsOn(to, nx)) if (o !== c && o.state !== 'unload' && o.path[o.seg] === to && (o.v||0) < 0.3 && o.s < 0.6) q++;
+  if (m) for (const [id, mv] of m) if (id !== c.id && mv[1] === to) { const o = G.byId && G.byId.get(id); if (o && (ringT(o, n) >= 0 || ringCommitted(o, n))) q++; }
+  return q === 0 || (q === 1 && !(nx >= 0 && [...carsOn(to, nx)].some(o => o.path[o.seg] === to && (o.v||0) < 0.3 && o.s < 0.6)) && ![...carsOn(n, to)].some(o => o !== c && o.path[o.seg] === n && (o.v||0) < 0.3));
+}
 // yield at the entry to traffic already going round that would reach us before it leaves
-function ringYield(n, c, from, to, m){
+// a booked car is committed once it is past its hold line (RA_PRE before the arm tile's centre) or on the arm itself
+function ringCommitted(o, n){
+  if (o.path[o.seg+1] === n) return o.seg + 2 < o.path.length && o.s < RA_IN;
+  if (o.path[o.seg+2] === n && o.seg + 3 < o.path.length) return o.s > edgeLen(o.path[o.seg], o.path[o.seg+1]) - RA_PRE + 0.001;
+  return false;
+}
+// commit = the final check at the hold line, for a car that already holds a booking
+function ringYield(n, c, from, to, m, commit){
   const me = ringGeo(n, from, to);
+  const ids = commit ? [...m.keys()] : null, myIx = commit ? ids.indexOf(c.id) : -1;
+  // how long I need to get from where I wait onto the ring lane (from a standstill) plus a reaction margin
+  const onArm = c.path[c.seg+1] === n, dMe = (onArm ? 0 : Math.max(0, edgeLen(c.path[c.seg], c.path[c.seg+1]) - c.s)) + Math.max(0.03, RA_IN - (onArm ? c.s : 0)), tMe = dMe / 0.8 + (commit ? 0.45 : 0.2);
+  // a car still swinging out of the ring into my own arm's exit lane is right beside my entry: wait until it is clear
+  for (const o of carsOn(n, from)) if (o !== c && o.path[o.seg] === n && o.s < 0.25) return false;
   for (const o of G.cars) { if (o === c || !m.has(o.id)) continue;
-    const t = ringT(o, n); if (t < 0) continue; const mv = m.get(o.id), g = ringGeo(n, mv[0], mv[1]);
+    let t = ringT(o, n), delay = 0;
+    if (t < 0) { // booked and still on its way in (on the arm, or one tile before it): it already has the right to merge
+      if (commit && !ringCommitted(o, n)) { // still waiting at (or before) its own hold line
+        if (ids.indexOf(o.id) < myIx && (o.v||0) < 0.15) { // it booked before me and is waiting to go: if our ways cross, it goes first
+          const go = ringGeo(n, m.get(o.id)[0], m.get(o.id)[1]);
+          const ua = me.D > 0 ? mod2pi(me.p1 - go.p1) : mod2pi(go.p1 - me.p1), ub = me.D > 0 ? mod2pi(go.p1 - me.p1) : mod2pi(me.p1 - go.p1);
+          if (ua < me.d + 0.35 || ub < go.d + 0.35) return false; }
+        continue; }
+      let dist;
+      if (o.path[o.seg+1] === n && o.seg + 2 < o.path.length && o.s < RA_IN) dist = RA_IN - o.s;
+      else if (o.path[o.seg+2] === n && o.seg + 3 < o.path.length) dist = Math.max(0, edgeLen(o.path[o.seg], o.path[o.seg+1]) - o.s) + RA_IN;
+      else continue;
+      if (dist < 1.6) { // don't cut in front of it: if its entry is on my way round, I wait until it has merged
+        const go = ringGeo(n, m.get(o.id)[0], m.get(o.id)[1]), ua = me.D > 0 ? mod2pi(me.p1 - go.p1) : mod2pi(go.p1 - me.p1);
+        if (ua < me.d + 0.35) return false; }
+      t = 0; delay = dist / Math.max(0.3, o.v || 0); }
+    const mv = m.get(o.id), g = ringGeo(n, mv[0], mv[1]);
     const po = g.p1 - g.D*g.d*t, up = me.D > 0 ? mod2pi(po - me.p1) : mod2pi(me.p1 - po), rem = g.d*(1 - t);
-    if (up > 2*Math.PI - 0.25) return false; // right alongside our entry: don't merge into its side
-    // gap acceptance: only a circulating car that will reach our entry within ~1.2 s makes us wait
-    if (rem > up - 0.15 && up*RING_R / Math.max(0.25, o.v||0) < 1.2) return false; }
+    const vo = Math.max(0.6, (o.v||0) * RING_R * g.d / (1 - RA_IN + RA_OUT));
+    // it is about to swing out of the ring into the lane right beside my entry lane: wait until it is out and clear
+    if (mv[1] === from && false) return false;
+    if (up > 2*Math.PI - 0.5) return false; // just past my entry: still in the way (body length), don't merge right behind its bumper
+    // gap acceptance: a circulating car that will reach my entry (before it leaves the ring) sooner than I can get onto the lane makes me wait.
+    // its speed along the ring is v * arc length / edge length, not v itself
+    if (rem > up - 0.15 && delay + up*RING_R / vo < tMe) return false; }
   return true;
 }
 // how far past `node` a car must be before its tail is out of the crossing lanes (roundabout: off the ring)
@@ -2144,13 +2263,12 @@ function boxEta(o, node){
   const L = edgeLen(o.path[o.seg], node); if (o.held === node && L - o.s < stopDist(node, L) + (o.v > 0.3 ? -0.02 : 0.12)) return 0; // booked and at (or past) its line: it goes now // past its line: in the box
   return Math.max(0, L - o.s) / Math.max(0.15, o.v||0);
 }
-const RING_CAP = Math.max(3, Math.floor(2*Math.PI*RING_R / 0.95));
 // gap acceptance instead of an empty box: a crossing move may go when the conflicting traffic is still more than ~1.5 s
 // away; bookings still settle who goes first (nearer car, then lower id) so two cars never share the box
 function junctionFree(node, c, from, to){
   const m = G.res.get(node); if (!m || !m.size) return true;
   const mine = m.has(c.id);
-  if (G.round.has(node)) return mine || (m.size < RING_CAP && ringYield(node, c, from, to, m));
+  if (G.round.has(node)) return mine || (m.size < 8 && ringRoom(node, c, to, m) && ringYield(node, c, from, to, m));
   const ec = boxEta(c, node), byId = G.byId;
   for (const [id, mv] of m) { if (id === c.id || !moveConflict(node, from, to, mv[0], mv[1])) continue;
     const o = byId && byId.get(id), eo = boxEta(o, node);
@@ -2162,7 +2280,7 @@ function junctionFree(node, c, from, to){
 }
 function reserve(node, c, from, to){
   if (G.blocked.has(node) && c.kind !== 'amb') return false;
-  if (degree(node) <= 2) return true;
+  if (xdeg(node, from) <= 2) return true;
   // a car that already crossed its stop line on green/amber is committed: it doesn't stop again inside the junction
   if (lSig(node) && from >= 0 && c.held !== node && !(c.hx && c.hx.includes(node)) && (!lightGo(node, c, from, to) || !lRoom(node, to))) return false; // red, or no room past it
   if (!junctionFree(node, c, from, to)) return false;
@@ -2174,7 +2292,7 @@ function reserve(node, c, from, to){
 }
 // "don't block the box": when the link after a crossing is too short to stop on with the tail clear of that crossing,
 // the next crossing(s) are booked together with it, all or nothing, so a car never waits inside a box it holds
-const stopDist = (n, L) => G.round.has(n) ? 1 - RA_IN : 0.55 * (L > 1.2 ? 1.1 : 1);
+const stopDist = (n, L) => G.round.has(n) ? 1 - RA_LINE : 0.55 * (L > 1.2 ? 1.1 : 1);
 // the strip this movement sweeps must be clear of other bodies right now (cars ahead in my own lane / exit lane excepted:
 // the following logic handles them)
 function sweepClear(node, c, from, to){
@@ -2239,7 +2357,7 @@ function sweepRes(){
 }
 function peekFree(node, c, from, nxt){
   if (G.blocked.has(node)) return false;
-  if (degree(node) <= 2) return true;
+  if (xdeg(node, from) <= 2) return true;
   if (lSig(node) && from >= 0 && c.held !== node && (!lightGo(node, c, from, nxt) || !lRoom(node, nxt))) return false;
   if (!junctionFree(node, c, from, nxt)) return false;
   if (c.held !== node && !G.round.has(node) && c.path[c.seg+1] === node) { const ch = chainOf(c); if (ch.length && !chainFree(c, ch)) return false; }
@@ -2312,7 +2430,7 @@ function guardMove(c, ns){
         c.v = 0; c.blk = o.id; return s0; } } }
   // nor into the strip a booked car is about to sweep through a crossing ahead that I haven't booked myself
   { const a = c.path[c.seg], b = c.path[c.seg+1], m = G.res.get(b);
-    if (m && !m.has(c.id) && degree(b) >= 3 && !G.round.has(b)) { const P1 = poseAtS(c, ns + Math.max(step, 0.004));
+    if (m && !m.has(c.id) && xdeg(b, a) >= 3 && !G.round.has(b)) { const P1 = poseAtS(c, ns + Math.max(step, 0.004));
       if (P1) for (const [id, mv] of m) { if (id === c.id || mv[0] === a || mv[0] < 0 || !(mv[1] >= 0)) continue;
         let hit = false, was = false; for (const q of moveSweep(b, mv[0], mv[1])) { if (!hit && obbPen(P1, q) > 0) hit = true; if (P0 && !was && obbPen(P0, q) > 0) was = true; }
         if (hit && !was) { c.v = 0; c.blk = 0; return s0; } } } }
@@ -2326,6 +2444,12 @@ function guardBack(c, bs){
 }
 // bumper-to-bumper spacing: trucks are longer, so the car behind keeps more room
 const vehGap = (o, c) => (o.kind === 'truck' || c.kind === 'truck') ? 0.8 : 0.62;
+function spawnFree(at){
+  if (!G.pg) return true; for (const o of G.cars) if (o.state !== 'unload' && o.seg < o.path.length-1 && o.path[o.seg] === at && o.s < 0.32) return false; // still pulling out of this very spot (no body drawn yet)
+  const [x, y] = nodePos(at), gx = Math.floor(x), gy = Math.floor(y);
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const l = G.pg.get((gx+dx)*4096 + gy+dy); if (l) for (const o of l) if (o._P && Math.hypot(o._P.x - x, o._P.y - y) < 0.45) return false; }
+  return true;
+}
 function stepCar0(c, dt){
   if (c.state === 'unload') {
     c.waitT -= dt;
@@ -2334,6 +2458,7 @@ function stepCar0(c, dt){
       if (fast) unlockAch('amb'); const pts = fast ? 5 : 2; G.score += pts; G.bonus += pts; toast(fast ? `Ambulance arrived fast: +${pts}` : `Ambulance arrived: +${pts}`, 1800); sfx('chime2');
       checkMilestones(); dropCar(c); return;
     }
+    if (c.waitT <= 0 && c.kind !== 'amb' && !spawnFree(c.path[c.path.length-1])) { c.waitT = 0.12; return; } // leave only when the spot is clear
     if (c.waitT <= 0 && c.kind === 'out') {
       const {dist, prev} = paths(c.home.i), at = c.path[c.path.length-1];
       if (dist[at] === Infinity) { loseCar(c); return; }
@@ -2368,10 +2493,10 @@ function stepCar0(c, dt){
   let vRoad = SPEED*kf*roadF(a, b);
   const rIn = G.round.has(b) && !last, rOut = G.round.has(a) && c.seg > 0;
   if (rIn || rOut) { const rg = ringGeo(rIn ? b : a, rIn ? a : c.path[c.seg-1], rIn ? c2 : b); const onArc = rIn ? c.s >= RA_IN : c.s < RA_OUT;
-    vRoad = SPEED*kf*(onArc ? Math.min(1.25, 0.85*(RA_IN + 1 - RA_OUT) / (RING_R*rg.d)) : rOut ? 0.62 + 0.3*Math.min(1, rg.d/(1.5*Math.PI)) : 0.8); }
+    vRoad = SPEED*kf*(onArc ? Math.min(1.25, 1.3*(RA_IN + 1 - RA_OUT) / (RING_R*rg.d)) : rOut ? 0.62 + 0.3*Math.min(1, rg.d/(1.5*Math.PI)) : 0.8); }
   let mv = vRoad*dt;
   // stop line: roundabouts give way at the ring, lights a touch further back, long (diagonal) approaches a bit more room
-  const stopD = G.round.has(b) ? 1 - RA_IN : 0.55 * (len > 1.2 ? 1.1 : 1); // nose stays out of the crossing lanes
+  const stopD = G.round.has(b) ? 1 - RA_LINE : 0.55 * (len > 1.2 ? 1.1 : 1); // nose stays out of the crossing lanes
   let lim = len, lead = null, leadGap = 1e9;
   if (!amb) for (const o of carsOn(a, b)) if (o!==c && o.state!=='unload' && o.path[o.seg]===a && o.path[o.seg+1]===b && o.s > c.s) { const gl = vehGap(o, c); if (o.s - gl < lim) lim = o.s - gl; if (o.s - c.s - gl < leadGap) { leadGap = o.s - c.s - gl; lead = o; } }
   if (!amb && G.ambOut && G.cars.some(o => o.kind==='amb' && o.state!=='unload' && o.path[o.seg+1]===b && o!==c && o.path[o.seg]!==a)) lim = Math.min(lim, len - 0.4);
@@ -2379,14 +2504,21 @@ function stepCar0(c, dt){
   // look ahead: start braking early if the crossing ahead is busy, instead of slamming to a stop at the line
   if (!last && !amb && c.s + mv <= len - stopD && c.s > len - stopD - 0.8 && !peekFree(b, c, a, c2)) stopAt = len - stopD;
   if (!last && !amb && c.s + mv > len - stopD) {
-    const ch = degree(b) >= 3 && !G.round.has(b) && c.held !== b ? chainOf(c) : null;
+    const ch = xdeg(b, a) >= 3 && !G.round.has(b) && c.held !== b ? chainOf(c) : null;
     let ok = (c.held === b && c.s > len - stopD + 0.02) || ((!ch || !ch.length || chainFree(c, ch)) && reserve(b, c, a, c2)); // past the line with a booking: committed
     // already past the line (e.g. the junction was built under it): it is physically in the box, so it holds it
-    if (!ok && c.held !== b && degree(b) >= 3 && !G.round.has(b) && c.s > len - stopD + 0.05) { let m = G.res.get(b); if (!m) { m = new Map(); G.res.set(b, m); } if (c.held >= 0) { if (c.hold0 >= 0 && c.hold0 !== c.held) release(c.hold0, c); c.hold0 = c.held; } m.set(c.id, [a, c2]); c.held = b; }
+    if (!ok && c.held !== b && xdeg(b, a) >= 3 && c.s > len - stopD + (G.round.has(b) ? 0.25 : 0.05)) { let m = G.res.get(b); if (!m) { m = new Map(); G.res.set(b, m); } if (c.held >= 0) { if (c.hold0 >= 0 && c.hold0 !== c.held) release(c.hold0, c); c.hold0 = c.held; } m.set(c.id, [a, c2]); c.held = b; }
     if (ok && ch && ch.length) bookChain(c, ch);
-    if (ok && (degree(b) >= 3 || G.round.has(b))) for (const o of carsOn(b, c2)) if (o!==c && o.state!=='unload' && o.path[o.seg]===b && o.path[o.seg+1]===c2 && o.s < boxClr(o, b)) { ok=false; break; }
+    if (ok && (xdeg(b, a) >= 3 || G.round.has(b))) for (const o of carsOn(b, c2)) if (o!==c && o.state!=='unload' && o.path[o.seg]===b && o.path[o.seg+1]===c2 && o.s < boxClr(o, b)) { ok=false; break; }
     if (!ok) stopAt = len - stopD;
   }
+  // a roundabout right after this tile: wait (and book) a hair before the arm tile's centre, so the nose stays off the ring lane
+  if (!amb && c2 >= 0 && G.round.has(c2) && c.seg + 3 < c.path.length) {
+    const hl = len - RA_PRE, c3 = c.path[c.seg+3];
+    // book the ring a little before the hold line, then take a last look at the line itself: only go when the way round is clear
+    if (c.held !== c2 && c.s + mv > hl - 0.6) { if (!reserve(c2, c, b, c3)) stopAt = Math.min(stopAt, hl); }
+    if (c.held === c2 && c.s <= hl + 0.001 && c.s > hl - 0.8) { const m = G.res.get(c2); if (m && !(ringRoom(c2, c, c3, m) && ringYield(c2, c, b, c3, m, true))) stopAt = Math.min(stopAt, hl); }
+    else if (c.held !== c2 && c.s > hl - 0.8 && !peekFree(c2, c, b, c3)) stopAt = Math.min(stopAt, hl); } // brake early, don't slam
   if (last && c.state === 'go' && G.occ[b] === 4 && parkedAt(b, c).length >= stallsAt(b)) stopAt = Math.min(stopAt, len - 0.5);
   lim = Math.min(lim, stopAt);
   // target speed: slow down for the corner ahead depending on how sharp it is, keep a time gap to the car in front,
@@ -2394,7 +2526,7 @@ function stepCar0(c, dt){
   let vWant = vRoad;
   if (!last) {
     let vNode = SPEED*kf*roadF(b, c2);
-    if (!G.round.has(b) && !G.round.has(a)) { vNode *= turnF(a, b, c2); if (degree(b) >= 3) vNode = Math.min(vNode, 0.82*vRoad); }
+    if (!G.round.has(b) && !G.round.has(a)) { vNode *= turnF(a, b, c2); if (xdeg(b, a) >= 3) vNode = Math.min(vNode, 0.82*vRoad); }
     else if (G.round.has(b)) vNode = Math.min(vNode, 0.8*SPEED*kf);
     vWant = Math.min(vWant, Math.sqrt(vNode*vNode + 2*BRK*Math.max(0, len - c.s)));
     // the car just past the crossing counts as the car in front
@@ -2407,7 +2539,7 @@ function stepCar0(c, dt){
   // gridlock valve: after a long wait, cars inch forward instead of the jam freezing solid
   // (into a crossing only when its box is truly empty, and then it books the crossing so nobody else drives in)
   if (c.stuck > 6) { let go = true;
-    if (stopAt < len && !last && degree(b) >= 3 && c.held !== b) go = false; // never into a crossing it hasn't booked }
+    if (stopAt < len && !last && xdeg(b, a) >= 3 && c.held !== b) go = false; // never into a crossing it hasn't booked }
     if (go) { lim = Math.max(lim, Math.min(len, c.s + mv*0.3 + 0.02)); vWant = Math.max(vWant, 0.3*vRoad); c.rx = 0; } }
   const room = Math.max(0, lim - c.s);
   if (c.v === undefined) c.v = 0;
@@ -2677,6 +2809,7 @@ function startRoadWork(){
   toast('Road work! One road is closed for a short time.', 2600); sfx('knock2');
 }
 function checkMilestones(){
+  if ((G.cfg.kind === 'daily' || G.cfg.kind === 'weekly') && G.cfg.goal && !G.goalHit && G.score >= G.cfg.goal) { G.goalHit = true; toast(`Goal reached: ${G.cfg.goal} deliveries! Keep going for a higher score.`, 3500); sfx('win'); }
   if (G.cfg.kind === 'challenge' && !G.goalHit && G.score >= G.cfg.goal) { G.goalHit = true; store.chal = store.chal || {}; store.chal[G.cfg.key] = Math.max(store.chal[G.cfg.key]||0, G.score); save(); toast(`Challenge complete: ${G.cfg.chName}!`, 3500); sfx('win'); }
   if (G.cfg.kind !== 'classic' || G.endless || G.city.practice || G.city.custom) return;
   G.unlockShown = G.unlockShown || {};
@@ -2980,7 +3113,7 @@ function gameOver(d){
   if (G.over) return; // a game only ends once (keeps scores from being sent twice)
   G.over = true; G.failDest = d; clearSave(); if (G.cfg.kind === 'duel') G.lostDuel = true;
   LLHooks.emit('gameover', {city: G.city.id, edition: EDITION, kind: G.cfg.kind === 'classic' ? (G.endless ? 'endless' : 'normal') : G.cfg.kind, key: G.cfg.key || null, score: G.score, week: G.week, live: !!(G.cfg.duel && G.cfg.duel.live), practice: !!G.city.practice, custom: !!G.city.custom});
-  const cfg = G.cfg; let extra = '';
+  const cfg = G.cfg; let extra = '', outroInfo = null;
   if (cfg.kind === 'duel' && cfg.duel && cfg.duel.live) {
     extra = '<div id="liveDuelEnd"><p class="hint">Waiting for your opponent…</p></div>';
   } else if (cfg.kind === 'duel' && cfg.duel) {
@@ -3006,7 +3139,7 @@ function gameOver(d){
   } else {
     if (cfg.kind === 'daily') unlockAch('daily');
     const bucket = store[cfg.kind]; const rec = bucket[cfg.key] || {first:null, best:0, top:[]};
-    const official = rec.first === null && G.dailyOfficial !== false;
+    const official = rec.first === null && G.dailyOfficial !== false; outroInfo = {score: G.score, pb: cfg.kind === 'weekly' && rec.best > 0 && G.score > rec.best};
     if (official) rec.first = G.score;
     rec.best = Math.max(rec.best, G.score);
     rec.top = [...rec.top, G.score].sort((a,b)=>b-a).slice(0,5);
@@ -3019,7 +3152,9 @@ function gameOver(d){
   sfx('gameover');
   G.failAt = now;
   { const c = cam(), q = w2s(c, d.x+1, d.y+1); setZoom(1.5, q[0], q[1], cw >= 900 ? [(cw-410)/2, ch/2] : [cw/2, ch*0.28]); }
-  setTimeout(() => { if (G && G.over && G.failDest === d) showOver(d, extra); }, 1600);
+  setTimeout(() => { if (!(G && G.over && G.failDest === d)) return;
+    if (outroInfo) { const g = G; chCutOutro({kind: cfg.kind, key: cfg.key, name: cfg.chName || '', city: G.city, mods: MODS.filter(m => G.mods.has(m.id)), goal: cfg.goal || 0, seed: cfg.seed | 0}, outroInfo, () => { if (G === g && G.over && G.failDest === d) showOver(d, extra); }); }
+    else showOver(d, extra); }, 1600);
 }
 function recordFrame(){
   if (!G.frames) G.frames = [];
@@ -3259,6 +3394,12 @@ function placeRoundabout(t){
     const ok = G.terrain[q] === 0 && inRect(G.rect, q) && G.revealAt[q] <= now && (G.occ[q] === 0 || (G.occ[q] === 1 && !G.lights.has(q) && roundOf(q) < 0 && !mwEnd(q) && !G.pend.has(q)));
     if (!ok) { fail('A roundabout needs a plus shape of 5 free land or road tiles'); return; }
   }
+  // each arm must be a plain road (or free land): a crossing right at the ring's edge would queue cars inside the ring
+  for (const a of arms) if (G.occ[a] === 1 && [...(G.adj.get(a) || [])].filter(m => m !== t).length > 1) { fail('Too close to another crossing: leave one plain road tile between a roundabout and the next junction'); return; }
+  // a car about to drive straight through on a road that won't join the circle can't be re-planned mid-move: wait until it has passed
+  for (const c of G.cars) { if (c.state === 'unload' || c.seg >= c.path.length - 1) continue;
+    for (let k = c.seg; k < Math.min(c.path.length - 1, c.seg + 3); k++) { const u = c.path[k], v = c.path[k+1];
+      if ((u === t && !arms.includes(v)) || (v === t && !arms.includes(u))) { fail('Cars are crossing there right now. Try again in a moment'); return; } } }
   pushUndo();
   for (const q of all) if (G.occ[q] === 0) { G.occ[q] = 1; G.rtype[q] = 0; G.roadWeek[q] = G.week; G.adj.set(q, new Set()); G.roundFree.add(q); if (!G.roadT) G.roadT = new Float32Array(N).fill(-99); G.roadT[q] = G.time; }
   // only the 4 arms enter the circle
@@ -3266,7 +3407,22 @@ function placeRoundabout(t){
   for (const a of arms) connect(t, a);
   for (const q of all) for (const m of neighbors8(q)) if (G.occ[m] === 2 && !G.adj.get(m)?.size) autoLink(m);
   for (const q of all) for (const m of neighbors4(q)) if (G.occ[m] === 4 && !G.adj.get(m)?.size) autoLink(m);
+  // homes and shop gates may only join the circle at an arm, never at its centre (a car can't leave a ring sideways)
+  for (const m of neighbors8(t)) if ((G.occ[m] === 2 || G.occ[m] === 4) && G.adj.get(m)?.has(t) && !G.cars.some(c => c.seg < c.path.length - 1 && ((c.path[c.seg] === t && c.path[c.seg+1] === m) || (c.path[c.seg] === m && c.path[c.seg+1] === t)))) {
+    G.adj.get(m).delete(t); G.adj.get(t)?.delete(m); G.pendE.delete(mkey(t, m)); const alt = arms.find(q => G.occ[q] === 1 && neighbors8(m).includes(q)); if (alt != null) connect(m, alt); }
   G.rounds--; G.round.add(t); G.usedRound = true; graphChanged(); sfx('tock2'); buzz('piece');
+  // the old crossing's bookings mean nothing on a ring: forget them, so cars re-book under the roundabout rules
+  G.res.delete(t); for (const c of G.cars) { if (c.held === t) c.held = -1; if (c.hold0 === t) c.hold0 = -1; if (c.hx) { c.hx = c.hx.filter(n => n !== t); if (!c.hx.length) c.hx = null; } }
+  // cars that planned to cut straight through here via a road that no longer joins the circle re-plan now (via the arms)
+  for (const c of G.cars) {
+    if (c.state === 'unload' || c.kind === 'amb' || c.seg >= c.path.length - 1) continue;
+    const a = c.path[c.seg], b = c.path[c.seg+1]; if (a === t) continue;
+    let bad = false; for (let k = c.seg; k < c.path.length - 1 && !bad; k++) { const u = c.path[k], v = c.path[k+1]; if ((u === t && !arms.includes(v)) || (v === t && !arms.includes(u))) bad = true; }
+    if (!bad || (b === t && c.s > 0.2)) continue;
+    const end = c.path[c.path.length-1], {dist, prev} = paths(end); if (dist[b] === Infinity) continue;
+    c.path = c.seg > 0 ? [c.path[c.seg-1], a, ...chain(b, prev)] : [a, ...chain(b, prev)]; c.seg = c.seg > 0 ? 1 : 0; c.rerAt = G.time;
+  }
+  graphChanged();
 }
 function dissolveRound(c){
   G.round.delete(c); G.rounds++;
@@ -4122,9 +4278,12 @@ function drawHouse(h){
     }
     ctx.restore();
     // the block itself is an upright toy block drawn in pass 2 (after cars); its centre sits 0.12 tiles behind the house node along the facing
-    const bx = x + 0.12*Math.sin(th)*sc, by = y - 0.12*Math.cos(th)*sc;
-    if (!P.flat) defer(vdepth(bx, by), () => drawHouseBlock(h, bx, by, k*sc, col));
-    if (!P.flat && k >= 1) { const sp = [[-0.1, 0.22], [0.1, 0.22], [-0.1, 0.52], [0.1, 0.52]], ct = Math.cos(th), st2 = Math.sin(th);
+    const bo = 0.17, bx = x + bo*Math.sin(th)*sc, by = y - bo*Math.cos(th)*sc;
+    if (!P.flat) {
+      // contact shadow on the ground under the block, so it sits on the land instead of seeming to float
+      const bs = (h.apt ? 0.33 : 0.25)*k*sc + 0.03; ctx.fillStyle = `rgba(0,0,0,${.16*P.shade})`; rr(bx - bs + 0.03, by - bs + 0.04, bs*2, bs*2, 0.05); ctx.fill();
+      defer(vdepth(bx, by), () => drawHouseBlock(h, bx, by, k*sc, col)); }
+    if (!P.flat && k >= 1) { const y0 = h.apt ? 0.36 : 0.31, sp = [[-0.1, y0], [0.1, y0], [-0.1, y0 + 0.27], [0.1, y0 + 0.27]], ct = Math.cos(th), st2 = Math.sin(th);
       for (let p = 0; p < nPark; p++) { const wx = x + sc*(sp[p][0]*ct - sp[p][1]*st2), wy = y + sc*(sp[p][0]*st2 + sp[p][1]*ct), pa = th + Math.PI/2;
         defer(vdepth(wx, wy), () => { ctx.globalAlpha = 1; car3(wx, wy, pa, col, {hl: .16, hw: .095, hb: .06, hc: .06, cab: [-.08, .07]}); }); } }
 }
@@ -4213,8 +4372,8 @@ function carPose(car, frIn){
           const dx = 3*m*m*(P1[0]-P0[0]) + 6*m*u*(P2[0]-P1[0]) + 3*u*u*(P3[0]-P2[0]), dy = 3*m*m*(P1[1]-P0[1]) + 6*m*u*(P2[1]-P1[1]) + 3*u*u*(P3[1]-P2[1]);
           return [a0*P0[0] + a1*P1[0] + a2*P2[0] + a3*P3[0], a0*P0[1] + a1*P1[1] + a2*P2[1] + a3*P3[1], Math.atan2(dy, dx)]; };
         let q;
-        if (rIn && sD < RA_IN) { const [fx, fy] = nodePos(from), hx = g.cx - fx, hy = g.cy - fy, E = R(g.p1), tE = T(g.p1), P0 = [fx - hy*LO*D, fy + hx*LO*D]; q = bez3(P0, [P0[0] + hx*0.25, P0[1] + hy*0.25], [E[0] - tE[0]*0.22, E[1] - tE[1]*0.22], E, sD / RA_IN); }
-        else if (rOut && sD >= RA_OUT) { const [tx, ty] = nodePos(to), hx = tx - g.cx, hy = ty - g.cy, X = R(g.p2), tX = T(g.p2), P3 = [tx - hy*LO*D, ty + hx*LO*D]; q = bez3(X, [X[0] + tX[0]*0.3, X[1] + tX[1]*0.3], [P3[0] - hx*0.42, P3[1] - hy*0.42], P3, (sD - RA_OUT) / (1 - RA_OUT)); } // leaves the ring early and runs straight in its own lane well before the arm tile centre
+        if (rIn && sD < RA_IN) { const [fx, fy] = nodePos(from), hx = g.cx - fx, hy = g.cy - fy, E = R(g.p1), tE = T(g.p1), P0 = [fx - hy*LO*D, fy + hx*LO*D]; q = bez3(P0, [P0[0] + hx*0.25, P0[1] + hy*0.25], [E[0] - tE[0]*0.1, E[1] - tE[1]*0.1], E, sD / RA_IN); }
+        else if (rOut && sD >= RA_OUT) { const [tx, ty] = nodePos(to), hx = tx - g.cx, hy = ty - g.cy, X = R(g.p2), tX = T(g.p2), P3 = [tx - hy*LO*D, ty + hx*LO*D]; q = bez3(X, [X[0] + tX[0]*0.1, X[1] + tX[1]*0.1], [P3[0] - hx*0.42, P3[1] - hy*0.42], P3, (sD - RA_OUT) / (1 - RA_OUT)); } // leaves the ring early and runs straight in its own lane well before the arm tile centre
         else { const u = rIn ? (sD - RA_IN) / (1 - RA_IN + RA_OUT) : (1 - RA_IN + sD) / (1 - RA_IN + RA_OUT), p = g.p1 - g.D*g.d*u, P = R(p), tt = T(p); q = [P[0], P[1], Math.atan2(tt[1], tt[0])]; if (g.d*(1-u) < 1.4) car.ind = D; }
         [px, py, ang] = q;
       } else {
@@ -4359,6 +4518,43 @@ function extrude(x0, y0, x1, y1, h, col, o){
   ctx.fillStyle = sideBlend(side2, side1, sideT(sx, 0)); ctx.beginPath(); ctx.moveTo(fx, y0); ctx.lineTo(fx, y1); ctx.lineTo(fx + ex, y1 + ey); ctx.lineTo(fx + ex, y0 + ey); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = sideBlend(side2, side1, sideT(0, sy)); ctx.beginPath(); ctx.moveTo(x0, fy); ctx.lineTo(x1, fy); ctx.lineTo(x1 + ex, fy + ey); ctx.lineTo(x0 + ex, fy + ey); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = col; ctx.beginPath(); ctx.rect(x0 + ex, y0 + ey, x1 - x0, y1 - y0); ctx.fill(); ctx.stroke();
+}
+
+// ---- shop stock items (replace the old generic crate; same footprint, same lift). No per-call allocations. ----
+let _ix = 0, _iy = 0;
+function iP(px, py, a, h){ _ix = px + a*0.7*-VDY + h*LFX; _iy = py + a*0.7*VDX + h*LFY; } // a = sideways on screen, h = up on screen
+function drawItem(kind, px, py, hh, top, bounce){
+  const it = ITEMS[kind] || ITEMS.parcel, norm = top === '#fff3d0', base = norm ? it.c : top, u = hh, H = hh*1.5 + bounce*0.14, ol = shade(base, -.5);
+  const ob = {lw: 0.016, sl: .8, sideE: shade(base, -.2), sideS: shade(base, -.36), ol: ol};
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  if (kind === 'pizza' || kind === 'mail' || kind === 'sushi' || kind === 'parcel' || kind === 'toys') {
+    const h = kind === 'toys' ? H : kind === 'parcel' ? H*0.9 : H*0.5, ex = h*LFX, ey = h*LFY;
+    extrude(px - u, py - u, px + u, py + u, h, base, ob);
+    if (!norm) return; const cx = px + ex, cy = py + ey;
+    if (kind === 'pizza') { ctx.fillStyle = '#e5484d'; ctx.fillRect(cx - u*.42, cy - u*.2, u*.84, u*.4); ctx.fillStyle = '#fff'; ctx.fillRect(cx - u*.25, cy - u*.07, u*.5, u*.14); ctx.strokeStyle = '#d8b878'; ctx.lineWidth = .014; ctx.strokeRect(cx - u*.8, cy - u*.8, u*1.6, u*1.6); }
+    else if (kind === 'mail') { ctx.strokeStyle = '#b9a98a'; ctx.lineWidth = .016; ctx.beginPath(); ctx.moveTo(cx - u, cy - u); ctx.lineTo(cx, cy); ctx.lineTo(cx + u, cy - u); ctx.moveTo(cx - u, cy + u); ctx.lineTo(cx - u*.2, cy + u*.1); ctx.moveTo(cx + u, cy + u); ctx.lineTo(cx + u*.2, cy + u*.1); ctx.stroke(); ctx.fillStyle = '#e5484d'; ctx.fillRect(cx + u*.45, cy - u*.85, u*.4, u*.4); }
+    else if (kind === 'sushi') { const q = u*.46; ctx.fillStyle = '#fbf6e8'; ctx.fillRect(cx - u*.85, cy - u*.85, q*1.5, q*1.5); ctx.fillStyle = '#f08a6c'; ctx.fillRect(cx + u*.05, cy - u*.85, q*1.5, q*1.5); ctx.fillStyle = '#7bc47f'; ctx.fillRect(cx - u*.85, cy + u*.05, q*1.5, q*1.5); ctx.fillStyle = '#f2b13a'; ctx.fillRect(cx + u*.05, cy + u*.05, q*1.5, q*1.5); }
+    else if (kind === 'parcel') { ctx.fillStyle = '#f4e8c9'; ctx.fillRect(cx - u*.16, cy - u, u*.32, u*2); }
+    else { ctx.fillStyle = '#ffe27a'; ctx.fillRect(cx - u*.18, cy - u, u*.36, u*2); ctx.fillRect(cx - u, cy - u*.18, u*2, u*.36); ctx.beginPath(); ctx.arc(cx - u*.2, cy - u*.2, u*.22, 0, 7); ctx.arc(cx + u*.2, cy + u*.2, u*.22, 0, 7); ctx.fill(); }
+    return;
+  }
+  if (kind === 'books') { const cols = [norm ? '#4f7fd6' : top, norm ? '#e5484d' : top, norm ? '#3aa86b' : top]; for (let b = 0; b < 3; b++) { const o = b*H*0.32, bx = px + o*LFX, by = py + o*LFY, w = u*(1 - b*.12), cc = cols[b]; extrude(bx - w, by - u*.8, bx + w, by + u*.8, H*0.3, cc, {lw: .014, sl: .6, noShadow: b > 0, sideE: shade(cc, -.2), sideS: shade(cc, -.36), ol: shade(cc, -.5)}); } return; }
+  if (kind === 'coffee') { extrude(px - u*1.05, py - u*1.05, px + u*1.05, py + u*1.05, H*0.22, base, ob); const ex = H*0.22*LFX, ey = H*0.22*LFY; for (let c = 0; c < 2; c++) { const cx = px + ex + (c ? u*.45 : -u*.45), cy = py + ey + (c ? u*.45 : -u*.45); ctx.fillStyle = norm ? '#fff' : top; ctx.strokeStyle = ol; ctx.lineWidth = .014; ctx.beginPath(); ctx.arc(cx - LFX*.0, cy - H*.28*0, u*.46, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = norm ? '#6b4326' : shade(top, -.3); ctx.beginPath(); ctx.arc(cx, cy, u*.3, 0, 7); ctx.fill(); } return; }
+  // upright shapes, drawn in screen-up space around the footprint
+  ctx.fillStyle = base; ctx.strokeStyle = ol; ctx.lineWidth = .016;
+  if (kind === 'grocery') { ctx.beginPath(); iP(px, py, -.8*u, 0); ctx.moveTo(_ix, _iy); iP(px, py, .8*u, 0); ctx.lineTo(_ix, _iy); iP(px, py, .9*u, 2.1*u); ctx.lineTo(_ix, _iy); iP(px, py, -.9*u, 2.1*u); ctx.lineTo(_ix, _iy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (norm) { ctx.fillStyle = '#4cae5a'; ctx.beginPath(); iP(px, py, -.4*u, 2.1*u); ctx.arc(_ix, _iy, u*.34, 0, 7); iP(px, py, .3*u, 2.3*u); ctx.arc(_ix, _iy, u*.3, 0, 7); ctx.fill(); ctx.fillStyle = '#e5484d'; ctx.beginPath(); iP(px, py, .55*u, 2.0*u); ctx.arc(_ix, _iy, u*.22, 0, 7); ctx.fill(); } return; }
+  if (kind === 'flowers') { ctx.beginPath(); iP(px, py, 0, 0); ctx.moveTo(_ix, _iy); iP(px, py, -1.05*u, 1.9*u); ctx.lineTo(_ix, _iy); iP(px, py, 1.05*u, 1.9*u); ctx.lineTo(_ix, _iy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (norm) { for (let f = 0; f < 3; f++) { ctx.fillStyle = f === 0 ? '#e5484d' : f === 1 ? '#ffd23f' : '#c07be8'; ctx.beginPath(); iP(px, py, (f - 1)*.62*u, (2.2 + (f === 1 ? .35 : 0))*u); ctx.arc(_ix, _iy, u*.38, 0, 7); ctx.fill(); ctx.stroke(); } } return; }
+  if (kind === 'noodles') { ctx.beginPath(); iP(px, py, -.6*u, 0); ctx.moveTo(_ix, _iy); iP(px, py, .6*u, 0); ctx.lineTo(_ix, _iy); iP(px, py, 1.0*u, 1.7*u); ctx.lineTo(_ix, _iy); iP(px, py, -1.0*u, 1.7*u); ctx.lineTo(_ix, _iy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (norm) { ctx.fillStyle = '#e5484d'; ctx.beginPath(); iP(px, py, -.8*u, .9*u); ctx.moveTo(_ix, _iy); iP(px, py, .8*u, .9*u); ctx.lineTo(_ix, _iy); iP(px, py, .9*u, 1.3*u); ctx.lineTo(_ix, _iy); iP(px, py, -.9*u, 1.3*u); ctx.lineTo(_ix, _iy); ctx.fill(); ctx.strokeStyle = '#b8a77f'; ctx.lineWidth = .02; ctx.beginPath(); iP(px, py, -.9*u, 1.7*u); ctx.moveTo(_ix, _iy); iP(px, py, -.2*u, 2.5*u); ctx.lineTo(_ix, _iy); iP(px, py, .9*u, 1.7*u); ctx.moveTo(_ix, _iy); iP(px, py, .3*u, 2.5*u); ctx.lineTo(_ix, _iy); ctx.stroke(); } return; }
+  if (kind === 'bread') { iP(px, py, -.85*u, .45*u); const ax = _ix, ay = _iy; iP(px, py, .85*u, 1.5*u); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(_ix, _iy); ctx.strokeStyle = 'rgba(255,246,220,.95)'; ctx.lineWidth = u*1.25; ctx.stroke(); ctx.strokeStyle = shade(base, -.5); ctx.lineWidth = u*.92; ctx.stroke(); ctx.strokeStyle = base; ctx.lineWidth = u*.7; ctx.stroke();
+    if (norm) { ctx.strokeStyle = '#b9763a'; ctx.lineWidth = .016; for (let s = 0; s < 3; s++) { const t = .25 + s*.25, mx = ax + (_ix - ax)*t, my = ay + (_iy - ay)*t; ctx.beginPath(); ctx.moveTo(mx - u*.12, my - u*.2); ctx.lineTo(mx + u*.12, my + u*.2); ctx.stroke(); } } return; }
+  if (kind === 'tacos') { ctx.beginPath(); iP(px, py, -1.05*u, .3*u); ctx.moveTo(_ix, _iy); iP(px, py, 0, 2.7*u); const qx = _ix, qy = _iy; iP(px, py, 1.05*u, .3*u); ctx.quadraticCurveTo(qx, qy, _ix, _iy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (norm) { ctx.strokeStyle = '#4cae5a'; ctx.lineWidth = .04; ctx.beginPath(); iP(px, py, -.8*u, .75*u); ctx.moveTo(_ix, _iy); iP(px, py, -.35*u, 1.15*u); ctx.lineTo(_ix, _iy); iP(px, py, 0, .85*u); ctx.lineTo(_ix, _iy); iP(px, py, .4*u, 1.15*u); ctx.lineTo(_ix, _iy); iP(px, py, .8*u, .75*u); ctx.lineTo(_ix, _iy); ctx.stroke(); ctx.fillStyle = '#e5484d'; ctx.beginPath(); iP(px, py, -.1*u, 1.2*u); ctx.arc(_ix, _iy, u*.15, 0, 7); ctx.fill(); } return; }
+  if (kind === 'icecream') { ctx.fillStyle = norm ? '#e0a95f' : top; ctx.beginPath(); iP(px, py, 0, 0); ctx.moveTo(_ix, _iy); iP(px, py, -.62*u, 1.2*u); ctx.lineTo(_ix, _iy); iP(px, py, .62*u, 1.2*u); ctx.lineTo(_ix, _iy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = base; ctx.beginPath(); iP(px, py, 0, 1.75*u); ctx.arc(_ix, _iy, u*.72, 0, 7); ctx.fill(); ctx.stroke(); if (norm) { ctx.fillStyle = '#e5484d'; ctx.beginPath(); iP(px, py, .1*u, 2.55*u); ctx.arc(_ix, _iy, u*.2, 0, 7); ctx.fill(); } return; }
+  extrude(px - u, py - u, px + u, py + u, H, base, ob);
 }
 
 // ---- fixed world light: shadows fall along LSX,LSY (world units per unit of height) whatever the view angle ----
@@ -4826,7 +5022,7 @@ function render(){
         const top = p >= capN ? '#ffb3ae' : p < d.claimed ? '#cdbf9c' : '#fff3d0';
         crates.push({px, py, hh, top, bounce, w: vdepth(px, py)});
       }
-      crates.sort((u, v) => u.w - v.w); for (const q of crates) { ctx.globalAlpha = k; extrude(q.px - q.hh, q.py - q.hh, q.px + q.hh, q.py + q.hh, q.hh*1.5 + q.bounce*0.14, q.top, {lw: 0.016, sl: .8, sideE: shade(q.top, -.2), sideS: shade(q.top, -.36), ol: shade(q.top, -.5)}); }
+      crates.sort((u, v) => u.w - v.w); for (const q of crates) { ctx.globalAlpha = k; drawItem(ITEM_K[d.color], q.px, q.py, q.hh, q.top, q.bounce); }
       ctx.restore();
     }
     if (d.color >= 0) drawShopIcon(d, cx, cy, P.flat ? 0.1 : (0.5 + 0.2*(lvl-1))*(0.4 + 0.6*k) + (lvl >= 2 ? 0.45 : 0.3) + 0.0);
@@ -4895,6 +5091,9 @@ function render(){
         ang = Math.atan2(g.bdy, g.bdx); car.stallXY = [px, py, ang];
         const f = ease(clamp((now - (car.parkT || 0)) / 0.6, 0, 1)); px = cx0 + (px - cx0)*f; py = cy0 + (py - cy0)*f; if (f < 0.5) ang = Math.atan2(py - cy0, px - cx0) || ang; } } }
     else { const q = carPose(car); px = q[0]; py = q[1]; ang = q[2]; }
+    // a car leaving home appears from its parking spot on the driveway, not from inside the house (and parks again on arrival)
+    if (car.seg < car.path.length-1 && car.state !== 'unload') { const a = car.path[car.seg], b = car.path[car.seg+1];
+      if ((G.occ[a] === 2 && car.s < 0.42) || (G.occ[b] === 2 && car.seg+1 === car.path.length-1 && car.s > edgeLen(a, b) - 0.42)) continue; }
     if (car.state === 'back' && car.stallXY && now - (car.unparkT || 0) < 0.55) { const f = ease(clamp((now - car.unparkT)/0.55, 0, 1)); px = car.stallXY[0] + (px - car.stallXY[0])*f; py = car.stallXY[1] + (py - car.stallXY[1])*f; }
     if (car.ra === undefined) car.ra = ang; else { let da = ang - car.ra; while (da > Math.PI) da -= 2*Math.PI; while (da < -Math.PI) da += 2*Math.PI; car.ra += da * (1 - Math.exp(-(G.fdt || 0.016) * 16 * Math.max(1, G.speed || 1))); }
     if (car.state !== 'unload') car.parkFrom = [px, py];
@@ -5375,7 +5574,17 @@ function showChallengeCard(){
   no.onclick = () => { PEND_CH = null; box.textContent = ''; };
   row.append(go, no); d.append(h, row); box.append(d);
 }
-function showHome(){ try { vxHush(); } catch (e) {}
+// leaving a game: clear every in-game overlay so nothing from the last game shows on the next screen
+function clearGameUI(full){
+  try { clearInterval(showSkillTree.t); } catch (e) {} try { clearInterval(showTray.t); } catch (e) {}
+  const tr = document.getElementById('tray'); if (tr) { tr.hidden = true; tr.innerHTML = ''; tr.classList.remove('sk', 'in'); }
+  if (!full) return;
+  for (const id of ['hint', 'planBar', 'compass', 'emoteBtn', 'syncWait', 'oppStrip', 'emoteRing', 'emoteBubble', 'lvBar', 'evHud', 'evBanner', 'evPop', 'evPrepBtn', 'evPrep', 'tip']) { const e = document.getElementById(id); if (e) e.hidden = true; }
+  for (const e of document.querySelectorAll('.lv-cut, #ttFinger')) e.remove();
+  const t = document.getElementById('toast'); if (t) t.style.opacity = 0;
+  document.documentElement.classList.remove('evon');
+}
+function showHome(){ try { vxHush(); } catch (e) {} clearGameUI(true);
   if (/[#&]pair=/.test(location.hash || '') && !showHome.paired) { showHome.paired = true; OPEN.add('Sign-in and devices'); setTimeout(() => showOnline(), 0); }
   menuOpen = null;
   if (G && !G.over) { saveGame(); }
@@ -5395,7 +5604,7 @@ function showHome(){ try { vxHush(); } catch (e) {}
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.8.3</b> · New trailer page.</li><li><b>0.8.2</b> · Houses sit firmly on the ground with a soft shadow, parked cars wait on the driveway instead of poking into the house, and cars leave from the driveway instead of out of the walls.</li><li><b>0.8.1</b> · Bread is easier to see on shop roofs, and a clear message shows if a moderator pauses your chat.</li><li><b>0.8.0</b> · Daily and weekly challenges never repeat within 2 years, each has a goal, and a story friend welcomes you at the start and cheers you on at the end.</li><li><b>0.7.2</b> · Roundabouts work like real ones: cars give way to traffic already going round, only enter when their exit is clear, and no longer jam the circle. Leaving a game now clears the upgrade choice and other game panels from the home screen.</li><li><b>0.7.1</b> · Every shop now shows its own goods (pizza boxes, letters, flowers…) and each city has its own shops, like sushi in Tokyo and bread in Paris.</li><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
     ${pollHTML()}
   </div>`);
@@ -5480,7 +5689,7 @@ function showMenu(paused){ try { vxHush(); } catch (e) {}
     </button>`; }).join('');
   const chCard = (ch, rec, label) => `<button class="opt" data-ch="${ch.kind}">
       <div class="row"><h3>${label}</h3><span class="tag">${ch.city.name}</span></div>
-      ${ch.name ? `<p><b>${ch.name}</b></p>` : ''}<p>${ch.mods.map(m=>`<b>${m.name}</b>: ${m.desc}`).join('<br>')}</p>
+      ${ch.name ? `<p><b>${ch.name}</b></p>` : ''}<p>${ch.mods.map(m=>`<b>${m.name}</b>: ${m.desc}`).join('<br>')}</p>${ch.goal ? `<p class="hint">Goal: ${ch.goal} deliveries</p>` : ''}
       <span class="hint">${ch.kind==='daily' ? (rec ? `Official score: ${rec.first} · best ${rec.best}` : 'First run counts as your official score') : (rec ? `Best ${rec.best} · top ${rec.top.join(', ')}` : 'Play as often as you like; best run counts')}</span>
     </button>`;
   showSheet(`<div class="stack">
@@ -5524,7 +5733,7 @@ function showMenu(paused){ try { vxHush(); } catch (e) {}
   sheetCard.querySelectorAll('[data-chal]').forEach(b => b.onclick = () => { const [cid, xid] = b.dataset.chal.split(':'); const x = CHALLENGES[cid].find(q => q.id === xid);
     newGame({kind:'challenge', key:x.id, goal:x.goal, chName:x.name, city: CITIES.find(c=>c.id===cid), mods: MODS.filter(m => x.mods.includes(m.id)), seed: (Date.now() & 0x7fffffff)}); });
   sheetCard.querySelectorAll('[data-theme-pick]').forEach(b => b.onclick = () => { store.theme = b.dataset.themePick; save(); applyTheme(); showMenu(paused); });
-  sheetCard.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const ch = b.dataset.ch==='daily' ? daily : weekly; newGame({kind: ch.kind, key: ch.key, city: ch.city, mods: ch.mods, seed: ch.seed}); });
+  sheetCard.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const ch = b.dataset.ch==='daily' ? daily : weekly; chStart(ch); });
 }
 
 // ---------- Story campaign + Puzzles (modes) ----------
@@ -5696,7 +5905,7 @@ const LV_PNAME = {roads:'road tiles', bridges:'bridge', tunnels:'tunnel', rounds
 const lvBudget = l => ['roads','bridges','tunnels','rounds','lightsN'].filter(k => l[k]).map(k => [k, l[k]]);
 const lvBudgetText = l => lvBudget(l).map(([k, v]) => `${LV_ICON[k]} ${v} ${LV_PNAME[k]}${v > 1 && k !== 'roads' ? 's' : ''}`).join(' · ');
 function lvGoalText(l){ const g = l.goal, bits = [];
-  if (g.n) bits.push(`Deliver ${g.n} ${g.color != null ? COLOR_NAMES[g.color] + ' ' + SHOP_ICONS[g.color] + ' ' : ''}trips`);
+  if (g.n) bits.push(`Deliver ${g.n} ${g.color != null ? ITEMS[ITEM_DEF[g.color]].n + ' ' + ITEMS[ITEM_DEF[g.color]].e + ' ' : ''}trips`);
   if (g.hapDays) bits.push(`keep happiness at ${g.hap}+ for ${g.hapDays} days in a row`);
   if (l.limit) bits.push(`within ${l.limit} days`);
   return bits.join(', ') + '.'; }
@@ -5870,7 +6079,7 @@ function lvCutscene(ch, which, done){
   ov.innerHTML = `<div class="lv-stage">${kinds.map(k => `<div class="lv-scene" data-k="${k}">${lvScene(k)}</div>`).join('')}</div>
     ${whos.slice(0, 2).map((w, j) => `<div class="lv-fig ${j ? 'r' : 'l'}" data-w="${w}">${lvFig(w)}</div>`).join('')}
     <div class="lv-title"><small>Chapter ${ch.n}</small><h2>${ch.name}</h2><div class="ic">${ch.icon}</div></div>
-    <div class="lv-end${ch.soon ? ' soon' : ''}"><div class="lv-stars"><span class="on">★</span><span class="on">★</span><span class="on">★</span></div><h2>${ch.soon ? 'Coming soon' : more ? 'To be continued...' : 'Chapter complete!'}</h2>${ch.soon ? '<p class="lv-cs">This chapter is still being drawn. Check back after the next update.</p>' : ''}</div>
+    <div class="lv-end${ch.soon ? ' soon' : ''}"><div class="lv-stars">${[1,2,3].map(j => `<span${!ch.end || j <= ch.end.stars ? ' class="on"' : ''}>★</span>`).join('')}</div><h2>${ch.end ? ch.end.h : ch.soon ? 'Coming soon' : more ? 'To be continued...' : 'Chapter complete!'}</h2>${ch.end ? `<p class="lv-cs">${ch.end.p}</p>` : ch.soon ? '<p class="lv-cs">This chapter is still being drawn. Check back after the next update.</p>' : ''}</div>
     <div class="lv-bar t"></div><div class="lv-bar b"></div><button class="btn lv-skip" type="button">Skip</button>
     <div class="lv-cut-bub"><b></b><p></p><span class="lv-tap">Tap to continue</span></div>`;
   document.body.appendChild(ov);
@@ -5901,6 +6110,35 @@ function lvCutscene(ch, which, done){
   const go = () => { ov.classList.add('on'); if (which === 'intro' && !ch.notitle) { ttl.classList.add('show'); later(() => { if (phase === 'title') startTalk(); }, rm ? 1500 : 2800); } else startTalk(); };
   if (rm) go(); else requestAnimationFrame(() => requestAnimationFrame(go));
 }
+// ----- daily and weekly challenge cutscenes: a friend from the story cast opens and closes every puzzle (lines picked by the puzzle's seed) -----
+const CH_CAST = ['pip','rosa','benny','ada','mo','lila','juno','gus','tess'];
+const CH_RULE = {rush:'cars are asked for faster than usual', tight:'you only get half the road tiles', nobridge:'you start with no bridges', rainbow:'the houses change color every two seasons', diag:'there are no diagonal roads, so stick to the grid', busy:'new houses pop up twice as often'};
+const chPick = (arr, seed, salt) => arr[Math.abs(Math.imul(seed ^ (salt * 2654435761), 2246822519) >>> 0) % arr.length];
+function chSay(t, o){ return t.replace(/\{(\w+)\}/g, (_, k) => o[k]); }
+function chScene(ch){
+  const seed = ch.seed | 0, kinds = ['town','street','festival','rain','night'], k = chPick(kinds, seed, 1), host = chPick(CH_CAST, seed, 2), sky = k === 'night' ? ['#c9c4e6','#ffe9d6'] : k === 'rain' ? ['#d8e0f4','#fff0d8'] : ['#bfe6ff','#fff0c8'];
+  return {k, host, sky, shots: [[k,-1,1.06],[k,1,1.1],[k,0,1.03],[k,-1,1.08]]};
+}
+function chCutIntro(ch, done){
+  const sc = chScene(ch), seed = ch.seed | 0, wk = ch.kind === 'weekly', other = sc.host === 'pip' ? 'rosa' : 'pip', rules = ch.mods.map(m => CH_RULE[m.id]);
+  const o = {city: ch.city.name, when: wk ? 'this week' : 'today', Then: wk ? 'This week' : 'Today'};
+  const rule = rules.length === 1 ? 'The one rule: ' + rules[0] + '.' : 'The rules: ' + rules.slice(0, -1).join(', ') + ', and ' + rules[rules.length - 1] + '.';
+  const l1 = chPick(['Hello, friend! {Then} we visit {city}, and every house is hoping for a visit.', 'Good news! {city} needs a road builder {when}, and you are the best one I know.', 'Welcome back! {Then} the town is {city}. The ovens are warm and the neighbours are waiting.', 'Look who is here! {city} has a puzzle for us {when}, and it is a friendly one.', 'Ready for an adventure? {Then} we are building in {city}!'], seed, 3);
+  const goal = ch.goal ? chPick(['Make {goal} deliveries and the whole town will cheer. You can do it!', 'Our goal is {goal} deliveries. Take your time and be kind to the traffic.', 'If we reach {goal} deliveries, everyone gets a happy dance. Ready?'], seed, 5).replace('{goal}', ch.goal) : 'Let us see how many deliveries we can make. Every one counts!';
+  const beats = [[sc.host, chSay(l1, o)], [sc.host, rule], [other, goal]];
+  chCutRun({n:1, name: ch.name, icon: '\u{1F3D9}️', sky: sc.sky, notitle: true, shots: sc.shots, intro: beats}, 'intro', done);
+}
+function chCutOutro(ch, res, done){
+  const sc = chScene(ch), seed = ch.seed | 0, wk = ch.kind === 'weekly', other = sc.host === 'pip' ? 'rosa' : 'pip', goal = ch.goal | 0, win = goal ? res.score >= goal : res.score >= 60, o = {score: res.score, goal, city: ch.city.name};
+  const l1 = win ? chPick([goal ? 'Hooray! {goal} deliveries and more. The whole town is cheering!' : 'Hooray! That is a lot of deliveries. The whole town is cheering!', 'You did it! The neighbours are dancing in the streets of {city}.', 'What a drive! That was a job very well done.'], seed, 7)
+    : chPick(['What a try! {city} is still smiling, and so are we.', 'Oh, that was a busy one. Roads can be tricky, and you were brave.', 'Good effort! Even the best builders have days like this.'], seed, 8);
+  const l2 = (win ? 'You made {score} deliveries' + (goal ? ' and the goal was {goal}.' : '.') : 'You made {score} deliveries' + (goal ? ', and the goal was {goal}. So close to the next smile!' : '.')) + (res.pb ? ' And that is your best this week. I am so proud of you!' : '');
+  const l3 = wk ? chPick(['See you next week for a brand new town!', 'Come back next week. A new puzzle will be waiting!'], seed, 9) : chPick(['Come back tomorrow for a brand new town!', 'See you tomorrow. A new puzzle will be waiting!'], seed, 10);
+  const beats = [[sc.host, chSay(l1, o)], [other, chSay(l2, o)], [sc.host, l3]];
+  chCutRun({n:1, name: ch.name, icon: '\u{1F3D9}️', sky: sc.sky, notitle: true, shots: sc.shots, outro: beats, end: {h: win ? 'Goal reached!' : 'Nice try!', stars: win ? 3 : goal && res.score >= goal / 2 ? 2 : 1, p: res.score + ' deliveries' + (goal ? ' · goal ' + goal : '') + (res.pb ? ' · new best' : '')}}, 'outro', done);
+}
+function chCutRun(scn, which, done){ let ok = false; const go = () => { if (ok) return; ok = true; done(); }; try { lvCutscene(scn, which, go); } catch (e) { go(); } }
+function chStart(ch){ const go = () => newGame({kind: ch.kind, key: ch.key, city: ch.city, mods: ch.mods, seed: ch.seed, goal: ch.goal || 0, chName: ch.name || ''}); let skip = false; try { const o = lvLoad().opt; skip = !!(o && o.noIntro); } catch (e) {} if (skip) go(); else chCutIntro(ch, go); }
 function lvThanks(ch, done){
   const rm = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), name = lvPlayerName(), fin = ch.n >= LV_CH.length, ls = lvChLevels(ch.n), total = ls.length * 3, got = ls.reduce((a, l) => a + lvStars(l.id), 0);
   const beats = (LV_THX[ch.n] || [['pip', '{name}, thank you for everything you built in ' + ch.name + '!'], ['all', 'Thank you, {name}!']]).map(([w, t]) => [w, t.replace(/\{name\}/g, name)]);
@@ -5991,7 +6229,7 @@ setInterval(() => {
   if (!G || !G.lvl) { if (!lvBar.hidden) lvBar.hidden = true; return; }
   const L = G.lvl, l = L.def, g = L.goal, day = lvDay(); lvBar.hidden = !!(G.photo || G.modal);
   const chips = [];
-  if (g.n) chips.push(`<span class="lv-chip">${g.color != null ? SHOP_ICONS[g.color] : '\u{1F4E6}'} <b>${Math.min(lvProgress(), g.n)}/${g.n}</b></span>`);
+  if (g.n) chips.push(`<span class="lv-chip">${g.color != null ? ITEMS[ITEM_DEF[g.color]].e : '\u{1F4E6}'} <b>${Math.min(lvProgress(), g.n)}/${g.n}</b></span>`);
   if (g.hapDays) chips.push(`<span class="lv-chip${G.hap >= g.hap ? ' ok' : ' bad'}">\u{1F49B} ${g.hap}+ <b>${Math.min(g.hapDays, Math.floor(L.okT / LV_DAY * 10) / 10)}/${g.hapDays}d</b></span>`);
   chips.push(`<span class="lv-chip">☀️ Day <b>${day}${l.limit ? '/' + l.limit : ''}</b></span>`);
   const bud = lvBudget(L.def).map(([k]) => `<span class="lv-chip pc${G[k] <= 0 ? ' zero' : ''}" title="${LV_PNAME[k]} left">${LV_ICON[k]} <b>${G[k]}</b>/${L.base[k]}</span>`).join('');
@@ -6019,7 +6257,7 @@ function frame(ts){
     render(); updateHud();
   } catch (err) { if (!frame.warned) { frame.warned = true; console.error(err); } }
 }
-if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, tileXY: (x, y) => w2s(cam(), x + .5, y + .5), cam: () => cam(), step: n => { for (let i = 0; i < n; i++) viewStep(1/60); }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id) => newGame({kind:"classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
+if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, home: () => showHome(), menu: p => showMenu(p), tileXY: (x, y) => w2s(cam(), x + .5, y + .5), cam: () => cam(), step: n => { for (let i = 0; i < n; i++) viewStep(1/60); }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id) => newGame({kind:"classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
 if (window.__LL) window.__LL.lv = { CH: LV_CH, STORY: LV_STORY, play: id => lvPlay(lvById(id)), win: () => lvWin(), thanks: n => lvThanks(LV_CH[n-1], () => showStory(n)), cut: (n, w) => lvCutscene(LV_CH[n-1], w, () => showStory(n)), map: showStory, load: lvLoad, save: lvSave, byId: lvById, start: id => lvStart(lvById(id)), thx: (n, f) => lvThanks(LV_CH[n-1], f || (() => {})) };
 if (window.__LL) window.__LL.view = { go: (q, t, instant) => viewGo(q, t === undefined ? VW.tl1 : t, instant), VW, turn: dq => viewTurn(dq) };
 resize(); now = performance.now()/1000;
@@ -6173,7 +6411,7 @@ function wirePoll(){
 
 
 // ---- What's new popup (shown only when MAJOR or MINOR changed) ----
-const WHATS_NEW = {"0.7.0": {"title": "Story grows to 10 chapters", "lines": ["Story chapters 4, 5 and 6 to play, with new friends Juno, Gus and Tess. Chapters 7 to 10 are coming soon.", "A thank-you cutscene at the end of every chapter, and a big finale with credits", "Upgrade skill tree: Roads, Traffic and Town branches", "Events mode: tornado, power outage, blizzard, heatwave, wildfire, sinkhole, meteors and a giant toy dino", "Prepare for disasters: sea wall, generator and snowplow depot", "Friend leaderboards, a Friend Cup and challenge buttons for friends", "The coin shop is resting for now. Your coins are still saved."]}, "0.6.0": {"title": "Events, a coin shop and a tutorial", "lines": ["Events mode: earthquakes, storms, floods, festivals and marathons. Earn coins and repair your town.", "Daily streak with coin rewards and streak freezes.", "Coin shop: car paint jobs and new board themes.", "Tutorial Island: learn the game in one minute with Mayor Pip.", "Challenge a friend and share a picture of your town."]}, "0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
+const WHATS_NEW = {"0.8.0": {"title": "Fresh challenges every day", "lines": ["Daily and weekly challenges never repeat for at least 2 years", "Every challenge now has a goal to aim for", "A friend from story mode welcomes you at the start and cheers you on at the end", "Roundabouts work like real ones now: cars give way to traffic already going round", "Every shop shows its own goods, and each city has its own shops (sushi in Tokyo, bread in Paris)", "Going back to the home screen no longer leaves game panels behind"]}, "0.7.0": {"title": "Story grows to 10 chapters", "lines": ["Story chapters 4, 5 and 6 to play, with new friends Juno, Gus and Tess. Chapters 7 to 10 are coming soon.", "A thank-you cutscene at the end of every chapter, and a big finale with credits", "Upgrade skill tree: Roads, Traffic and Town branches", "Events mode: tornado, power outage, blizzard, heatwave, wildfire, sinkhole, meteors and a giant toy dino", "Prepare for disasters: sea wall, generator and snowplow depot", "Friend leaderboards, a Friend Cup and challenge buttons for friends", "The coin shop is resting for now. Your coins are still saved."]}, "0.6.0": {"title": "Events, a coin shop and a tutorial", "lines": ["Events mode: earthquakes, storms, floods, festivals and marathons. Earn coins and repair your town.", "Daily streak with coin rewards and streak freezes.", "Coin shop: car paint jobs and new board themes.", "Tutorial Island: learn the game in one minute with Mayor Pip.", "Challenge a friend and share a picture of your town."]}, "0.5.0": {"title": "3D cars and a grounded town", "lines": ["Cars are little 3D toys now, with windows, wheels and headlights", "Houses and shops sit on the ground with shadows that stay attached", "Spin the town to any angle, then pan and zoom around it", "Better read-aloud voices for stories"]}, "0.4.0": {"title": "Toytown 0.4: story, puzzles and a vote", "lines": ["Story mode with cutscenes, and every character has a voice", "10 puzzles to solve", "Day and night, and new road types", "Turn and tilt the 3D view", "Read story aloud, an accessibility setting", "A new postcard look and block-town logo", "Vote on what we add next, from the home screen"]}, "0.3.0": {"title": "Story mode arrives", "lines": ["Story mode with cutscenes", "10 puzzles", "Day and night", "Road types", "Turn and tilt the 3D view", "Cozy sounds and music"]}, "0.2.0": {"title": "A cozy new home", "lines": ["New cozy home screen and menus", "Move your account to or from Little Lanes"]}};
 function showWhatsNew(){
   let last = null; const cur = String(APP_VERSION).replace(/^v/, '');
   try { last = localStorage.getItem('toytown.seenVer'); } catch (e) {}
@@ -6270,7 +6508,7 @@ const TTS = (() => {
     const fz = Math.floor(S.n / 7); if (fz > S.granted) { S.freezes = Math.min(MAX_FREEZES, S.freezes + (fz - S.granted)); S.granted = fz; msg += 'You earned a streak freeze. '; }
     const coins = 5 + Math.min(S.n, 10); S.rewardDay = t; S.rewardCoins = coins; saveS(); earn(coins, 'daily');
     const got = []; for (const p of PAINTS) if (p.bonus && S.n >= p.bonus && give(p.id)) got.push(p.name + ' paint');
-    pendingMsg = '\u{1F525} Day ' + S.n + '! ' + msg + '+' + coins + ' coins' + (got.length ? ' and a new ' + got.join(', ') : '') + '.';
+    pendingMsg = '\u{1F525} Day ' + S.n + '! ' + msg + (SHOP_ON ? '+' + coins + ' coins' + (got.length ? ' and a new ' + got.join(', ') : '') + '.' : 'Keep your streak going!');
   }
   // TODO(server): 100-day streak -> free Toytown Plus unlock. Must be verified server-side (signed claim checked by the backend);
   // never unlock Plus from this localStorage streak alone. Intentionally not implemented here.
