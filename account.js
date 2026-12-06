@@ -165,14 +165,16 @@ async function scan() {
 
 // ---------- the section ----------
 function signedOutHtml() {
-  const t = A.tab, tabs = [['code', 'Sign-in code'], ['pw', 'Password'], ['rec', 'Recovery code']];
-  return `<div class="stack"><p class="hint">Already have an account? Sign in here. (To start a new one, use "Go online" above.)</p>
-    <div class="btnrow" style="gap:4px">${tabs.map(([k, n]) => `<button class="btn${t === k ? ' primary' : ''}" type="button" data-atab="${k}">${n}</button>`).join('')}</div>
-    ${t === 'code' ? `<p class="hint" style="margin:0">On your signed-in device: Online → Sign-in and devices → "Sign in on another device". Then scan its QR code with this device's camera, or type the code.</p>
-      <form class="btnrow" id="llPairF"><input id="llPairIn" maxlength="400" placeholder="K7Q2-MX4P" autocomplete="one-time-code" value="${esc(A.prefill || '')}" style="${inp};text-transform:uppercase;letter-spacing:2px"><button class="btn primary" type="submit">Sign in</button></form>
-      <div class="btnrow"><button class="btn" type="button" id="llScan">📷 Scan QR code</button></div>` : ''}
-    ${t === 'pw' ? `<form class="stack" id="llPwF"><input id="llLogin" maxlength="8" placeholder="Login ID (your friend code)" autocomplete="username" style="${inp};text-transform:uppercase"><input id="llPw" type="password" maxlength="72" placeholder="Password" autocomplete="current-password" style="${inp}"><button class="btn primary" type="submit">Sign in</button></form>` : ''}
-    ${t === 'rec' ? `<form class="stack" id="llRecF"><input id="llLogin2" maxlength="8" placeholder="Login ID (your friend code)" style="${inp};text-transform:uppercase"><input id="llRec" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="${inp};text-transform:uppercase"><button class="btn primary" type="submit">Sign in</button><p class="hint" style="margin:0">A recovery code works once. Make a new one after you sign in.</p></form>` : ''}
+  const t = A.tab, tabs = [['code', '📱 Code'], ['pw', '🔒 Password'], ['rec', '🔑 Recovery']];
+  const fld = (id, label, attrs) => `<label class="acc-f" for="${id}"><span>${label}</span><input id="${id}" ${attrs}></label>`;
+  return `<div class="stack acc">
+    <p class="hint" style="margin:0">Already have an account? Sign in here. To start a new one, use "Go online" above.</p>
+    <div class="acc-seg" role="tablist" aria-label="How to sign in">${tabs.map(([k, n]) => `<button type="button" role="tab" aria-selected="${t === k}" data-atab="${k}">${n}</button>`).join('')}</div>
+    ${t === 'code' ? `<p class="hint" style="margin:0">On a device that's already signed in: Online → Sign-in and devices → "Sign in on another device". Then scan its QR code, or type its code here.</p>
+      <form class="acc-row" id="llPairF">${fld('llPairIn', 'Sign-in code', `maxlength="400" placeholder="K7Q2-MX4P" autocomplete="one-time-code" class="acc-code" value="${esc(A.prefill || '')}"`)}<button class="btn primary" type="submit">Sign in</button></form>
+      <button class="btn" type="button" id="llScan">📷 Scan QR code</button>` : ''}
+    ${t === 'pw' ? `<form class="stack acc-form" id="llPwF">${fld('llLogin', 'Login ID (your friend code)', 'maxlength="8" placeholder="AB12CD" autocomplete="username" autocapitalize="characters" class="acc-code"')}${fld('llPw', 'Password', 'type="password" maxlength="72" autocomplete="current-password"')}<button class="btn primary" type="submit">Sign in</button></form>` : ''}
+    ${t === 'rec' ? `<form class="stack acc-form" id="llRecF">${fld('llLogin2', 'Login ID (your friend code)', 'maxlength="8" placeholder="AB12CD" autocomplete="username" autocapitalize="characters" class="acc-code"')}${fld('llRec', 'Recovery code', 'maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" class="acc-code"')}<button class="btn primary" type="submit">Sign in</button><p class="hint" style="margin:0">Dashes and capitals don't matter. A recovery code works once: after you're in, set a password or make a new code.</p></form>` : ''}
     <p class="hint" style="margin:0">You can be signed in on 3 devices at once.</p>
     ${moveHtml()}</div>`;
 }
@@ -233,10 +235,9 @@ function moveHtml() {
         <button class="btn primary" type="button" id="llExpCopy" style="${big}">📋 Copy code</button><button class="btn" type="button" id="llExpX" style="min-height:48px">Hide code</button></div>
       <ol style="margin:0;padding-left:22px;line-height:1.7"><li><b>Copy</b> this code</li><li><b>Open</b> ${esc(OTHER.name)}</li><li><b>Paste</b> it under Online, Sign-in and devices, "Bring my account here"</li></ol><p class="hint" style="margin:0">Never give this code to anyone. Friends only appear when they have moved over too.</p>`
       : `<p class="hint" style="margin:0">Take your <b>nickname, look, friends and blocks</b> to ${esc(OTHER.name)}. Your account here stays as it is.</p><button class="btn primary" type="button" id="llMkExp" style="${big}">Make my code for ${esc(OTHER.name)}</button><div id="llImpMsg" role="status" aria-live="polite">${impMsgHtml()}</div>`; }
-  return `<div id="llMovePanel" class="stack" style="gap:12px;padding:14px;border-radius:16px;border:1px solid var(--panel-line)"><style>@keyframes llspin{to{transform:rotate(360deg)}}</style>
-    <div class="small"><b>Move my account between ${esc(THIS_GAME)} and ${esc(OTHER.name)}</b></div>
+  return `<details id="llMoveD" class="acc-move"${A.moveOpen ? ' open' : ''}><summary class="small"><b>Move my account between ${esc(THIS_GAME)} and ${esc(OTHER.name)}</b></summary><div id="llMovePanel" class="stack" style="gap:12px;padding:12px 2px 2px"><style>@keyframes llspin{to{transform:rotate(360deg)}}</style>
     <div class="btnrow" style="gap:6px">${tabs.map(([k, n]) => `<button class="btn${tab === k ? ' primary' : ''}" type="button" data-mtab="${k}" style="min-height:48px;flex:1 1 140px">${esc(n)}</button>`).join('')}</div>
-    <div id="llImpD" class="stack" style="gap:12px">${body}</div></div>`;
+    <div id="llImpD" class="stack" style="gap:12px">${body}</div></div></details>`;
 }
 async function doImport() {
   if (A.impBusy) { console.info('[import] already running'); return; }
@@ -298,13 +299,16 @@ function wire() {
   const busy = (b, f) => { if (!b) return; b.onclick = async ev => { if (b.disabled) return; b.disabled = true; try { await f(ev); } catch (e) { bad(ERR.failed); } finally { setTimeout(() => { b.disabled = false; }, 1200); } }; };
   const form = (f, fn) => { if (!f) return; f.onsubmit = async ev => { ev.preventDefault(); const b = f.querySelector('[type=submit]'); if (b && b.disabled) return; if (b) b.disabled = true; try { await fn(); } catch (e) { bad(ERR.failed); } finally { if (b) setTimeout(() => { b.disabled = false; }, 1200); } }; };
   document.querySelectorAll('#llAcctBox [data-atab]').forEach(b => b.onclick = () => { A.tab = b.dataset.atab; redraw(); });
+  { const d = document.querySelector('#llAcctBox #llMoveD'); if (d) d.addEventListener('toggle', () => { A.moveOpen = d.open; }); }
   form(q('#llPairF'), () => pairSignIn(q('#llPairIn').value));
   busy(q('#llScan'), scan);
   form(q('#llPwF'), async () => { const login = q('#llLogin').value.trim(), pw = q('#llPw').value; if (!login || !pw) { bad('Type your login ID and password'); return; }
     const r = await call({action: 'login', login, password: pw}); if (r.error) { bad(errText(r.error)); return; }
     const {error} = await sb().auth.setSession({access_token: r.access_token, refresh_token: r.refresh_token}); if (error) bad(ERR.failed); else ok('Signed in!'); });
+  for (const id of ['#llLogin', '#llLogin2']) { const e = q(id); if (e) e.addEventListener('input', () => { const v = e.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== e.value) e.value = v; }); }
+  { const e = q('#llRec'); if (e) e.addEventListener('input', () => { const raw = e.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16), v = (raw.match(/.{1,4}/g) || []).join('-'); if (v !== e.value) e.value = v; }); }
   form(q('#llRecF'), async () => { const login = q('#llLogin2').value.trim(), code = q('#llRec').value.trim(); if (!login || !code) { bad('Type your login ID and recovery code'); return; }
-    const r = await call({action: 'recover', login, code}); if (r.error) { bad(errText(r.error)); return; }
+    const r = await call({action: 'recover', login, code}); if (r.error) { bad(r.error === 'wrong' ? "That login ID and recovery code don't match. Check each letter (codes never use O, 0, I, 1 or L), or ask for a new code." : errText(r.error)); return; }
     if (await finishWithHash(r.token_hash)) { A.recoveredAt = Date.now(); try { localStorage.setItem('tt.recAt', String(A.recoveredAt)); } catch (e) {} ok('Signed in! Your recovery code is used up, so make a new one. You can set a new password without the old one for 15 minutes.'); } });
   wireMove(q, busy);
   if (!user()) return;
