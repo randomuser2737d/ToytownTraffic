@@ -57,7 +57,7 @@ async function localSignOut(msg) {
   if (msg) bad(msg);
   try { H.menu(); } catch (e) {}
 }
-window.LLLocalSignOut = async () => { try { await sb().rpc('forget_this_device'); } catch (e) {} await localSignOut(''); };
+window.LLLocalSignOut = async () => { const u = user(); try { await sb().rpc('forget_this_device'); } catch (e) {} if (u && u.id) acctForget(u.id); await localSignOut(''); };
 async function register() {
   const s = sb(); if (!s || !user() || A.busy) return; A.busy = true;
   try {
@@ -73,8 +73,77 @@ async function register() {
 }
 try { setInterval(() => { if (user() && !document.hidden) register(); }, 60000); } catch (e) {}
 document.addEventListener('visibilitychange', () => { if (!document.hidden && user()) register(); });
-function hook() { try { O().onChange(u => { A.registered = false; A.status = null; if (u) register(); }); O().ready.then(() => { if (user()) register(); pairFromLink(); }); } catch (e) {} }
+function hook() { try { O().onChange(u => { A.registered = false; A.status = null; if (u) register(); }); O().ready.then(() => { hookAccts(); curSession().then(acctRemember); if (user()) register(); pairFromLink(); }); } catch (e) {} }
 if (O() && O().onChange) hook(); else window.addEventListener('load', hook);
+
+// ---------- several accounts on one device (at most 3) ----------
+// Each account's sign-in is kept on this device so you can switch with one tap. Its game progress, saved city, coins and
+// chat caches are kept apart too: switching packs up the current account's local data and unpacks the other one's,
+// so siblings sharing a tablet never mix their progress.
+const ACCTS_KEY = 'tt.accts', MAX_ACCTS = 3;
+const ACCT_KEYS = ['toytown.v1', 'toytown.classic.v1', 'toytown.story.v1', 'toytown.save', 'toytown.classic.save', 'toytown.streak', 'toytown.shop', 'toytown.coins',
+  'tt.inbox', 'tt.chPend', 'tt.xferShown', 'tt.seenReq', 'tt.recAt', 'tt.nickChg', 'tt.cbest', 'tt.xferLim', 'tt.otherSince', 'tt.ghost', 'tt.duelRec', 'tt.coopBest', 'tt.chOffer', 'tt.chatRecent', 'tt.chatPins'];
+const isAcctKey = k => ACCT_KEYS.includes(k) || k.startsWith('toytown.vote.');
+const goodId = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+function acctsGet() { try { const a = JSON.parse(localStorage.getItem(ACCTS_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && goodId(x.id) && typeof x.rt === 'string').slice(0, MAX_ACCTS) : []; } catch (e) { return []; } }
+function acctsSet(a) { try { localStorage.setItem(ACCTS_KEY, JSON.stringify(a.slice(0, MAX_ACCTS))); } catch (e) {} }
+function acctRemember(session) {
+  if (!session || !session.user || !goodId(session.user.id) || !session.refresh_token) return;
+  const id = session.user.id, all = acctsGet(), prev = all.find(x => x.id === id) || {}, p = (O() && O().profile && O().profile()) || {}, mine = p.id === id;
+  const e = {id, rt: session.refresh_token, at: session.access_token || '', nick: (mine && p.nickname) || prev.nick || '', code: (mine && p.friend_code) || prev.code || '', av: (mine && p.avatar) || prev.av || '🚗', col: (mine && p.color) || prev.col || '#e5622b', used: Date.now()};
+  const list = [e, ...all.filter(x => x.id !== id)];
+  if (list.length > MAX_ACCTS) { const gone = list.pop(); try { localStorage.removeItem('tt.acct.' + gone.id); } catch (er) {} try { ok((gone.nick || 'An account') + ' was taken off this device (3 accounts at most). Sign in again to add it back.'); } catch (er) {} }
+  acctsSet(list);
+}
+// pack up this device's data for one account / unpack another's
+function acctPack(id) {
+  const snap = {}; try { for (const k of Object.keys(localStorage)) if (isAcctKey(k)) snap[k] = localStorage.getItem(k); } catch (e) {}
+  if (goodId(id)) { try { localStorage.setItem('tt.acct.' + id, JSON.stringify(snap)); } catch (e) {} }
+  try { for (const k of Object.keys(snap)) localStorage.removeItem(k); } catch (e) {}
+  return snap;
+}
+function acctUnpack(id, snap) {
+  let d = snap; if (!d) { try { d = JSON.parse(localStorage.getItem('tt.acct.' + id) || 'null'); } catch (e) { d = null; } }
+  try { for (const k of Object.keys(localStorage)) if (isAcctKey(k)) localStorage.removeItem(k); } catch (e) {}
+  if (d && typeof d === 'object') for (const [k, v] of Object.entries(d)) if (isAcctKey(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (!snap) { try { localStorage.removeItem('tt.acct.' + id); } catch (e) {} }
+}
+async function curSession() { try { const {data} = await sb().auth.getSession(); return data && data.session; } catch (e) { return null; } }
+// signing in to ANOTHER account while signed in: pack the current one first; undo if the sign-in fails
+async function withAcctSwitch(signIn) {
+  const cur = await curSession(), from = cur && cur.user && cur.user.id;
+  if (!from) return signIn();
+  acctRemember(cur); const snap = acctPack(from);
+  const okIn = await signIn();
+  const now = await curSession();
+  if (!okIn || !now || !now.user || now.user.id === from) { acctUnpack(from, snap); return okIn; }
+  acctRemember(now); acctUnpack(now.user.id); setTimeout(() => location.reload(), 900); return okIn;
+}
+async function acctSwitch(id) {
+  const t = acctsGet().find(x => x.id === id); if (!t) return;
+  const cur = await curSession(), from = cur && cur.user && cur.user.id; if (from === id) return;
+  if (from) { acctRemember(cur); }
+  const snap = from ? acctPack(from) : null;
+  const {error} = await sb().auth.setSession({access_token: t.at || t.rt, refresh_token: t.rt});
+  const now = await curSession();
+  if (error || !now || !now.user || now.user.id !== id) {
+    if (from && snap) acctUnpack(from, snap);
+    acctsSet(acctsGet().filter(x => x.id !== id)); bad((t.nick || 'That account') + "'s sign-in on this device ran out. Sign in to it again with a code, password or recovery code."); redraw(); return;
+  }
+  acctRemember(now); acctUnpack(id); ok('Switching to ' + (t.nick || 'the other account') + '...'); setTimeout(() => location.reload(), 500);
+}
+function acctForget(id) { acctsSet(acctsGet().filter(x => x.id !== id)); try { localStorage.removeItem('tt.acct.' + id); } catch (e) {} redraw(); }
+function hookAccts() { try { sb().auth.onAuthStateChange((ev, session) => { if (session && /SIGNED_IN|TOKEN_REFRESHED|INITIAL_SESSION|USER_UPDATED/.test(ev)) acctRemember(session); }); } catch (e) {} }
+function addAcctHtml() {
+  return `${acctsGet().length < MAX_ACCTS ? `<details id="llSwitchD" class="acc-move"${A.switchOpen ? ' open' : ''}><summary class="small"><b>➕ Add another account to this device</b></summary><div class="stack acc" style="margin-top:10px">
+      <p class="hint" style="margin:0">Sign in to another account, for example your old one with a recovery code, or a brother's or sister's. Up to ${MAX_ACCTS} accounts can be on this device; switch between them above. Each keeps its own progress.</p>
+      ${signInFormsHtml()}</div></details>` : `<p class="hint" style="margin:0">This device has ${MAX_ACCTS} accounts, the most it can hold. Take one off (✕) to add another.</p>`}`;
+}
+function acctListHtml(meId) {
+  const list = acctsGet(); if (!list.length && !meId) return '';
+  const rows = list.map(a => `<div class="acc-item${a.id === meId ? ' cur' : ''}"><span class="acc-av" style="background:${/^#[0-9a-f]{6}$/i.test(a.col) ? a.col : '#e5622b'}" aria-hidden="true">${esc(a.av)}</span><span class="acc-nm"><b>${esc(a.nick || 'Player')}</b><small>${esc(a.code || '')}</small></span>${a.id === meId ? '<span class="tag">Playing now</span>' : `<button class="btn primary" type="button" data-asw="${esc(a.id)}">Switch</button><button class="btn" type="button" data-arm="${esc(a.id)}" aria-label="Take ${esc(a.nick || 'this account')} off this device" title="Take off this device">✕</button>`}</div>`).join('');
+  return `<div class="acc-box"><div class="small"><b>Accounts on this device</b> <span class="hint">(${list.length}/${MAX_ACCTS})</span></div><div class="acc-list">${rows}</div></div>`;
+}
 
 // ---------- third device: pick one to sign out ----------
 function overlay(html) {
@@ -99,9 +168,11 @@ function showFull(list) {
 
 // ---------- signing in here ----------
 async function finishWithHash(token_hash) {
-  const {error} = await sb().auth.verifyOtp({token_hash, type: 'magiclink'});
-  if (error) { bad(rpcErr(error) || ERR.failed); return false; }
-  ok('Signed in!'); welcome(); return true;
+  return withAcctSwitch(async () => {
+    const {error} = await sb().auth.verifyOtp({token_hash, type: 'magiclink'});
+    if (error) { bad(rpcErr(error) || ERR.failed); return false; }
+    ok('Signed in!'); welcome(); return true;
+  });
 }
 // say whose account this device now uses (the profile loads a moment after the session)
 async function welcome() {
@@ -164,17 +235,21 @@ async function scan() {
 }
 
 // ---------- the section ----------
-function signedOutHtml() {
+function signInFormsHtml() {
   const t = A.tab, tabs = [['code', '📱 Code'], ['pw', '🔒 Password'], ['rec', '🔑 Recovery']];
   const fld = (id, label, attrs) => `<label class="acc-f" for="${id}"><span>${label}</span><input id="${id}" ${attrs}></label>`;
-  return `<div class="stack acc">
-    <p class="hint" style="margin:0">Already have an account? Sign in here. To start a new one, use "Go online" above.</p>
-    <div class="acc-seg" role="tablist" aria-label="How to sign in">${tabs.map(([k, n]) => `<button type="button" role="tab" aria-selected="${t === k}" data-atab="${k}">${n}</button>`).join('')}</div>
+  return `    <div class="acc-seg" role="tablist" aria-label="How to sign in">${tabs.map(([k, n]) => `<button type="button" role="tab" aria-selected="${t === k}" data-atab="${k}">${n}</button>`).join('')}</div>
     ${t === 'code' ? `<p class="hint" style="margin:0">On a device that's already signed in: Online → Sign-in and devices → "Sign in on another device". Then scan its QR code, or type its code here.</p>
       <form class="acc-row" id="llPairF">${fld('llPairIn', 'Sign-in code', `maxlength="400" placeholder="K7Q2-MX4P" autocomplete="one-time-code" class="acc-code" value="${esc(A.prefill || '')}"`)}<button class="btn primary" type="submit">Sign in</button></form>
       <button class="btn" type="button" id="llScan">📷 Scan QR code</button>` : ''}
     ${t === 'pw' ? `<form class="stack acc-form" id="llPwF">${fld('llLogin', 'Login ID (your friend code)', 'maxlength="8" placeholder="AB12CD" autocomplete="username" autocapitalize="characters" class="acc-code"')}${fld('llPw', 'Password', 'type="password" maxlength="72" autocomplete="current-password"')}<button class="btn primary" type="submit">Sign in</button></form>` : ''}
-    ${t === 'rec' ? `<form class="stack acc-form" id="llRecF">${fld('llLogin2', 'Login ID (your friend code)', 'maxlength="8" placeholder="AB12CD" autocomplete="username" autocapitalize="characters" class="acc-code"')}${fld('llRec', 'Recovery code', 'maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" class="acc-code"')}<button class="btn primary" type="submit">Sign in</button><p class="hint" style="margin:0">Dashes and capitals don't matter. A recovery code works once: after you're in, set a password or make a new code.</p></form>` : ''}
+    ${t === 'rec' ? `<form class="stack acc-form" id="llRecF">${fld('llLogin2', 'Login ID (your friend code)', 'maxlength="8" placeholder="AB12CD" autocomplete="username" autocapitalize="characters" class="acc-code"')}${fld('llRec', 'Recovery code', 'maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" class="acc-code"')}<button class="btn primary" type="submit">Sign in</button><p class="hint" style="margin:0">Dashes and capitals don't matter. A recovery code works once: after you're in, set a password or make a new code.</p></form>` : ''}`;
+}
+function signedOutHtml() {
+  return `<div class="stack acc">
+    ${acctListHtml(null)}
+    <p class="hint" style="margin:0">Already have an account? Sign in here. To start a new one, use "Go online" above.</p>
+    ${signInFormsHtml()}
     <p class="hint" style="margin:0">You can be signed in on 3 devices at once.</p>
     ${moveHtml()}</div>`;
 }
@@ -186,6 +261,8 @@ function signedInHtml() {
   const noBackup = !st.has_password && !st.has_recovery;
   const codeLeft = Math.max(0, Math.ceil((A.codeUntil - Date.now()) / 1000)), expLeft = Math.max(0, Math.ceil((A.expUntil - Date.now()) / 1000));
   return `<div class="stack" id="llAcct">
+    ${acctListHtml(user() && user().id)}
+    ${addAcctHtml()}
     ${noBackup ? '<div style="padding:10px 12px;border-radius:12px;background:#fde7c7;color:#5a3a00"><b>Protect your account:</b> set a password or save a recovery code, so you can get back in if you lose this device.</div>' : ''}
     <div class="small">Your devices (${devs.length} of 2)</div>
     ${devs.map(d => `<div class="btnrow" style="align-items:center;justify-content:space-between"><span><b>${esc(d.name)}</b>${d.id === me ? ' <span class="tag">this device</span>' : ''}<br><span class="hint" style="margin:0">${d.id === me ? 'signed in ' + esc(ago(d.created_at)) : 'last used ' + esc(ago(d.last_seen))}</span></span>${d.id === me ? `<select id="llRen" style="${inp};flex:0 1 150px"><option value="">Rename…</option>${NAMES.map(n => `<option>${n}</option>`).join('')}</select>` : `<button class="btn" data-kick2="${esc(d.id)}">Sign out</button>`}</div>`).join('')}
@@ -204,11 +281,12 @@ function signedInHtml() {
     <details><summary class="small"><b>Recovery code</b> ${st.has_recovery ? '· saved' : '· none yet'}</summary><div class="stack" style="margin-top:8px">
       ${A.recovery ? `<p><b>Write this down and keep it somewhere safe.</b> It's shown only once.</p><b style="font-size:20px;letter-spacing:2px;user-select:all">${esc(A.recovery)}</b><div class="btnrow"><button class="btn" id="llRecCopy">Copy</button><button class="btn" id="llRecDone">I saved it</button></div>`
         : `<p class="hint" style="margin:0">The last way back in if you lose both devices. Making a new one cancels the old one.</p><div class="btnrow"><button class="btn" id="llMkRec">${st.has_recovery ? 'Make a new recovery code' : 'Make a recovery code'}</button></div>`}</div></details>
-    <details><summary class="small"><b>Parent email</b> ${st.parent ? '· ' + esc(st.parent) : '· none'}</summary><form class="stack" id="llParF" style="margin-top:8px">
-      <p class="hint" style="margin:0">Optional, for a parent. It's stored privately: nobody, including other players and this game, can read it back. It only ever shows like ${esc(st.parent || 'm•••@g•••.com')}. Password-reset emails will be switched on later.</p>
+    <details><summary class="small"><b>Parent email</b> ${st.parent ? '· ' + esc(st.parent) : '· none'} <span class="tag soon-tag">Emails coming soon</span></summary><form class="stack" id="llParF" style="margin-top:8px">
+      <p class="hint" style="margin:0">Optional, for a parent. It's stored privately: nobody, including other players and this game, can read it back. It only ever shows like ${esc(st.parent || 'm•••@g•••.com')}. <b>Coming soon:</b> the game does not send any emails yet (no password-reset or sign-in emails). Saving an email now still helps: if you lose your account, a parent can email the game's owner from this address to prove it is yours.</p>
       <input id="llParIn" type="email" maxlength="120" placeholder="parent@example.com" autocomplete="off" style="${inp}">
       <div class="btnrow"><button class="btn" type="submit">Save email</button>${st.parent ? '<button class="btn" type="button" id="llParRm">Remove</button>' : ''}</div></form></details>
-    <details><summary class="small"><b>Recent account activity</b></summary><div class="stack" style="margin-top:8px;gap:4px">${(st.log || []).map(l => `<div class="hint" style="margin:0">${esc(ago(l.at))} · ${esc(l.event)}${l.device ? ' · ' + esc(l.device) : ''}</div>`).join('') || '<p class="hint">Nothing yet.</p>'}</div></details></div>`;
+    <details><summary class="small"><b>Recent account activity</b></summary><div class="stack" style="margin-top:8px;gap:4px">${(st.log || []).map(l => `<div class="hint" style="margin:0">${esc(ago(l.at))} · ${esc(l.event)}${l.device ? ' · ' + esc(l.device) : ''}</div>`).join('') || '<p class="hint">Nothing yet.</p>'}</div></details>
+</div>`;
 }
 
 // ---------- account move (import / export), works signed in or out ----------
@@ -300,11 +378,14 @@ function wire() {
   const form = (f, fn) => { if (!f) return; f.onsubmit = async ev => { ev.preventDefault(); const b = f.querySelector('[type=submit]'); if (b && b.disabled) return; if (b) b.disabled = true; try { await fn(); } catch (e) { bad(ERR.failed); } finally { if (b) setTimeout(() => { b.disabled = false; }, 1200); } }; };
   document.querySelectorAll('#llAcctBox [data-atab]').forEach(b => b.onclick = () => { A.tab = b.dataset.atab; redraw(); });
   { const d = document.querySelector('#llAcctBox #llMoveD'); if (d) d.addEventListener('toggle', () => { A.moveOpen = d.open; }); }
+  { const d = document.querySelector('#llAcctBox #llSwitchD'); if (d) d.addEventListener('toggle', () => { A.switchOpen = d.open; }); }
+  document.querySelectorAll('#llAcctBox [data-asw]').forEach(b => busy(b, () => acctSwitch(b.dataset.asw)));
+  document.querySelectorAll('#llAcctBox [data-arm]').forEach(b => b.onclick = () => { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again'; return; } acctForget(b.dataset.arm); });
   form(q('#llPairF'), () => pairSignIn(q('#llPairIn').value));
   busy(q('#llScan'), scan);
   form(q('#llPwF'), async () => { const login = q('#llLogin').value.trim(), pw = q('#llPw').value; if (!login || !pw) { bad('Type your login ID and password'); return; }
     const r = await call({action: 'login', login, password: pw}); if (r.error) { bad(errText(r.error)); return; }
-    const {error} = await sb().auth.setSession({access_token: r.access_token, refresh_token: r.refresh_token}); if (error) bad(ERR.failed); else ok('Signed in!'); });
+    await withAcctSwitch(async () => { const {error} = await sb().auth.setSession({access_token: r.access_token, refresh_token: r.refresh_token}); if (error) { bad(ERR.failed); return false; } ok('Signed in!'); return true; }); });
   for (const id of ['#llLogin', '#llLogin2']) { const e = q(id); if (e) e.addEventListener('input', () => { const v = e.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== e.value) e.value = v; }); }
   { const e = q('#llRec'); if (e) e.addEventListener('input', () => { const raw = e.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16), v = (raw.match(/.{1,4}/g) || []).join('-'); if (v !== e.value) e.value = v; }); }
   form(q('#llRecF'), async () => { const login = q('#llLogin2').value.trim(), code = q('#llRec').value.trim(); if (!login || !code) { bad('Type your login ID and recovery code'); return; }
