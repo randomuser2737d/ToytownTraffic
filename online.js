@@ -39,13 +39,20 @@
   const nickNorm = n => collapse(String(n).toLowerCase().replace(/[01345788@$!|]/g, c => LEET[c]).replace(/[^a-z]/g, ''));
   const BADC = BAD.map(collapse).filter((w, i) => w.length >= 4 && w.length >= BAD[i].length - 1); // squeezed list: skip words the squeeze would shrink into short, harmless-looking ones (boob -> bob)
   const SAFE = /canal|analy|grape|drape|scrape|skill|document|cucumber|accumul|circum|peacock|cockpit|essex|sussex|therap|cocktail|dickens|passion|assum|class|glass|grass|brass|mass|bass|pass/g; // harmless words that contain a blocked fragment
+  // rude or unsafe words anywhere in a text (also used for map names)
+  function badWords(n) {
+    const raw = String(n).toLowerCase();
+    const flat = nickNorm(raw).replace(SAFE, ''); // also try without the squeeze, so short words and "kkk" still count
+    const flat2 = raw.replace(/[01345788@$!|]/g, c => LEET[c]).replace(/[^a-z]/g, '').replace(SAFE, '');
+    return BADC.some(w => flat.includes(w)) || BAD.some(w => flat2.includes(w));
+  }
+  W.LLBadWords = badWords;
   function badName(n) {
     const raw = String(n).toLowerCase(), plain = raw.replace(/[_\-\s.]/g, '');
     if (/age\d/.test(plain) || /\d{1,2}(yo|yrs|yearold)/.test(plain) || /(yo|yrs)\d/.test(plain)) return true; // "age11", "11yo"
     if ((raw.match(/\d/g) || []).length >= 3) return true; // phone numbers, birth years, ids
-    const flat = nickNorm(raw).replace(SAFE, ''); // also try without the squeeze, so short words and "kkk" still count
-    const flat2 = raw.replace(/[01345788@$!|]/g, c => LEET[c]).replace(/[^a-z]/g, '').replace(SAFE, '');
-    if (BADC.some(w => flat.includes(w)) || BAD.some(w => flat2.includes(w))) return true;
+    if (badWords(raw)) return true;
+    const flat = nickNorm(raw).replace(SAFE, '');
     if (/(^|[^a-z])kys([^a-z]|$)/.test(raw.replace(/[_\-.]/g, ' ')) || flat.startsWith('kys') || flat.endsWith('kys') || /^kms|kms$/.test(flat)) return true; // "kys" only at the edges: it hides inside harmless words
     return false;
   }
@@ -1181,14 +1188,66 @@
   async function doBlock(btn, id, card) {
     if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Tap again to block'; return; }
     if (!S.user || btn.dataset.busy) return; btn.dataset.busy = '1';
+    if (!await blockNow(id, card)) btn.dataset.busy = '';
+  }
+  async function blockNow(id, card, nick) {
+    if (!S.user) return false;
     const me = S.user.id, nm = (S.friends && S.friends.friends.find(f => f.id === id) || {}).nickname || 'player';
     const ins = await sb.from('blocks').insert({blocked: id});
-    if (ins.error && !isTaken(ins.error)) { btn.dataset.busy = ''; toast(/relation|exist|schema/i.test(ins.error.message || '') ? 'Blocking needs the new database update' : 'Could not block'); return; }
+    if (ins.error && !isTaken(ins.error)) { toast(/relation|exist|schema/i.test(ins.error.message || '') ? 'Blocking needs the new database update' : 'Could not block'); return false; }
     await sb.from('friends').delete().eq('a', me).eq('b', id); await sb.from('friends').delete().eq('a', id).eq('b', me);
     try { await sb.from('messages').delete().eq('from_id', me).eq('to_id', id); await sb.from('messages').delete().eq('from_id', id).eq('to_id', me); } catch (e) {}
     delete S.hist[id]; S.inbox = S.inbox.filter(m => m.from !== id); saveInbox(S.inbox); for (const g of Object.keys(S.ghist || {})) S.ghist[g] = S.ghist[g].filter(m => m.from !== id); S.openF = null; S.cache = {};
     await loadFriends(); markDot(); drawFriends(card); fireMsg('b', id); (H.ok || H.toast)('Blocked ' + nm + '. You can unblock in the Friends list.');
+    return true;
   }
+
+  // ---------- report a player ----------
+  // A fixed list of reasons, no typing. The server keeps a copy of the chat with that player, so blocking them afterwards
+  // (which deletes the chat) doesn't delete the evidence. The reported player is never told who reported them.
+  const REPORT_REASONS = [['mean', '😠', 'Mean or bullying'], ['personal', '🔒', 'Asked for personal info (real name, address, school, photos)'],
+    ['meet', '📍', 'Wants to meet up or talk on another app'], ['scary', '😟', 'Made me feel scared or uncomfortable'],
+    ['name', '🏷️', 'Bad or rude nickname'], ['spam', '📢', 'Spamming'], ['cheat', '🎮', 'Cheating'], ['other', '❓', 'Something else']];
+  function openReport(id, nick, opts) {
+    opts = opts || {};
+    if (!S.user) { toast('Sign in first'); return; }
+    if (!goodUid(id) || id === S.user.id) return;
+    const old = document.getElementById('llRep'); if (old) old.remove();
+    const nm = nick || nickOf(id) || 'this player';
+    const ov = document.createElement('div'); ov.id = 'llRep'; ov.className = 'rep-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'llRepT');
+    ov.innerHTML = `<div class="rep-card">
+      <h3 id="llRepT">🚩 Report ${esc(nm)}</h3>
+      <p class="hint" style="margin:0">What happened? Pick one. The Toytown team will look at your chat with ${esc(nm)}. ${esc(nm)} won't be told who reported them.</p>
+      <div class="rep-list" role="radiogroup" aria-label="Reason">${REPORT_REASONS.map(r => `<button type="button" class="rep-r" role="radio" aria-checked="false" data-r="${r[0]}"><span aria-hidden="true">${r[1]}</span>${esc(r[2])}</button>`).join('')}</div>
+      <label class="rep-blk"><input type="checkbox" id="llRepB"> Also block ${esc(nm)} (removes them as a friend and hides your chat)</label>
+      <div class="btnrow"><button class="btn" type="button" data-x="1">Cancel</button><button class="btn primary" type="button" id="llRepGo" disabled>Send report</button></div></div>`;
+    document.body.appendChild(ov);
+    let pick = null; const go = ov.querySelector('#llRepGo');
+    const close = () => { try { ov.remove(); } catch (e) {} document.removeEventListener('keydown', onKey, true); };
+    const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey, true);
+    ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-x]')) close(); });
+    ov.querySelectorAll('.rep-r').forEach(b => b.onclick = () => {
+      pick = b.dataset.r; ov.querySelectorAll('.rep-r').forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false')); go.disabled = false;
+      if (['personal', 'meet', 'scary'].includes(pick)) ov.querySelector('#llRepB').checked = true;
+    });
+    try { ov.querySelector('.rep-r').focus(); } catch (e) {}
+    go.onclick = async () => {
+      if (!pick || go.dataset.busy) return; go.dataset.busy = '1'; go.textContent = 'Sending...';
+      const blk = ov.querySelector('#llRepB').checked;
+      const {data, error} = await sb.rpc('report_player', {p_target: id, p_reason: pick, p_group: opts.group != null ? +opts.group : null});
+      if (error) { go.dataset.busy = ''; go.textContent = 'Send report'; toast(friendlyErr(error) || (/function|schema/i.test(error.message || '') ? 'Reporting needs the new database update' : /too many/i.test(error.message || '') ? 'You sent a lot of reports. Try again later.' : 'Could not send the report. Try again.')); return; }
+      let blocked = false; if (blk) { try { blocked = await blockNow(id, opts.card || null, nm); } catch (e) {} }
+      const urgent = ['personal', 'meet', 'scary'].includes(pick);
+      ov.querySelector('.rep-card').innerHTML = `<h3>Thanks for telling us 💙</h3>
+        <p style="margin:0">${data && data.already ? 'You already reported ' + esc(nm) + '. The team will look at it soon.' : 'A grown-up on the Toytown team will look at it.'}${blocked ? ' ' + esc(nm) + ' is blocked now.' : ''}</p>
+        ${urgent ? '<p style="margin:0"><b>If anyone makes you feel unsafe, tell a parent or another grown-up you trust right away.</b> Never share your real name, address, school or photos in a game.</p>' : ''}
+        <div class="btnrow"><button class="btn primary" type="button" data-x="1">OK</button></div>`;
+      try { ov.querySelector('[data-x]').focus(); } catch (e) {}
+      if (blocked && typeof opts.onBlocked === 'function') { try { opts.onBlocked(); } catch (e) {} }
+    };
+  }
+  API.report = openReport;
 
   const roomWhere = k => k === 36 ? 'Online → Co-op party → Join' : 'Online → Live duel → Join';
   function histHtml(id) {
@@ -1244,12 +1303,13 @@
       <div class="btnrow" style="gap:4px"><button class="btn" type="button" data-inv="3">Invite to duel</button><button class="btn" type="button" data-inv="36">Invite to co-op</button></div>
       ${challengeHtml()}
       ${pollBoxHtml()}
-      <div class="btnrow"><button class="btn" type="button" id="llRm">Remove friend</button><button class="btn" type="button" id="llBlk">Block</button></div></div>`;
+      <div class="btnrow"><button class="btn" type="button" id="llRm">Remove friend</button><button class="btn" type="button" id="llBlk">Block</button><button class="btn" type="button" id="llRep">🚩 Report</button></div></div>`;
     el.querySelectorAll('[data-chat]').forEach(b => b.onclick = () => { try { if (W.LLChat) W.LLChat.open(id); else toast('Chat is not available right now'); } catch (e) {} });
     el.querySelectorAll('[data-inv]').forEach(b => guard(b, () => sendMsg(id, +b.dataset.inv)));
     const cb = el.querySelector('#llChBtn'); if (cb) guard(cb, async () => { const o = challengeOpts(), sel = el.querySelector('#llChSel'); const c = o[sel ? +sel.value : 0]; if (!c) { toast('Finish a classic game first'); return; } await sendMsg(id, 34, c); });
     wirePollBox(el, {friend: id});
     const bk = el.querySelector('#llBlk'); if (bk) bk.onclick = () => doBlock(bk, id, card);
+    const rpb = el.querySelector('#llRep'); if (rpb) rpb.onclick = () => openReport(id, f.nickname || pf.nickname, {card});
     const rm = el.querySelector('#llRm'); if (rm) rm.onclick = async () => {
       if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'Tap again to remove'; return; }
       const r1 = await sb.from('friends').delete().eq('a', S.user.id).eq('b', id); const r2 = await sb.from('friends').delete().eq('a', id).eq('b', S.user.id);
@@ -1262,7 +1322,7 @@
   function clearGroupUnread(id) { if (S.gUnread) S.gUnread[id] = 0; markDot(); }
   // everything the chat app (chat.js) needs; it never talks to the database for sending except through these
   API.chat = {S, sb, esc, H, MSGS, RX, msgText, msgValid, rowMsg, cityName, prof, statusDot, statusOf, nickOf, gname, ago, goodId, toast, guard, online, unreadAll, unread, markDot,
-    sendMsg, sendGroupMsg, cleanRow, loadHist, refreshSeen, loadGHist, loadFriends, loadGroups, loadMissed, react, markFriendRead, clearGroupUnread, copyRoom, playCard, challengeOpts, doBlock, loadPolls, pollBoxHtml, wirePollBox, roomWhere,
+    sendMsg, sendGroupMsg, cleanRow, loadHist, refreshSeen, loadGHist, loadFriends, loadGroups, loadMissed, react, markFriendRead, clearGroupUnread, copyRoom, playCard, challengeOpts, doBlock, blockNow, report: (id, nick, o) => openReport(id, nick, o), loadPolls, pollBoxHtml, wirePollBox, roomWhere,
     createGroup, answerInvite, inviteToGroup, leaveGroup, removeMember, roomOf, visible, isBlocked, isCity, friendlyErr, GNAMES, setView: v => { S.chatView = v; }, drawFriends, onMsg: f => API.onMsg(f), cities: () => cityList()};
   API.friends = () => S.friends;
   API.refreshFriends = () => loadFriends().then(() => S.friends);

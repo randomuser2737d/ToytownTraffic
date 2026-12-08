@@ -305,6 +305,8 @@ function onMap(p) {
   S.mm = {W, H, rect: {x: num(r.x, 0, W, 0), y: num(r.y, 0, H, 0), w: Math.max(1, num(r.w, 1, W, W)), h: Math.max(1, num(r.h, 1, H, H))},
     roads: arr(p.roads, 6000).map(v => num(v, 0, W * H, 0)), houses: arr(p.houses, 800).filter(Array.isArray).map(h => [num(h[0], 0, W * H, 0), Math.floor(num(h[1], -1, 99, 0))]),
     dests: arr(p.dests, 200).filter(Array.isArray).map(d => [num(d[0], 0, W, 0), num(d[1], 0, H, 0), Math.floor(num(d[2], -1, 99, 0))])};
+  // roads that spell letters or words are not shown (a changed copy of the game could send anything)
+  try { if (window.LLRoadsSpellWords && window.LLRoadsSpellWords(W, H, S.mm.roads, S.mm.houses)) S.mm.roads = []; } catch (_) {}
   renderStrip();
 }
 function onEmote(p) {

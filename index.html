@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wNBMmDJYXRGKO+TJm43sjUxz0DjYsF1cR/3973FKfNA=' 'sha256-U3NiDNmXWPQBPtAzOkJqQkgsmdRcCmhhbgYbNxSeyRU=' 'sha256-EPPiCipE7Dz/2W2PlagY9rnrhg5USKN6VdA78u4Gigk=' 'sha256-1gwZ8xlX3f2GKj15MpEtgk+e/JOD4mGGGwWhM5GzAJ4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://wchdqawlpsmqnfyweetn.supabase.co wss://wchdqawlpsmqnfyweetn.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gTRXeC9WCrtBi0YwdcfAO40ZQqq8C7Vx8cQA9PkN2K4=' 'sha256-NjVkRoxYu22WZmoXrBQbL1B5mk7KjaIOIvoZlVY5xGY=' 'sha256-U3NiDNmXWPQBPtAzOkJqQkgsmdRcCmhhbgYbNxSeyRU=' 'sha256-EPPiCipE7Dz/2W2PlagY9rnrhg5USKN6VdA78u4Gigk=' 'sha256-1gwZ8xlX3f2GKj15MpEtgk+e/JOD4mGGGwWhM5GzAJ4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://wchdqawlpsmqnfyweetn.supabase.co wss://wchdqawlpsmqnfyweetn.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<style id="noFrame">html{display:none!important}</style>
+<script>/* Clickjacking guard: the game never runs inside another website's frame (a hidden frame could trick players into taps). */
+if (window.top === window.self) { var nf = document.getElementById('noFrame'); if (nf) nf.remove(); } else { try { window.top.location.href = window.location.href; } catch (e) {} }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef2ef">
 <meta name="description" content="Toytown Traffic is a calm road-building puzzle. Connect houses to workplaces, keep traffic flowing and grow your city. Free, works offline.">
@@ -157,6 +160,15 @@ p{margin:0;line-height:1.5;color:var(--muted)}
 .acc-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:21px;flex:none}
 .acc-nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}.acc-nm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acc-nm small{opacity:.7;letter-spacing:1px;font-size:12px}
 .soon-tag{font-size:11px;padding:2px 7px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.rep-ov{position:fixed;inset:0;z-index:2000;background:rgba(20,24,40,.55);display:grid;place-items:center;padding:16px}
+.rep-card{background:var(--panel,#fff);color:inherit;border-radius:20px;padding:18px;max-width:440px;width:100%;max-height:calc(100vh - 32px);overflow:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.rep-card h3{margin:0;font-size:20px}
+.rep-list{display:flex;flex-direction:column;gap:6px}
+.rep-r{display:flex;align-items:center;gap:10px;text-align:left;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--panel-line,#ddd);background:var(--land,#f4f1ea);color:inherit;font:inherit;font-size:15px;cursor:pointer}
+.rep-r span{font-size:20px;flex:none}
+.rep-r[aria-checked="true"]{border-color:var(--accent,#e8682a);box-shadow:inset 0 0 0 1px var(--accent,#e8682a)}
+.rep-r:focus-visible{outline:3px solid var(--accent,#e8682a);outline-offset:2px}
+.rep-blk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.rep-blk input{width:20px;height:20px;flex:none;margin-top:1px}
 .acc-item .btn{min-height:42px;padding:6px 14px;flex:none}.acc-item .tag{white-space:nowrap;flex:none}.acc-move>summary{cursor:pointer;min-height:28px;display:flex;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--panel-line);background:var(--land);min-width:0}
@@ -862,7 +874,7 @@ body.tt-on #homeHud{display:none!important}
 </div>
 
 <script>
-var APP_VERSION = 'v0.13.0';
+var APP_VERSION = 'v0.13.1';
 (() => {
 'use strict';
 const cv = document.getElementById('cv');
@@ -4060,6 +4072,10 @@ function endPtr(e){
   if (up && stroke.span) { // let go mid-span: nothing is built into the water or the hill
     const bp = G.bp; fail(bp && !bp.ok ? bp.reason : (stroke.span.kind === 2 ? 'Tunnels must end outside the hill. Nothing was built.' : 'Bridges must end on land. Nothing was built.'));
   }
+  if (up && G && !stroke.mode.match(/^(metro|ferry|mway)$/) && G.roads < stroke.r0 && G.undo.length) {
+    let bad = false; try { bad = roadLooksLikeWriting(); } catch (err) {}
+    if (bad) { applyRoadState(G.undo.pop()); fail('Roads can\'t spell letters or words. That road was taken back.'); }
+  }
   G && (G.mwPreview = null, G.bp = null);
   stroke = null;
 }
@@ -5617,6 +5633,103 @@ function achSection(){
     <div class="small">Car style</div><div class="btnrow">${CAR_STYLES.map(cs => `<button class="btn${(store.carStyle||'classic')===cs.id?' primary':''}" data-style="${cs.id}" ${n >= cs.need ? '' : 'disabled'} title="${n >= cs.need ? '' : 'Earn '+cs.need+' achievements'}">${cs.name}${n >= cs.need ? '' : ' · '+cs.need+' achievements'}</button>`).join('')}</div>`;
 }
 // ---------- map maker ----------
+// Spots letters or words painted into a map (water, hills, or land drawn on water). Maps can be shared with friends,
+// so a map that looks like writing can't be saved, shared or opened from a code. It looks for thin, letter-sized shapes
+// in a row (separate letters), or one wide thin shape with many stroke ends (joined-up letters).
+function mapLooksLikeWriting(t, types, noJoined){
+  const N = W * H, seen = new Uint8Array(N), glyphs = [];
+  for (const type of (types || [0, 1, 2])) {
+    seen.fill(0);
+    for (let s = 0; s < N; s++) {
+      if (seen[s] || t[s] !== type) continue;
+      const cells = [s]; seen[s] = 1;
+      for (let q = 0; q < cells.length && cells.length <= 400; q++) {
+        const i = cells[q], x = i % W, y = (i / W) | 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue; const X = x + dx, Y = y + dy;
+          if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const j = Y * W + X;
+          if (!seen[j] && t[j] === type) { seen[j] = 1; cells.push(j); }
+        }
+      }
+      if (cells.length > 400 || cells.length < 3) continue; // the big background areas, and specks
+      let x0 = W, x1 = 0, y0 = H, y1 = 0, ends = 0, inner = 0;
+      for (const i of cells) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      for (const i of cells) { const x = i % W, y = (i / W) | 0; let n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H && t[Y * W + X] === type) n++; }
+        if (n === 1) ends++;
+        if (x > 0 && y > 0 && x < W - 1 && y < H - 1 && t[i - 1] === type && t[i + 1] === type && t[i - W] === type && t[i + W] === type) inner++; }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1, fill = cells.length / (w * h);
+      if (h < 3 || h > 20 || w > 40) continue;
+      if (inner > 0.45 * cells.length) continue; // a pond or a painted block, not pen strokes
+      const edge = x0 === 0 || y0 === 0 || x1 === W - 1 || y1 === H - 1; // cut-off bits of rivers and coasts
+      if (!noJoined && !edge && w >= 2 * h && fill <= 0.75) {
+        // joined-up letters: most columns cross the strokes two or more times (a river crosses each column once)
+        const mine = new Set(cells); let multi = 0;
+        for (let x = x0; x <= x1; x++) { let runs = 0, inRun = false; for (let y = y0; y <= y1; y++) { const on = mine.has(y * W + x); if (on && !inRun) runs++; inRun = on; } if (runs >= 2) multi++; }
+        if (multi >= 0.3 * w || ends >= 5) return true;
+      }
+      if (!edge && w <= 1.8 * h) glyphs.push({x0, x1, y0, y1, w, h, type, line: w === 1 || h === 1});
+    }
+  }
+  // separate letters next to each other in a row
+  glyphs.sort((a, b) => a.x0 - b.x0);
+  for (let i = 0; i < glyphs.length; i++) {
+    let chain = [glyphs[i]], last = glyphs[i];
+    for (let j = i + 1; j < glyphs.length; j++) {
+      const g = glyphs[j], gap = g.x0 - last.x1 - 1;
+      if (gap < 0) continue;
+      if (gap > Math.max(2, Math.round(0.6 * Math.max(g.h, last.h)))) break;
+      const ov = Math.min(g.y1, last.y1) - Math.max(g.y0, last.y0) + 1;
+      if (ov < 0.5 * Math.min(g.h, last.h) || Math.max(g.h, last.h) > 1.8 * Math.min(g.h, last.h)) continue;
+      chain.push(g); last = g;
+    }
+    if (chain.length >= 3 && chain.filter(g => !g.line).length >= 2) return true;
+    if (chain.length === 2) { // two letters only count when they look like neat letters: same size, lined up, close, drawn (not land)
+      const [a, b] = chain;
+      if (!a.line && !b.line && a.type && b.type && Math.abs(a.y0 - b.y0) <= 1 && Math.abs(a.y1 - b.y1) <= 1 && b.x0 - a.x1 - 1 <= 2) return true;
+    }
+  }
+  return false;
+}
+// Roads can't spell words either (people see your city in duels, co-op, shared screenshots and the staff live view).
+// Real roads lead to houses and shops. So this looks at the roads that DON'T: dead-end bits that end nowhere near a
+// building, and road pieces not joined to any building at all. If those form letters, the stroke is taken back.
+function roadsSpellWords(isRoad, nbs, isBld){
+  // roads joined (through the road graph) to at least one building
+  const joined = new Uint8Array(N), q = [];
+  for (let i = 0; i < N; i++) if (isRoad(i) && nbs(i).some(isBld)) { joined[i] = 1; q.push(i); }
+  for (let k = 0; k < q.length; k++) for (const m of nbs(q[k])) if (isRoad(m) && !joined[m]) { joined[m] = 1; q.push(m); }
+  // trim dead ends that don't reach a building, again and again; what gets trimmed is "road to nowhere"
+  const deg = new Int16Array(N), gone = new Uint8Array(N), st = [];
+  for (let i = 0; i < N; i++) if (isRoad(i) && joined[i]) { deg[i] = nbs(i).filter(m => isRoad(m) || isBld(m)).length; if (deg[i] <= 1 && !nbs(i).some(isBld)) st.push(i); }
+  while (st.length) { const i = st.pop(); if (gone[i]) continue; gone[i] = 1; for (const m of nbs(i)) if (isRoad(m) && joined[m] && !gone[m]) { deg[m]--; if (deg[m] <= 1 && !nbs(m).some(isBld)) st.push(m); } }
+  const t = new Uint8Array(N); let any = 0;
+  for (let i = 0; i < N; i++) if (isRoad(i) && (!joined[i] || gone[i])) { t[i] = 1; any++; }
+  return any >= 6 && mapLooksLikeWriting(t, [1], true); // joined-up shapes are skipped for roads: a small grid of streets looks like that
+}
+function roadLooksLikeWriting(){
+  if (!G || !G.adj) return false;
+  return roadsSpellWords(i => G.occ[i] === 1, i => [...(G.adj.get(i) || [])], i => G.occ[i] === 2 || G.occ[i] === 3 || G.occ[i] === 4);
+}
+// the same check for the other player's mini map in a duel (a changed copy of the game could send anything)
+window.LLRoadsSpellWords = (w, h, edges, houses) => {
+  try {
+    if (w !== W || h !== H || !Array.isArray(edges)) return false;
+    const adj = new Map(), link = (a, b) => { if (!adj.has(a)) adj.set(a, new Set()); if (!adj.has(b)) adj.set(b, new Set()); adj.get(a).add(b); adj.get(b).add(a); };
+    for (let k = 0; k + 1 < edges.length; k += 2) { // long links (motorways, bridges) are drawn as lines of cells, like on screen
+      const a = edges[k] | 0, b = edges[k + 1] | 0, ax = a % W, ay = (a / W) | 0, bx = b % W, by = (b / W) | 0, n = Math.max(Math.abs(bx - ax), Math.abs(by - ay));
+      let prev = a; for (let s = 1; s <= n; s++) { const c = Math.round(ay + (by - ay) * s / n) * W + Math.round(ax + (bx - ax) * s / n); if (c !== prev) { link(prev, c); prev = c; } }
+    }
+    const hs = new Set((houses || []).map(x => Array.isArray(x) ? x[0] | 0 : -1));
+    const near = i => { const x = i % W, y = (i / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (hs.has((y + dy) * W + x + dx)) return true; return false; };
+    return roadsSpellWords(i => adj.has(i), i => { const r = [...(adj.get(i) || [])]; if (near(i)) r.push(-1); return r; }, i => i === -1);
+  } catch (e) { return false; }
+};
+// a map name with a rude word, or a map with letters drawn in it, can't be saved, shared or opened
+const nameIsRude = n => { try { return !!(window.LLBadWords && window.LLBadWords(n)); } catch (e) { return false; } };
+const MAP_WRITING = 'This map looks like it has letters or words drawn in it. Maps can\'t have writing in them. Change those shapes and try again.';
+const MAP_RUDE = 'That map name isn\'t allowed. Please pick a different name.';
+function mapProblem(m){ if (!m) return null; if (nameIsRude(m.name)) return MAP_RUDE; try { if (mapLooksLikeWriting(decodeT(m.t))) return MAP_WRITING; } catch (e) {} return null; }
 const ED = { t: null, center: [30,19], paint: '0', brush: 1, id: null, down: false };
 function openEditor(m){
   ED.t = m ? decodeT(m.t) : new Uint8Array(N); ED.center = m ? m.center.slice() : [22,14]; ED.id = m ? m.id : null;
@@ -5658,9 +5771,10 @@ function readMapCode(code){ try { const raw = String(code).trim().replace(/^LLMA
   document.querySelectorAll('[data-brush]').forEach(b => b.onclick = () => { ED.brush = +b.dataset.brush; document.querySelectorAll('[data-brush]').forEach(x => x.classList.toggle('on', x === b)); });
   el('edClear').onclick = () => { ED.t = new Uint8Array(N); edDraw(); };
   el('edDone').onclick = closeEditor;
-  el('edShare').onclick = () => { const code = shareCode(edMap()); navigator.clipboard?.writeText(code).then(() => toast('Map code copied. Send it to a friend.'), () => toast('Could not copy. Try again from the menu.')) ?? toast('Copy is not available here'); };
+  el('edShare').onclick = () => { const bad = mapProblem(edMap()); if (bad) { LLHooks.error(bad); return; } const code = shareCode(edMap()); navigator.clipboard?.writeText(code).then(() => toast('Map code copied. Send it to a friend.'), () => toast('Could not copy. Try again from the menu.')) ?? toast('Copy is not available here'); };
   el('edSave').onclick = () => {
     if (!edValid()) { LLHooks.error('Leave more land around the start point so the city has room to begin.'); return; }
+    { const bad = mapProblem(edMap()); if (bad) { LLHooks.error(bad); return; } }
     const m = edMap(); ED.id = m.id; saveMap(m); el('editor').hidden = true;
     newGame({kind:'classic', city: customCity(m), mods:[], seed:(Date.now() & 0x7fffffff)});
   };
@@ -5937,7 +6051,7 @@ function showHome(){ try { vxHush(); } catch (e) {} clearGameUI(true);
     ${PLUS_ACCESS() ? `<button class="mode" data-online="1" style="grid-template-columns:auto 1fr"><span style="width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:34px;background:var(--accent,#e5622b)">🌐</span><span class="mode-body"><span class="mode-row"><span class="mode-title">Online</span><span class="tag">Plus</span></span><span class="mode-desc">Friends, quick messages, live duels, and leaderboards.</span></span></button>` : ''}
     <p class="hint">Classic and Plus keep separate progress. Version ${APP_VERSION.slice(1)}. <button class="btn" id="chkUpd" type="button" style="padding:4px 10px;font-size:13px">Check for updates</button></p>
     <p class="hint"><a href="privacy-policy.html" style="color:inherit">Privacy policy</a></p>
-    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.13.0</b> · Up to 3 accounts on one device: switch with one tap (Online → Sign-in and devices). Each keeps its own progress. A neater sign-in screen, and recovery codes work with or without dashes and capitals. Parent email is marked "coming soon" for emails.</li><li><b>0.12.0</b> · A Home button in every game, read receipts in chat, a road-type picker, oncoming cars no longer stop for a car turning to the near side, smarter traffic lights, better spots for new houses and shops, a jam tip, and the Roundabout Rescue puzzle works again.</li><li><b>0.11.6</b> · Safer game page. Guests who play for a while get a friendly reminder that a free account saves their progress.</li><li><b>0.11.5</b> · Game helpers can now see who is playing and, to help, watch a game board live. You always see a badge when that happens.</li><li><b>0.11.4</b> · Better visitor counts for the game team (no names or personal info).</li><li><b>0.11.3</b> · You can now be signed in on 3 devices at once.</li><li><b>0.11.2</b> · Fix: the vote said "needs internet" when the game opened before it was online.</li><li><b>0.11.1</b> · Poll results show vote counts and handle ties.</li><li><b>0.11.0</b> · New vote: should we have Admin Abuse events? Plus the results of the last poll for everyone to see.</li><li><b>0.10.2</b> · New moderators get a message in the game telling them to accept the moderator rules.</li><li><b>0.10.1</b> · Main menu: shorter on phones (small pictures beside each mode), easier-to-read text, a neater tutorial banner.</li><li><b>0.10.0</b> · Cleaner screen: live stats in a tidy card under the score, traffic/stats/night buttons next to the camera buttons, a toolbar that fits on phones, clearer upgrade buttons.</li><li><b>0.9.1</b> · Fixes: the menu no longer opens under the upgrade tree, a clearer score card (deliveries and % happy), the officer button shows on phones, a smaller tutorial bubble on phones, and no night during the tutorial.</li><li><b>0.9.0</b> · Smarter cars, a traffic officer (Plus), a bit more forgiving, and Hard mode (Plus) on each map after gold.</li><li><b>0.8.6</b> · One traffic light now shows one signal pole, not one on every road.</li><li><b>0.8.5</b> · Events mode: trees block roads, and you can only repair while a disaster is happening. Upgrade tree: one-time upgrades (road bundles, lights, bridges…) can be bought again.</li><li><b>0.8.4</b> · Updated credits.</li><li><b>0.8.3</b> · New trailer page.</li><li><b>0.8.2</b> · Houses sit firmly on the ground with a soft shadow, parked cars wait on the driveway instead of poking into the house, and cars leave from the driveway instead of out of the walls.</li><li><b>0.8.1</b> · Bread is easier to see on shop roofs, and a clear message shows if a moderator pauses your chat.</li><li><b>0.8.0</b> · Daily and weekly challenges never repeat within 2 years, each has a goal, and a story friend welcomes you at the start and cheers you on at the end.</li><li><b>0.7.2</b> · Roundabouts work like real ones: cars give way to traffic already going round, only enter when their exit is clear, and no longer jam the circle. Leaving a game now clears the upgrade choice and other game panels from the home screen.</li><li><b>0.7.1</b> · Every shop now shows its own goods (pizza boxes, letters, flowers…) and each city has its own shops, like sushi in Tokyo and bread in Paris.</li><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
+    <details class="hint"><summary style="cursor:pointer">Update log</summary><ul style="margin:6px 0 0 18px;padding:0"><li><b>0.13.1</b> · Report button: report a player from their profile, your chat with them (🚩), or a group chat's member list. Pick what happened from a list; the Toytown team checks it. Map maker: maps can't have rude names or letters and words drawn in them. Roads can't spell letters or words either, and a duel opponent's mini map hides roads that do.</li><li><b>0.13.0</b> · Up to 3 accounts on one device: switch with one tap (Online → Sign-in and devices). Each keeps its own progress. A neater sign-in screen, and recovery codes work with or without dashes and capitals. Parent email is marked "coming soon" for emails.</li><li><b>0.12.0</b> · A Home button in every game, read receipts in chat, a road-type picker, oncoming cars no longer stop for a car turning to the near side, smarter traffic lights, better spots for new houses and shops, a jam tip, and the Roundabout Rescue puzzle works again.</li><li><b>0.11.6</b> · Safer game page. Guests who play for a while get a friendly reminder that a free account saves their progress.</li><li><b>0.11.5</b> · Game helpers can now see who is playing and, to help, watch a game board live. You always see a badge when that happens.</li><li><b>0.11.4</b> · Better visitor counts for the game team (no names or personal info).</li><li><b>0.11.3</b> · You can now be signed in on 3 devices at once.</li><li><b>0.11.2</b> · Fix: the vote said "needs internet" when the game opened before it was online.</li><li><b>0.11.1</b> · Poll results show vote counts and handle ties.</li><li><b>0.11.0</b> · New vote: should we have Admin Abuse events? Plus the results of the last poll for everyone to see.</li><li><b>0.10.2</b> · New moderators get a message in the game telling them to accept the moderator rules.</li><li><b>0.10.1</b> · Main menu: shorter on phones (small pictures beside each mode), easier-to-read text, a neater tutorial banner.</li><li><b>0.10.0</b> · Cleaner screen: live stats in a tidy card under the score, traffic/stats/night buttons next to the camera buttons, a toolbar that fits on phones, clearer upgrade buttons.</li><li><b>0.9.1</b> · Fixes: the menu no longer opens under the upgrade tree, a clearer score card (deliveries and % happy), the officer button shows on phones, a smaller tutorial bubble on phones, and no night during the tutorial.</li><li><b>0.9.0</b> · Smarter cars, a traffic officer (Plus), a bit more forgiving, and Hard mode (Plus) on each map after gold.</li><li><b>0.8.6</b> · One traffic light now shows one signal pole, not one on every road.</li><li><b>0.8.5</b> · Events mode: trees block roads, and you can only repair while a disaster is happening. Upgrade tree: one-time upgrades (road bundles, lights, bridges…) can be bought again.</li><li><b>0.8.4</b> · Updated credits.</li><li><b>0.8.3</b> · New trailer page.</li><li><b>0.8.2</b> · Houses sit firmly on the ground with a soft shadow, parked cars wait on the driveway instead of poking into the house, and cars leave from the driveway instead of out of the walls.</li><li><b>0.8.1</b> · Bread is easier to see on shop roofs, and a clear message shows if a moderator pauses your chat.</li><li><b>0.8.0</b> · Daily and weekly challenges never repeat within 2 years, each has a goal, and a story friend welcomes you at the start and cheers you on at the end.</li><li><b>0.7.2</b> · Roundabouts work like real ones: cars give way to traffic already going round, only enter when their exit is clear, and no longer jam the circle. Leaving a game now clears the upgrade choice and other game panels from the home screen.</li><li><b>0.7.1</b> · Every shop now shows its own goods (pizza boxes, letters, flowers…) and each city has its own shops, like sushi in Tokyo and bread in Paris.</li><li><b>0.7.0</b> · Story grows to 10 chapters with thank-you cutscenes, upgrade skill tree, 8 new events, friend leaderboards.</li><li><b>0.6.1</b> · 3D street lamps and traffic lights.</li><li><b>0.6.0</b> · Events mode, daily streak, coin shop and Tutorial Island.</li><li><b>0.5.1</b> · Challenge a friend with a link, and share a picture of your town.</li><li><b>0.5.0</b> · 3D toy cars, and buildings sit on the ground with attached shadows.</li><li><b>0.4.8</b> · Free spin, pan and zoom the 3D town</li><li><b>0.4.7</b> · Fix: the camera rotate buttons no longer float over pop-up cards.</li><li><b>0.4.6</b> · Fix: after moving your account, your nickname shows right away.</li><li><b>0.4.5</b> · Stronger character voices, and reading stops when you leave a scene.</li><li><b>0.4.4</b> · Read aloud uses the most natural voice on your device.</li><li><b>0.4.3</b> · Fixed the Import button for moving your account, and a clearer Online page.</li><li><b>0.4.2</b> · You can now import your account from the other game without signing in first.</li><li><b>0.4.1</b> · Vote for several ideas at once. Results are revealed later.</li><li><b>0.4.0</b> · Vote on what we add next, and a What's new popup.</li><li><b>0.3.9</b> · Read story aloud: every character now has their own voice.</li><li><b>0.3.8</b> · Menu pages use the new block-town logo.</li><li><b>0.3.7</b> · New accessibility setting: Read story aloud.</li><li><b>0.3.6</b> · Character voices in the story, and many more cutscenes.</li><li><b>0.3.5</b> · Fix: Toytown and Little Lanes no longer get mixed up when both are installed.</li><li><b>0.3.4</b> · Postcard home screen is back, with a new logo and no eyes on cars. New app icon.</li><li><b>0.3.1</b> · Better story cutscenes.</li><li><b>0.3.0</b> · Story mode with cutscenes, 10 puzzles, day and night, road types, turn and tilt the 3D view, cozy sounds and music.</li><li><b>0.2.1</b> · Fix: online play now connects.</li><li><b>0.2.0</b> · New cozy home screen and menus. Move your account to or from Little Lanes.</li><li><b>0.1.0</b> · First Toytown Traffic build, made from the Little Lanes engine.</li></ul></details>
     ${settingsRow()}
     ${pollHTML()}
   </div>`);
@@ -6061,10 +6175,10 @@ function showMenu(paused){ try { vxHush(); } catch (e) {}
   const byId = id => (store.maps||[]).find(m => m.id === id);
   sheetCard.querySelectorAll('[data-mplay]').forEach(b => b.onclick = () => newGame({kind:'classic', city: customCity(byId(b.dataset.mplay)), mods:[], seed:(Date.now() & 0x7fffffff)}));
   sheetCard.querySelectorAll('[data-medit]').forEach(b => b.onclick = () => openEditor(byId(b.dataset.medit)));
-  sheetCard.querySelectorAll('[data-mcopy]').forEach(b => b.onclick = () => { const code = shareCode(byId(b.dataset.mcopy)); navigator.clipboard?.writeText(code).then(() => toast('Map code copied'), () => toast('Could not copy the code')) ?? toast('Copy is not available here'); });
+  sheetCard.querySelectorAll('[data-mcopy]').forEach(b => b.onclick = () => { { const bad = mapProblem(byId(b.dataset.mcopy)); if (bad) { LLHooks.error(bad); return; } } const code = shareCode(byId(b.dataset.mcopy)); navigator.clipboard?.writeText(code).then(() => toast('Map code copied'), () => toast('Could not copy the code')) ?? toast('Copy is not available here'); });
   sheetCard.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { if (b.dataset.sure) { store.maps = (store.maps||[]).filter(m => m.id !== b.dataset.mdel); save(); showMenu(paused); } else { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; } });
   (sheetCard.querySelector('#newMap') || {}).onclick = () => openEditor(null);
-  (sheetCard.querySelector('#mapCodeForm') || {}).onsubmit = e => { e.preventDefault(); const m = readMapCode(sheetCard.querySelector('#mapCodeIn').value); if (!m) { LLHooks.error("That map code doesn't look right"); return; } saveMap(m); toast(`Added ${m.name}`); showMenu(paused); };
+  (sheetCard.querySelector('#mapCodeForm') || {}).onsubmit = e => { e.preventDefault(); const m = readMapCode(sheetCard.querySelector('#mapCodeIn').value); if (!m) { LLHooks.error("That map code doesn't look right"); return; } if (mapLooksLikeWriting(decodeT(m.t))) { LLHooks.error("That map has letters or words drawn in it, so it can't be opened."); return; } if (nameIsRude(m.name)) m.name = 'Shared map'; saveMap(m); toast(`Added ${m.name}`); showMenu(paused); };
   sheetCard.querySelectorAll('[data-sandbox]').forEach(b => b.onclick = () => newGame({kind:'sandbox', city: CITIES.find(c=>c.id===b.dataset.sandbox), mods:[], seed:(Date.now() & 0x7fffffff)}));
   sheetCard.querySelectorAll('[data-chal]').forEach(b => b.onclick = () => { const [cid, xid] = b.dataset.chal.split(':'); const x = CHALLENGES[cid].find(q => q.id === xid);
     newGame({kind:'challenge', key:x.id, goal:x.goal, chName:x.name, city: CITIES.find(c=>c.id===cid), mods: MODS.filter(m => x.mods.includes(m.id)), seed: (Date.now() & 0x7fffffff)}); });
@@ -6596,7 +6710,7 @@ function frame(ts){
 // read-only summary for the live view in online.js (mode, city, week, score; never chat or names)
 window.LLShowOnline = () => { try { showOnline(); } catch (e) {} };
 window.LLGameInfo = () => { try { return G ? {over: !!G.over, replay: !!G.replay, kind: G.cfg && G.cfg.kind, city: G.city && (G.city.name || G.city.id), score: G.score, week: G.week, hap: G.hap, houses: G.houses && G.houses.length, cars: G.cars && G.cars.length} : null; } catch (e) { return null; } };
-if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, place: (a, b) => placeRoad(a, b), home: () => showHome(), menu: p => showMenu(p), tileXY: (x, y) => w2s(cam(), x + .5, y + .5), cam: () => cam(), step: n => { for (let i = 0; i < n; i++) viewStep(1/60); }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id, kind) => newGame({kind: kind || "classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, officer: t => officerPlace(t), dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
+if (/llsimtest/.test(location.search)) window.__LL = { get G(){ return G; }, openEditor: m => openEditor(m), mapWriting: t => mapLooksLikeWriting(t), roadWriting: () => roadLooksLikeWriting(), place: (a, b) => placeRoad(a, b), home: () => showHome(), menu: p => showMenu(p), tileXY: (x, y) => w2s(cam(), x + .5, y + .5), cam: () => cam(), step: n => { for (let i = 0; i < n; i++) viewStep(1/60); }, setRT: v => { curRT = v|0; }, lightAt: p => ({...lightAt(p)}), bt: { drawToward: (x,y) => drawToward(x,y), setStroke: s => { stroke = s; }, buildable: n => buildable(n), hasEdge: (a,b) => hasEdge(a,b) }, over: d => gameOver(d || G.dests[0]), start: (seed, id, kind) => newGame({kind: kind || "classic", city: ALL_CITIES().find(c => c.id === (id || "seattle")), mods:[], seed}), step: (n, dt) => { for (let k=0;k<n;k++) update(dt || 0.025); }, frame: (t) => { if (t !== undefined) now = t; render(); updateHud(); }, cam: () => cam(), W, H, expand: () => expandStage(), paths: t => paths(t), upgradeDest: d => upgradeDest(d), chain: (v, p) => chain(v, p), stepLights: dt => stepLights(dt), lightState: t => lightState(t), mc: (...a) => moveConflict(...a), update, stepTo, inRect, roundOf, placeRoundabout, graphChanged, carPose, officer: t => officerPlace(t), dbg: {peekFree, junctionFree, chainOf, chainFree, lightGo, degree, lightPhases} };
 if (window.__LL) window.__LL.lv = { CH: LV_CH, STORY: LV_STORY, play: id => lvPlay(lvById(id)), win: () => lvWin(), thanks: n => lvThanks(LV_CH[n-1], () => showStory(n)), cut: (n, w) => lvCutscene(LV_CH[n-1], w, () => showStory(n)), map: showStory, load: lvLoad, save: lvSave, byId: lvById, start: id => lvStart(lvById(id)), thx: (n, f) => lvThanks(LV_CH[n-1], f || (() => {})) };
 if (window.__LL) window.__LL.bench = { sw: (n, f, t) => moveSweep(n, f, t), pen: (p, q) => obbPen(p, q), mc: (...a) => moveConflict(...a), skb: (k, v) => { SKB[k] = v; }, toast: () => (document.getElementById('toast') || {}).textContent, W: () => W, light: t => { G.lights.add(t); graphChanged(); }, round: t => { G.rounds = Math.max(G.rounds, 1); placeRoundabout(t); }, road: (a, b) => placeRoad(a, b), score: () => G.score, stats: () => ({...G.stats}), cars: () => G.cars.length, stuck: () => G.cars.filter(c => (c.stuck || 0) > 1).length, wait: () => G.cars.reduce((s, c) => s + (c.waitT || 0), 0) };
 if (window.__LL) window.__LL.view = { go: (q, t, instant) => viewGo(q, t === undefined ? VW.tl1 : t, instant), VW, turn: dq => viewTurn(dq) };
