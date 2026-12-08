@@ -6,7 +6,8 @@ const HK = window.LLHooks;
 if (!HK) return;
 
 const EM = ['👋 Hi!', '🍀 Good luck!', '🛣️ Nice road!', '🚗💥 Oops…', '😅 That was close!', '🔥 Bring it!', '🤝 GG', '🔁 Rematch?'];
-const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';   // 6 letters, no vowels: 64 million codes that can't spell words
+const newRoom = () => { const a = new Uint32Array(6); crypto.getRandomValues(a); let c = ''; for (const v of a) c += LETTERS[v % LETTERS.length]; return c; };
 const COLORS = ['#e5484d', '#3e7bfa', '#eea300', '#2fa36b', '#8e5cd9', '#12a5b8'];
 const RULES = {S: 'Survival', W: 'Sprint'};
 const WAIT_DONE_MS = 60000, LEFT_MS = 60000, ABSENT_MS = 60000; // a player who switches apps gets 60 s to come back
@@ -60,7 +61,7 @@ function boxHtml() {
       <select id="ldRule" style="${INPS}"><option value="S">Survival: first to overflow loses</option><option value="W">Sprint: most trips after week 10</option></select>
       <button class="btn primary" id="ldMake">Create room</button></div>
       <div class="small">Join a room</div>
-      <form class="btnrow" id="ldJoin" style="align-items:center"><input id="ldCode" maxlength="4" placeholder="ABCD" autocomplete="off" style="${INPS};text-transform:uppercase"><button class="btn" type="submit">Join</button></form>
+      <form class="btnrow" id="ldJoin" style="align-items:center"><input id="ldCode" maxlength="6" placeholder="BCDFGH" autocomplete="off" style="${INPS};text-transform:uppercase"><button class="btn" type="submit">Join</button></form>
       <p class="hint">Both players press Ready, then the game starts for both at the same moment. No pausing in duels; switching away for more than a minute counts as leaving.</p>${recHtml()}</div>`;
   }
   const ps = peers(), me = ps.find(p => p.me), opp = ps.find(p => !p.me), host = ps.find(p => p.host);
@@ -84,13 +85,13 @@ function wireBox() {
   if ((el = q('ldMake'))) el.onclick = safe(() => {
     const city = q('ldCity') && q('ldCity').value, rule = q('ldRule') && q('ldRule').value === 'W' ? 'W' : 'S';
     if (!city) { toast('Pick a city first'); return; }
-    let code = ''; for (let i = 0; i < 4; i++) code += LETTERS[Math.floor(Math.random() * LETTERS.length)];
+    const code = newRoom();
     join(code, true, city, rule);
   });
   if ((el = q('ldJoin'))) el.onsubmit = safe(e => {
     if (e && e.preventDefault) e.preventDefault();
     const code = String((q('ldCode') && q('ldCode').value) || '').toUpperCase().trim();
-    if (!/^[A-HJ-NP-Z]{4}$/.test(code)) { toast('A room code is 4 letters'); return; }
+    if (!/^[BCDFGHJKLMNPQRSTVWXZ]{6}$/.test(code)) { toast('A room code is 6 letters'); return; }
     join(code, false, null, 'S');
   });
   if ((el = q('ldCopy'))) el.onclick = safe(() => { const t = S.room; try { navigator.clipboard.writeText(t).then(() => (HK.ok || HK.toast)('Room code copied: ' + t), () => HK.toast('Room code: ' + t, 4000)); } catch (_) { HK.toast('Room code: ' + t, 4000); } });

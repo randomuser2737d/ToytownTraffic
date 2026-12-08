@@ -4,7 +4,7 @@
 'use strict';
 const HK = window.LLHooks;
 if (!HK) return;
-const MAX = 4, LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', LEFT_MS = 60000;
+const MAX = 4, LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', LEFT_MS = 60000;
 const MAX_MSG = 2048;
 const MIN_GAP = {state: 500, done: 300, lost: 100, ping: 400, picked: 300, start: 0};
 const PICK_WAIT_MS = 30000; // after my week-end pick, wait at most 30 s for the teammates (the game caps the pause at 45 s) // per-sender throttle (ms)
@@ -81,7 +81,7 @@ function boxHtml() {
       <select id="cpRule" style="${INPS}"><option value="S">Team survival</option><option value="W">Team sprint (10 weeks)</option></select>
       <button class="btn primary" id="cpMake">Start party</button></div>
       <div class="small">Join a party</div>
-      <form class="btnrow" id="cpJoin"><input id="cpCode" maxlength="4" placeholder="ABCD" autocomplete="off" style="${INPS};text-transform:uppercase"><button class="btn" type="submit">Join</button></form></div>`;
+      <form class="btnrow" id="cpJoin"><input id="cpCode" maxlength="6" placeholder="BCDFGH" autocomplete="off" style="${INPS};text-transform:uppercase"><button class="btn" type="submit">Join</button></form></div>`;
   }
   const ps = peers(), host = ps.find(p => p.host && !p.me), city = S.host ? S.city : host && host.city, rule = S.host ? S.rule : (host && host.rule) || 'S';
   const playing = S.phase === 'countdown' || S.phase === 'playing';
@@ -95,8 +95,8 @@ function boxHtml() {
 function refresh() { try { const b = $('cpBox'); if (b) { b.innerHTML = boxHtml(); wire(); } } catch (e) { console.error(e); } }
 function wire() {
   let el;
-  if ((el = $('cpMake'))) el.onclick = safe(() => { const city = $('cpCity') && $('cpCity').value; if (!city) { toast('Pick a city first'); return; } let c = ''; for (let i = 0; i < 4; i++) c += LETTERS[Math.floor(Math.random() * LETTERS.length)]; join(c, true, city, $('cpRule').value === 'W' ? 'W' : 'S'); });
-  if ((el = $('cpJoin'))) el.onsubmit = safe(e => { e.preventDefault(); const c = String($('cpCode').value || '').toUpperCase().trim(); if (!/^[A-HJ-NP-Z]{4}$/.test(c)) { toast('A party code is 4 letters'); return; } join(c, false); });
+  if ((el = $('cpMake'))) el.onclick = safe(() => { const city = $('cpCity') && $('cpCity').value; if (!city) { toast('Pick a city first'); return; } const ra = new Uint32Array(6); crypto.getRandomValues(ra); let c = ''; for (const v of ra) c += LETTERS[v % LETTERS.length]; join(c, true, city, $('cpRule').value === 'W' ? 'W' : 'S'); });
+  if ((el = $('cpJoin'))) el.onsubmit = safe(e => { e.preventDefault(); const c = String($('cpCode').value || '').toUpperCase().trim(); if (!/^[BCDFGHJKLMNPQRSTVWXZ]{6}$/.test(c)) { toast('A party code is 6 letters'); return; } join(c, false); });
   if ((el = $('cpCopy'))) el.onclick = safe(() => { const t = S.room; try { navigator.clipboard.writeText(t).then(() => (HK.ok || HK.toast)('Party code copied: ' + t), () => HK.toast('Party code: ' + t, 4000)); } catch (_) { HK.toast('Party code: ' + t, 4000); } });
   if ((el = $('cpRule2'))) el.onchange = safe(() => { S.rule = el.value === 'W' ? 'W' : 'S'; S.ready = false; track(); refresh(); });
   if ((el = $('cpReady'))) el.onclick = safe(() => { if (S.phase === 'lobby') { S.ready = !S.ready; track(); refresh(); } });

@@ -8,7 +8,7 @@ const CFG = window.LL_SUPA || {};
 const FN = (CFG.url || '') + '/functions/v1/signin', FN_IMPORT = (CFG.url || '') + '/functions/v1/import';
 const THIS_GAME = 'Toytown Traffic';
 const OTHER = (window.LL_OTHER && window.LL_OTHER.name) ? window.LL_OTHER : null;   // {name, key}: the sibling game, set in index.html
-const PAIR_URL = 'https://randomuser2737d.github.io/LittleLanes/#pair=';
+const PAIR_URL = (() => { try { return location.origin + location.pathname + '#pair='; } catch (e) { return 'https://randomuser2737d.github.io/ToytownTraffic/#pair='; } })();
 const NAMES = ['Home PC', 'My phone', 'School laptop', 'Tablet', 'Laptop', 'Family computer', 'Chromebook', 'iPad', 'Work computer', 'Other'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"'`]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'}[c]));
 const inp = typeof INP === 'string' ? INP : 'font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--panel-line);background:var(--land);color:var(--ink);min-width:0;flex:1 1 160px';

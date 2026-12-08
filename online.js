@@ -144,7 +144,7 @@
   const myStatus = () => { try { if (H.inLiveDuel && H.inLiveDuel()) return 'duel'; if (H.duelState && H.duelState()) return 'playing'; const lr = H.lastRun && H.lastRun(); return lr && !lr.over ? 'playing' : 'menu'; } catch (e) { return 'menu'; } };
   // what we tell friends: where we are, and (when playing) the city and week. While "Appear offline" is on nothing is sent at all (we listen, but never track).
   function myPresence() {
-    const g = ghost(), p = {st: myStatus(), ghost: g, uid: S.user ? S.user.id : ''};
+    const g = ghost(), p = {st: myStatus(), ghost: g, uid: S.user ? (S.pid || S.user.id) : ''};   // a random presence id when the server has one, so listeners can't tell who is online
     if (g || p.st === 'menu') return p;
     try {
       const ds = H.duelState && H.duelState(); let c = ds && ds.cityId, wk = ds && ds.week;
@@ -168,11 +168,12 @@
     try {
       const ids = new Set((S.friends && S.friends.ids) || []), st = {};
       for (const ch of (S.presList || [])) { const ps = ch && ch.presenceState ? (ch.presenceState() || {}) : {}; for (const k of Object.keys(ps)) st[k] = (st[k] || []).concat(Array.isArray(ps[k]) ? ps[k] : []); }
-      for (const k of Object.keys(st)) {
-        if (!ids.has(k)) continue;
-        const arr = Array.isArray(st[k]) ? st[k].slice(0, 5) : [];
+      for (const k0 of Object.keys(st)) {
+        const k = ids.has(k0) ? k0 : ((S.pidMap && S.pidMap[k0]) || '');   // old games use the account id as the key, new ones a presence id
+        if (!k || !ids.has(k)) continue;
+        const arr = Array.isArray(st[k0]) ? st[k0].slice(0, 5) : [];
         const okMeta = a => a && typeof a === 'object' && JSON.stringify(a).length <= 400;
-        const a = arr.find(x => okMeta(x) && x.uid === k); // extras (other entries under the same key) are ignored
+        const a = arr.find(x => okMeta(x) && x.uid === k0); // extras (other entries under the same key) are ignored
         if (!a || a.ghost) continue;
         const o = {st: a.st === 'duel' || a.st === 'playing' ? a.st : 'menu'};
         if (o.st !== 'menu' && isCity(a.city)) { o.city = a.city; if (Number.isInteger(a.wk) && a.wk >= 1 && a.wk <= 999) o.wk = a.wk; }
@@ -188,9 +189,10 @@
     try {
       stopPresence();
       if (!S.user || !sb.channel) return;
-      const gen = S.presGen = (S.presGen || 0) + 1, uid = S.user.id;
+      const gen = S.presGen = (S.presGen || 0) + 1, uid0 = S.user.id;
       const retry = () => { if (gen !== S.presGen) return; clearTimeout(S.presRT); S.presRT = setTimeout(() => { if (gen === S.presGen && S.user) startPresence(); }, 5000); };
-      rtAuth().then(() => { if (gen !== S.presGen || !S.user || S.user.id !== uid) return;
+      const getPid = () => (S.pidFor === uid0 && S.pid ? Promise.resolve() : Promise.resolve(sb.rpc('my_presence_id')).then(r => { if (r && !r.error && typeof r.data === 'string' && /^p[0-9a-f]{24}$/.test(r.data)) { S.pid = r.data; S.pidFor = uid0; } else S.pid = null; }).catch(() => { S.pid = null; }));
+      Promise.all([rtAuth(), getPid()]).then(() => { if (gen !== S.presGen || !S.user || S.user.id !== uid0) return; const uid = S.pid || uid0;
         for (const priv of [true, false]) {
           const ch = sb.channel(priv ? 'll-online' : 'll-online-pub', {config: Object.assign({presence: {key: uid}}, priv ? {private: true} : {})});
           ch.on('presence', {event: 'sync'}, computeOn);
@@ -219,7 +221,7 @@
     if (!had && id) return;
     try { for (const k of Object.keys(S.gch || {})) { try { if (S.gch[k] && S.gch[k] !== 'pending') sb.removeChannel(S.gch[k]); } catch (e) {} } } catch (e) {}
     S.gch = {}; S.groups = []; S.ginv = []; S.gmem = {}; S.ghist = {}; S.gUnread = {}; S.openG = null; S.gLoaded = false;
-    S.fl = {}; S.seen = new Map(); S.toastAt = {}; S.on = {}; S.hist = {}; S.histLoaded = {}; S.openF = null; S.friends = null; S.seenReq = null; S.inbox = []; S.sentAt = []; S.blocked = []; S.rx = {}; S.pollc = {}; S.rxOpen = null;
+    S.pid = null; S.pidFor = null; S.pidMap = {}; S.fl = {}; S.seen = new Map(); S.toastAt = {}; S.on = {}; S.hist = {}; S.histLoaded = {}; S.openF = null; S.friends = null; S.seenReq = null; S.inbox = []; S.sentAt = []; S.blocked = []; S.rx = {}; S.pollc = {}; S.rxOpen = null;
     try { localStorage.removeItem('tt.inbox'); } catch (e) {}
     try { if (S.inboxCh) { sb.removeChannel(S.inboxCh); S.inboxCh = null; } if (id) startInbox(); } catch (e) {}
     markDot();
@@ -253,7 +255,7 @@
   const TILECOLS = ',tiles,slots,emo';
   const chatText = m => { try { return W.LLChatData.render(m); } catch (e) { return 'Chat message'; } };
   const roomFor = k => { try { return k === 3 ? (W.LLDuelRoom && W.LLDuelRoom()) || '' : k === 36 ? (W.LLPartyRoom && W.LLPartyRoom()) || '' : ''; } catch (e) { return ''; } };
-  const ROOM_RE = /^[A-Z]{4}$/;
+  const ROOM_RE = /^[BCDFGHJKLMNPQRSTVWXZ]{6}$/;   // 6 letters, no vowels (matches the server check)
   const roomOf = (k, v) => (k === 3 || k === 36) && typeof v === 'string' && ROOM_RE.test(v) ? v : ''; // a room code only ever belongs to duel / co-op invites
   const goodTime = v => { const t = Date.parse(v); return Number.isFinite(t) && t > 0 ? t : null; };
   const goodUid = v => typeof v === 'string' && v.length > 0 && v.length <= 64;
@@ -845,7 +847,20 @@
   }
   async function addFriend(code, card) {
     if (!/^[A-Z0-9]{4,8}$/.test(code)) { toast('Friend codes are letters and numbers'); return; }
-    let data = null, error = null, viaRpc = false;
+    // newer servers: one call finds the code and sends the request (a request can't be sent without the code)
+    try { const r = await sb.rpc('request_friend', {p_code: code}); const missing = r && r.error && (r.error.code === 'PGRST202' || r.error.code === '42883' || /schema cache|could not find|does not exist/i.test(r.error.message || ''));
+      if (r && !missing) {
+        if (r.error) { toast(friendlyErr(r.error) || 'Could not send request'); return; }
+        const d = r.data && typeof r.data === 'object' ? r.data : {}, nm = typeof d.nickname === 'string' ? d.nickname.slice(0, 16) : 'that player';
+        if (d.result === 'none') toast('No player has that code');
+        else if (d.result === 'self') toast("That's your own code");
+        else if (d.result === 'already') toast('Request already sent');
+        else if (d.result === 'accepted') toast('Friend request accepted: ' + nm + ' and you are friends');
+        else if (d.result === 'sent') toast('Friend request sent to ' + nm);
+        else toast('Could not send request');
+        S.cache = {}; await loadFriends(); drawFriends(card); return;
+      } } catch (e) {}
+    let data = null, error = null, viaRpc = false;   // older servers only
     try { if (typeof sb.rpc === 'function') { const r = await sb.rpc('find_by_code', {p_code: code}); const missing = r && r.error && (r.error.code === 'PGRST202' || r.error.code === '42883' || /function|does not exist|schema cache|could not find/i.test(r.error.message || '')); if (r && !missing) { viaRpc = true; error = r.error; const d = Array.isArray(r.data) ? r.data[0] : r.data; data = d && typeof d.id === 'string' && typeof d.nickname === 'string' ? {id: d.id, nickname: d.nickname.slice(0, 16)} : null; } } } catch (e) {}
     if (!viaRpc) { const r = await sb.from('profiles').select('id,nickname').eq('friend_code', code).maybeSingle(); data = r.data; error = r.error; } // old servers only
     if (error || !data) { toast(friendlyErr(error) || 'No player has that code'); return; }
@@ -872,7 +887,9 @@
       else if (!r.mine) out.incoming.push({id: r.other, nickname: nm});
       else out.sent.push({id: r.other, nickname: nm});
     }
-    S.friends = out; try { computeOn(); } catch (e) {}
+    S.friends = out;
+    try { if (out.ids.length) { const r = await sb.rpc('friends_presence_ids'); const m = {}; if (r && !r.error && Array.isArray(r.data)) for (const x of r.data) if (x && goodUid(x.id) && typeof x.pid === 'string' && /^p[0-9a-f]{24}$/.test(x.pid)) m[x.pid] = x.id; S.pidMap = m; } else S.pidMap = {}; } catch (e) {}
+    try { computeOn(); } catch (e) {}
     try { const br = await sb.from('blocks').select('blocked').eq('blocker', me); if (!br.error) { const bids = (br.data || []).map(x => x && x.blocked).filter(goodUid); const bn = {}; if (bids.length) { const pr = await sb.from('profiles').select('id,nickname').in('id', bids); for (const x of (pr && pr.data) || []) if (x && typeof x.nickname === 'string') bn[x.id] = x.nickname.slice(0, 16); } S.blocked = bids.map(id => ({id, nickname: bn[id] || 'Player'})); } } catch (e) {}
     // tell the player about requests they haven't seen yet, and mark the menu button
     if (!S.seenReq) { let a = []; try { a = JSON.parse(localStorage.getItem('tt.seenReq') || '[]'); if (!Array.isArray(a)) a = []; } catch (e) { a = []; } S.seenReq = new Set(a); }
